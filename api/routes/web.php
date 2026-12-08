@@ -2,6 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// API uniquement : l'interface est servie par la SPA (dépôt spa/).
+Route::get('/', fn () => response()->json(['application' => config('app.name'), 'api' => url('/api/v1')]));
