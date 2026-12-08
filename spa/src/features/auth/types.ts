@@ -1,0 +1,25 @@
+export type TypeProfil = 'ETUDIANT' | 'ENSEIGNANT' | 'ADMINISTRATEUR' | 'CSAF' | 'RESPONSABLE_LABORATOIRE' | 'ENTREPRISE'
+
+export type StatutCompte = 'EN_ATTENTE_CONFIRMATION' | 'EN_ATTENTE_ACTIVATION' | 'ACTIF' | 'DESACTIVE'
+
+export interface Utilisateur {
+  id: string
+  nom: string
+  prenom: string
+  nom_complet: string
+  email: string
+  telephone: string | null
+  type_profil: { code: TypeProfil; libelle: string }
+  statut: { code: StatutCompte; libelle: string }
+  email_verifie: boolean
+  doit_changer_mot_de_passe: boolean
+  derniere_connexion: string | null
+}
+
+export interface Ressource<T> {
+  data: T
+}
+
+export interface MessageApi {
+  message: string
+}
