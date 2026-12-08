@@ -1,58 +1,119 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EPOTracer — API (v2)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST d'EPOTracer, construite avec **Laravel 13** et **PostgreSQL 18**.
+L'interface est fournie par la SPA du dépôt voisin `../spa`.
 
-## About Laravel
+## Prérequis
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Outil | Version |
+| --- | --- |
+| PHP | 8.4 (extensions `pdo_pgsql`, `intl`, `mbstring`) |
+| Composer | 2.8+ |
+| PostgreSQL | 18 |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Créer la base de données
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Le script [`scripts/create-database.sql`](scripts/create-database.sql) crée le rôle applicatif
+`epotracer` (sans droits d'administration) et les bases `epotracer` (développement) et
+`epotracer_test` (tests). Le mot de passe est passé en variable, il n'est jamais écrit dans le script :
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+sudo -u postgres psql -v mdp='VOTRE_MOT_DE_PASSE_FORT' < scripts/create-database.sql
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Reportez ensuite ce même mot de passe dans `DB_PASSWORD` du fichier `.env`.
 
-## Contributing
+## 2. Installer
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+cp .env.example .env        # puis renseigner DB_PASSWORD
+php artisan key:generate
+php artisan migrate --seed  # --seed crée les comptes de démonstration (hors production)
+```
 
-## Code of Conduct
+Créer un administrateur réel (le mot de passe est saisi de façon masquée) :
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan app:create-admin
+```
 
-## Security Vulnerabilities
+## 3. Lancer
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan serve           # http://localhost:8000
+```
 
-## License
+Lancez ensuite la SPA (`npm run dev` dans `../spa`) et ouvrez http://localhost:5173.
+Le serveur de développement Vite relaie `/api` et `/sanctum` vers l'API : la SPA et l'API
+partagent ainsi la même origine et le cookie de session reste interne.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+En développement, les e-mails (confirmation d'adresse, réinitialisation) sont écrits dans
+`storage/logs/laravel.log` (`MAIL_MAILER=log`).
+
+## Comptes de démonstration (développement uniquement)
+
+> ⚠️ Ces comptes ne sont créés que hors production (`DemoSeeder`). Ne les utilisez jamais sur un serveur public.
+
+Mot de passe commun : valeur de `DEMO_PASSWORD` dans `.env` — par défaut **`Demo-EPOTracer-2026!`**
+
+| Profil | E-mail |
+| --- | --- |
+| Administrateur | `admin@epotracer.local` |
+| Étudiant | `etudiant@epotracer.local` |
+| Enseignant | `enseignant@epotracer.local` |
+| CSAF | `csaf@epotracer.local` |
+| Responsable de laboratoire | `labo@epotracer.local` |
+| Entreprise | `entreprise@epotracer.local` |
+
+## Tests et qualité
+
+Les tests utilisent la base PostgreSQL `epotracer_test` (aucune base SQLite).
+
+```bash
+php artisan test                                   # tests de fonctionnalité
+vendor/bin/pint --test                             # style de code
+vendor/bin/phpstan analyse --memory-limit=1G       # Larastan, niveau 7
+```
+
+## Routes (préfixe `/api/v1`)
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `/sanctum/csrf-cookie` | Dépose le cookie `XSRF-TOKEN` (à appeler avant toute requête mutative) |
+| POST | `auth/login` | Connexion (comptes actifs et confirmés uniquement) |
+| POST | `auth/logout` | Déconnexion |
+| GET | `me` | Utilisateur connecté |
+| PUT | `me/password` | Changement du mot de passe |
+| POST | `auth/forgot-password` | Envoi d'un lien de réinitialisation |
+| POST | `auth/reset-password` | Réinitialisation avec le jeton reçu |
+| GET | `auth/verify-email/{id}/{hash}` | Lien signé de confirmation d'adresse |
+| POST | `auth/email/resend` | Renvoi du lien de confirmation |
+
+Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes principaux :
+`IDENTIFIANTS_INVALIDES`, `COMPTE_NON_CONFIRME`, `COMPTE_EN_ATTENTE_ACTIVATION`, `COMPTE_DESACTIVE`,
+`COMPTE_VERROUILLE` (423, avec `reessayer_dans`), `CHANGEMENT_MOT_DE_PASSE_REQUIS`, `JETON_INVALIDE`,
+`LIEN_INVALIDE`, `NON_AUTHENTIFIE` (401), `VALIDATION` (422, avec `errors`), `TROP_DE_TENTATIVES` (429),
+`SESSION_EXPIREE` (419).
+
+## Sécurité
+
+- Session Sanctum par cookie `HttpOnly`, `SameSite=Lax`, protection CSRF.
+- Mots de passe : 12 caractères minimum, lettres, chiffres et symboles, refusés s'ils figurent dans une fuite connue.
+- Limitation de débit des routes publiques (5/min par e-mail, 20/min par IP) et verrouillage temporaire
+  du compte après 5 échecs (15 min) — réglables dans `config/securite.php`.
+- En-têtes de sécurité (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS en production).
+- Journal d'audit `journal_audit` en ajout seul (refus des modifications au niveau du modèle **et** de la base).
+
+## Organisation du code
+
+```
+app/
+  Actions/Auth/        cas d'usage (un par action métier)
+  Enums/               TypeProfil, StatutCompte, ActionAudit, CodeErreur
+  Http/Controllers/Api/V1/  contrôleurs fins
+  Http/Requests/       validation (FormRequest)
+  Http/Resources/      sérialisation JSON
+  Http/Middleware/     en-têtes de sécurité, changement de mot de passe imposé
+  Services/            JournalAuditService
+```
