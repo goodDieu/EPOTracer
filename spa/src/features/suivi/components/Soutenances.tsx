@@ -166,6 +166,7 @@ function ResultatModal({ soutenance, onClose }: { soutenance: Soutenance; onClos
       <div className="flex flex-col gap-4">
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         <Textarea
+          placeholder="ex. Admis, mention bien"
           id="resultat"
           label="Résultat et appréciation du jury"
           value={resultat}
@@ -175,6 +176,7 @@ function ResultatModal({ soutenance, onClose }: { soutenance: Soutenance; onClos
           error={tente && resultat.trim().length < 2 ? 'Indiquez le résultat.' : undefined}
         />
         <Input
+          placeholder="ex. 15,5"
           id="note"
           label="Note sur 20 (facultative)"
           inputMode="decimal"

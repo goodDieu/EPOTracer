@@ -310,6 +310,7 @@ function ExplorationStock({ projetId }: { projetId: string }) {
                 </span>
                 <div className="w-24">
                   <Input
+                    placeholder="ex. 10"
                     id={`qte-${l.id}`}
                     type="number"
                     min={1}

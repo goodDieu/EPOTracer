@@ -175,10 +175,18 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
           </div>
         ) : null}
 
-        <Input id="prenom" label="Prénom" autoComplete="off" error={errors.prenom?.message} {...register('prenom')} />
-        <Input id="nom" label="Nom" autoComplete="off" error={errors.nom?.message} {...register('nom')} />
-        <Input id="email" type="email" label="Adresse e-mail" icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
-        <Input id="telephone" type="tel" label="Téléphone (facultatif)" icon={<Phone aria-hidden className="size-4" />} error={errors.telephone?.message} {...register('telephone')} />
+        <Input placeholder="ex. Aminata" id="prenom" label="Prénom" autoComplete="off" error={errors.prenom?.message} {...register('prenom')} />
+        <Input placeholder="ex. Sawadogo" id="nom" label="Nom" autoComplete="off" error={errors.nom?.message} {...register('nom')} />
+        <Input placeholder="prenom.nom@exemple.bf" id="email" type="email" label="Adresse e-mail" icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
+        <Input
+          placeholder="ex. +226 70 12 34 56"
+          id="telephone"
+          type="tel"
+          label="Téléphone (facultatif)"
+          icon={<Phone aria-hidden className="size-4" />}
+          error={errors.telephone?.message}
+          {...register('telephone')}
+        />
 
         {profil === 'ENSEIGNANT' || profil === 'ETUDIANT' ? (
           <Select
@@ -198,7 +206,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
         {profil === 'ENSEIGNANT' ? (
           <>
             <Input id="grade" label="Grade (facultatif)" placeholder="Maître-assistant" error={errors.grade?.message} {...register('grade')} />
-            <Input id="specialite" label="Spécialité (facultatif)" error={errors.specialite?.message} {...register('specialite')} />
+            <Input placeholder="ex. Génie logiciel" id="specialite" label="Spécialité (facultatif)" error={errors.specialite?.message} {...register('specialite')} />
           </>
         ) : null}
 
@@ -242,6 +250,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
         {!edition ? (
           <div className="flex flex-col gap-3 sm:col-span-2">
             <PasswordInput
+              placeholder="12 caractères minimum"
               id="password"
               autoComplete="new-password"
               label="Mot de passe provisoire (facultatif)"

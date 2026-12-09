@@ -169,6 +169,7 @@ function FormulairePassation({
         }}
       />
       <Textarea
+        placeholder="ex. Alimentation solaire instable"
         id="passation-difficultes"
         label="Difficultés rencontrées"
         value={difficultes}
@@ -177,6 +178,7 @@ function FormulairePassation({
         }}
       />
       <Textarea
+        placeholder="ex. Ajouter une batterie tampon"
         id="passation-pistes"
         label="Pistes d'amélioration pour une reprise"
         value={pistes}
@@ -228,6 +230,7 @@ function ConfirmationPrototype({ projetId, etat: etatDeclare, onFait }: { projet
         }}
       />
       <Textarea
+        placeholder="ex. Capteur de pluie à recalibrer"
         id="confirmation-commentaire"
         label="Commentaire"
         value={commentaire}

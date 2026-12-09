@@ -44,9 +44,31 @@ export function ChangePasswordPage() {
     <AuthLayout title={t('changer.titre')} subtitle={t('changer.sousTitre')} icon={<ShieldCheck aria-hidden className="size-5 text-forest" />}>
       <form noValidate onSubmit={soumettre} className="flex flex-col gap-4">
         {erreurGenerale ? <Alert tone="danger">{messageErreur(changement.error)}</Alert> : null}
-        <PasswordInput id="current_password" autoComplete="current-password" label={t('changer.actuel')} error={errors.current_password?.message} {...register('current_password')} />
-        <PasswordInput id="password" autoComplete="new-password" label={t('champs.nouveau')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
-        <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+        <PasswordInput
+          placeholder="Votre mot de passe actuel"
+          id="current_password"
+          autoComplete="current-password"
+          label={t('changer.actuel')}
+          error={errors.current_password?.message}
+          {...register('current_password')}
+        />
+        <PasswordInput
+          placeholder="12 caractères minimum"
+          id="password"
+          autoComplete="new-password"
+          label={t('champs.nouveau')}
+          hint={t('champs.regles')}
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <PasswordInput
+          placeholder="Saisissez à nouveau le mot de passe"
+          id="password_confirmation"
+          autoComplete="new-password"
+          label={t('champs.confirmation')}
+          error={errors.password_confirmation?.message}
+          {...register('password_confirmation')}
+        />
         <Button type="submit" size="lg" loading={changement.isPending} icon={<ShieldCheck aria-hidden className="size-4" />}>
           {t('changer.action')}
         </Button>

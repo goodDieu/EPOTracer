@@ -292,13 +292,19 @@ function LigneModal({ liste, ligne, onClose }: { liste: ListeAchat; ligne: Ligne
         {enregistrement.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert> : null}
         <Input id="ligne-designation" label="Article" placeholder="Capteur de courant INA219" error={errors.designation?.message} {...register('designation')} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input id="ligne-quantite" type="number" min={1} label="Quantité" error={errors.quantite_demandee?.message} {...register('quantite_demandee')} />
-          <Input id="ligne-prix" type="number" min={0} label="Prix unitaire (FCFA)" error={errors.prix_unitaire?.message} {...register('prix_unitaire')} />
+          <Input placeholder="ex. 2" id="ligne-quantite" type="number" min={1} label="Quantité" error={errors.quantite_demandee?.message} {...register('quantite_demandee')} />
+          <Input placeholder="ex. 15000" id="ligne-prix" type="number" min={0} label="Prix unitaire (FCFA)" error={errors.prix_unitaire?.message} {...register('prix_unitaire')} />
         </div>
         <p className="text-sm text-fg-muted">
           Total de la ligne : <strong className="text-fg">{formatFcfa(Number.isFinite(total) ? total : 0)}</strong>
         </p>
-        <Textarea id="ligne-justification" label="Justification" hint="À quoi sert cet article dans le projet ?" {...register('justification')} />
+        <Textarea
+          placeholder="ex. Mesure de l'ensoleillement du panneau"
+          id="ligne-justification"
+          label="Justification"
+          hint="À quoi sert cet article dans le projet ?"
+          {...register('justification')}
+        />
       </form>
     </Modal>
   )

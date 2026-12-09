@@ -74,9 +74,23 @@ export function ChangerMotDePasse() {
             })
           })}
         >
-          <PasswordInput id="profil-actuel" autoComplete="current-password" label="Mot de passe actuel" error={errors.current_password?.message} {...register('current_password')} />
-          <PasswordInput id="profil-nouveau" autoComplete="new-password" label="Nouveau mot de passe" error={errors.password?.message} {...register('password')} />
-          <PasswordInput id="profil-confirmation" autoComplete="new-password" label="Confirmation" error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+          <PasswordInput
+            placeholder="Votre mot de passe actuel"
+            id="profil-actuel"
+            autoComplete="current-password"
+            label="Mot de passe actuel"
+            error={errors.current_password?.message}
+            {...register('current_password')}
+          />
+          <PasswordInput placeholder="12 caractères minimum" id="profil-nouveau" autoComplete="new-password" label="Nouveau mot de passe" error={errors.password?.message} {...register('password')} />
+          <PasswordInput
+            placeholder="Saisissez à nouveau le mot de passe"
+            id="profil-confirmation"
+            autoComplete="new-password"
+            label="Confirmation"
+            error={errors.password_confirmation?.message}
+            {...register('password_confirmation')}
+          />
           <p className="text-xs text-fg-muted sm:col-span-2">12 caractères minimum, avec des lettres, des chiffres et des symboles.</p>
           <div className="flex justify-end">
             <Button type="submit" loading={changement.isPending} icon={<ShieldCheck aria-hidden className="size-4" />}>
@@ -139,9 +153,30 @@ function MotDePasseParDefaut() {
             enregistrement.mutate(v)
           })}
         >
-          <PasswordInput id="defaut-actuel" autoComplete="current-password" label="Votre mot de passe actuel" error={errors.current_password?.message} {...register('current_password')} />
-          <PasswordInput id="defaut-nouveau" autoComplete="new-password" label="Mot de passe par défaut" error={errors.password?.message} {...register('password')} />
-          <PasswordInput id="defaut-confirmation" autoComplete="new-password" label="Confirmation" error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+          <PasswordInput
+            placeholder="Votre mot de passe actuel"
+            id="defaut-actuel"
+            autoComplete="current-password"
+            label="Votre mot de passe actuel"
+            error={errors.current_password?.message}
+            {...register('current_password')}
+          />
+          <PasswordInput
+            placeholder="12 caractères minimum"
+            id="defaut-nouveau"
+            autoComplete="new-password"
+            label="Mot de passe par défaut"
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <PasswordInput
+            placeholder="Saisissez à nouveau le mot de passe"
+            id="defaut-confirmation"
+            autoComplete="new-password"
+            label="Confirmation"
+            error={errors.password_confirmation?.message}
+            {...register('password_confirmation')}
+          />
           <div className="flex justify-end sm:col-span-3">
             <Button type="submit" loading={enregistrement.isPending} icon={<KeyRound aria-hidden className="size-4" />}>
               {etat.data?.defini ? 'Remplacer' : 'Définir'}

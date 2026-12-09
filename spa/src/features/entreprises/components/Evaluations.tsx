@@ -133,6 +133,7 @@ export function EvaluationModal({ projet, onClose }: { projet: { id: string; tit
                 </p>
                 {c.description ? <p className="text-xs text-fg-muted">{c.description}</p> : null}
                 <Input
+                  placeholder="ex. Prototype robuste, bien documenté"
                   id={`commentaire-${c.id}`}
                   label="Commentaire"
                   value={valeur(c.id).commentaire}
@@ -142,6 +143,7 @@ export function EvaluationModal({ projet, onClose }: { projet: { id: string; tit
                 />
               </div>
               <Input
+                placeholder="ex. 15"
                 id={`note-${c.id}`}
                 type="number"
                 min={0}
@@ -159,6 +161,7 @@ export function EvaluationModal({ projet, onClose }: { projet: { id: string; tit
             Note globale estimée : <strong className="text-fg">{estimation === null ? '—' : `${estimation.toFixed(2).replace('.', ',')} / 20`}</strong>
           </p>
           <Textarea
+            placeholder="ex. Équipe sérieuse, résultat réutilisable"
             id="evaluation-commentaire"
             label="Appréciation générale"
             value={commentaire ?? brouillon?.commentaire ?? ''}

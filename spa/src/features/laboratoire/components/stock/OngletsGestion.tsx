@@ -103,6 +103,7 @@ function AjoutEmplacement({ onClose }: { onClose: () => void }) {
           }}
         />
         <Textarea
+          placeholder="ex. Armoire de gauche, étagère 2"
           id="emplacement-description"
           label="Description (facultative)"
           value={v.description}
@@ -416,6 +417,7 @@ function DecisionDefaut({ defaut, onClose }: { defaut: Defaut; onClose: () => vo
           }}
         />
         <Textarea
+          placeholder="ex. Port USB remplacé"
           id="defaut-commentaire"
           label="Commentaire"
           value={commentaire}

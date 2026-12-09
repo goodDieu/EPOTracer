@@ -150,6 +150,7 @@ function BudgetModal({ ligne, onClose }: { ligne: LigneBudget; onClose: () => vo
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         <p className="text-sm text-fg-muted">Déjà engagé sur des listes validées : {formatFcfa(ligne.engage)}. Le budget ne peut pas descendre en dessous.</p>
         <Input
+          placeholder="ex. 75000"
           id="budget-montant"
           type="number"
           min={0}
@@ -161,6 +162,7 @@ function BudgetModal({ ligne, onClose }: { ligne: LigneBudget; onClose: () => vo
           error={tente && montant === '' ? 'Indiquez le montant.' : undefined}
         />
         <Textarea
+          placeholder="ex. Dotation PFA de l'année"
           id="budget-motif"
           label="Motif"
           value={motif}

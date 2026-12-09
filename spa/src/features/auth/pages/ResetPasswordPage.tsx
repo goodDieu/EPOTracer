@@ -54,8 +54,23 @@ export function ResetPasswordPage() {
           })}
         >
           {reinitialisation.isError && !errors.password ? <Alert tone="danger">{messageErreur(reinitialisation.error)}</Alert> : null}
-          <PasswordInput id="password" autoComplete="new-password" label={t('champs.nouveau')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
-          <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+          <PasswordInput
+            placeholder="12 caractères minimum"
+            id="password"
+            autoComplete="new-password"
+            label={t('champs.nouveau')}
+            hint={t('champs.regles')}
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <PasswordInput
+            placeholder="Saisissez à nouveau le mot de passe"
+            id="password_confirmation"
+            autoComplete="new-password"
+            label={t('champs.confirmation')}
+            error={errors.password_confirmation?.message}
+            {...register('password_confirmation')}
+          />
           <Button type="submit" size="lg" loading={reinitialisation.isPending} icon={<Save aria-hidden className="size-4" />}>
             {t('reinitialiser.action')}
           </Button>

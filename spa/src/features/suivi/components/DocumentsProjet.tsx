@@ -287,6 +287,7 @@ function AvisModal({ document, onClose }: { document: DocumentProjet; onClose: (
       <div className="flex flex-col gap-4">
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         <Textarea
+          placeholder="ex. Structure claire, conclusion à étoffer"
           id="avis-critique"
           label="Critique"
           rows={5}
@@ -297,6 +298,7 @@ function AvisModal({ document, onClose }: { document: DocumentProjet; onClose: (
           error={tente && critique.trim().length < 5 ? 'Rédigez votre critique (5 caractères au moins).' : undefined}
         />
         <Textarea
+          placeholder="ex. Ajouter la bibliographie"
           id="avis-remarques"
           label="Remarques"
           value={remarques}
@@ -305,6 +307,7 @@ function AvisModal({ document, onClose }: { document: DocumentProjet; onClose: (
           }}
         />
         <Textarea
+          placeholder="ex. Illustrer les mesures par des graphiques"
           id="avis-suggestions"
           label="Suggestions"
           value={suggestions}

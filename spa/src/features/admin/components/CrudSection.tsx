@@ -268,7 +268,7 @@ function FormulaireCrud<T>({ ouvert, element, champs, article, libelle, valeurs,
             return <Select key={c.nom} {...commun} options={c.options ?? []} placeholder="Choisir…" {...register(c.nom)} />
           }
           if (c.type === 'textarea') {
-            return <Textarea key={c.nom} {...commun} {...register(c.nom)} />
+            return <Textarea key={c.nom} {...commun} placeholder={c.placeholder} {...register(c.nom)} />
           }
           return <Input key={c.nom} {...commun} type={c.type ?? 'text'} placeholder={c.placeholder} {...register(c.nom)} />
         })}

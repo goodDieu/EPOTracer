@@ -38,7 +38,16 @@ export function ForgotPasswordPage() {
           })}
         >
           {demande.isError ? <Alert tone="danger">{messageErreur(demande.error)}</Alert> : null}
-          <Input id="email" type="email" autoComplete="email" label={t('connexion.email')} icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
+          <Input
+            placeholder="prenom.nom@exemple.bf"
+            id="email"
+            type="email"
+            autoComplete="email"
+            label={t('connexion.email')}
+            icon={<Mail aria-hidden className="size-4" />}
+            error={errors.email?.message}
+            {...register('email')}
+          />
           <Button type="submit" size="lg" loading={demande.isPending} icon={<Send aria-hidden className="size-4" />}>
             {t('oublie.action')}
           </Button>

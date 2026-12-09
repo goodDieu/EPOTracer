@@ -258,6 +258,7 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
             <CardHeader title="2. Résumé succinct" />
             <CardBody className="flex flex-col gap-5">
               <Textarea
+                placeholder="Présentez le contexte et le besoin"
                 id="description"
                 rows={6}
                 label="Description du projet"
@@ -269,6 +270,7 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                 }}
               />
               <Textarea
+                placeholder="ex. Concevoir un système de suivi énergétique"
                 id="objectif_general"
                 rows={3}
                 label="Objectif général"

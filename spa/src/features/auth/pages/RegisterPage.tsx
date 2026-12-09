@@ -74,13 +74,31 @@ export function RegisterPage() {
         })}
       >
         {inscription.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(inscription.error)}</Alert> : null}
-        <Input id="ine" label={t('inscription.ine')} hint={t('inscription.ineAide')} icon={<IdCard aria-hidden className="size-4" />} error={errors.ine?.message} {...register('ine')} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input id="prenom" autoComplete="given-name" label={t('inscription.prenom')} error={errors.prenom?.message} {...register('prenom')} />
-          <Input id="nom" autoComplete="family-name" label={t('inscription.nom')} error={errors.nom?.message} {...register('nom')} />
-        </div>
-        <Input id="email" type="email" autoComplete="email" label={t('connexion.email')} icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
         <Input
+          placeholder="ex. N01234520231"
+          id="ine"
+          label={t('inscription.ine')}
+          hint={t('inscription.ineAide')}
+          icon={<IdCard aria-hidden className="size-4" />}
+          error={errors.ine?.message}
+          {...register('ine')}
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input placeholder="ex. Aminata" id="prenom" autoComplete="given-name" label={t('inscription.prenom')} error={errors.prenom?.message} {...register('prenom')} />
+          <Input placeholder="ex. Sawadogo" id="nom" autoComplete="family-name" label={t('inscription.nom')} error={errors.nom?.message} {...register('nom')} />
+        </div>
+        <Input
+          placeholder="prenom.nom@exemple.bf"
+          id="email"
+          type="email"
+          autoComplete="email"
+          label={t('connexion.email')}
+          icon={<Mail aria-hidden className="size-4" />}
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Input
+          placeholder="ex. +226 70 12 34 56"
           id="telephone"
           type="tel"
           autoComplete="tel"
@@ -89,8 +107,23 @@ export function RegisterPage() {
           error={errors.telephone?.message}
           {...register('telephone')}
         />
-        <PasswordInput id="password" autoComplete="new-password" label={t('connexion.motDePasse')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
-        <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+        <PasswordInput
+          placeholder="12 caractères minimum"
+          id="password"
+          autoComplete="new-password"
+          label={t('connexion.motDePasse')}
+          hint={t('champs.regles')}
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <PasswordInput
+          placeholder="Saisissez à nouveau le mot de passe"
+          id="password_confirmation"
+          autoComplete="new-password"
+          label={t('champs.confirmation')}
+          error={errors.password_confirmation?.message}
+          {...register('password_confirmation')}
+        />
         <Button type="submit" size="lg" loading={inscription.isPending} icon={<UserPlus aria-hidden className="size-4" />}>
           {t('inscription.action')}
         </Button>

@@ -165,6 +165,7 @@ export function ReporterRencontreModal({ rencontre, onClose }: { rencontre: Renc
           error={erreurDate}
         />
         <Textarea
+          placeholder="ex. Conseil de département"
           id="report-motif"
           label="Motif du report"
           value={motif}
@@ -326,12 +327,19 @@ export function CompteRenduModal({ rencontre, onClose }: { rencontre: Rencontre;
           </Alert>
         ) : null}
         {enregistrement.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert> : null}
-        <Textarea id="cr-grandes-lignes" label="Grandes lignes" rows={5} error={errors.grandes_lignes?.message} {...register('grandes_lignes')} />
+        <Textarea
+          placeholder="ex. Revue du prototype et choix des capteurs"
+          id="cr-grandes-lignes"
+          label="Grandes lignes"
+          rows={5}
+          error={errors.grandes_lignes?.message}
+          {...register('grandes_lignes')}
+        />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Textarea id="cr-recommandations" label="Recommandations" {...register('recommandations')} />
-          <Textarea id="cr-suggestions" label="Suggestions" {...register('suggestions')} />
-          <Textarea id="cr-remarques" label="Remarques" {...register('remarques')} />
-          <Textarea id="cr-constat" label="Constat" {...register('constat')} />
+          <Textarea placeholder="ex. Comparer deux microcontrôleurs" id="cr-recommandations" label="Recommandations" {...register('recommandations')} />
+          <Textarea placeholder="ex. Tester sur batterie" id="cr-suggestions" label="Suggestions" {...register('suggestions')} />
+          <Textarea placeholder="ex. Absence excusée de Fatimata" id="cr-remarques" label="Remarques" {...register('remarques')} />
+          <Textarea placeholder="ex. Avancement conforme au planning" id="cr-constat" label="Constat" {...register('constat')} />
         </div>
         <Select id="cr-satisfaction" label="État de satisfaction" placeholder="Non renseigné" options={SATISFACTIONS} {...register('etat_satisfaction')} />
       </form>
@@ -411,6 +419,7 @@ export function ExamenCompteRenduModal({ rencontre, onClose }: { rencontre: Renc
         </dl>
         {examen.isError ? <Alert tone="danger">{messageErreur(examen.error)}</Alert> : null}
         <Textarea
+          placeholder="ex. Ajoutez les décisions prises"
           id="examen-commentaire"
           label="Commentaire (obligatoire pour une demande de modification)"
           value={commentaire}

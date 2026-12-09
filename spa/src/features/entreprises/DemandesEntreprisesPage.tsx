@@ -211,6 +211,7 @@ export function DemandesEntreprisesPage() {
         }
       >
         <Textarea
+          placeholder="ex. Informations de l’entreprise incomplètes"
           id="motif-refus"
           label="Motif communiqué à l'entreprise"
           hint="5 caractères au moins."

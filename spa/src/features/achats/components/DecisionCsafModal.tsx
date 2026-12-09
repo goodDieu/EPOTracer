@@ -80,6 +80,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
             <>
               <p className="text-sm text-fg-muted">Laboratoire du projet : {liste.projet.laboratoire ?? 'non rattaché (le chef de département doit le choisir)'}</p>
               <Textarea
+                placeholder="ex. Commande groupée possible avec la liste de Vision IA"
                 id="transmission-commentaire"
                 label="Commentaire pour le laboratoire (facultatif)"
                 value={texte}
@@ -158,6 +159,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
                     {mode === 'decision' ? (
                       <div className="flex flex-col gap-1.5">
                         <Input
+                          placeholder="ex. 2"
                           id={`accorde-${l.id}`}
                           type="number"
                           min={0}
@@ -170,6 +172,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
                         />
                         {Number(accordees[l.id] ?? 0) === 0 ? (
                           <Input
+                            placeholder="ex. Article hors du périmètre du projet"
                             id={`refus-${l.id}`}
                             label="Motif du refus"
                             value={motifsRefus[l.id] ?? ''}
@@ -183,6 +186,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
                     ) : mode === 'amendement' ? (
                       <div className="grid grid-cols-2 gap-2">
                         <Input
+                          placeholder="ex. 3"
                           id={`am-q-${l.id}`}
                           type="number"
                           min={1}
@@ -193,6 +197,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
                           }}
                         />
                         <Input
+                          placeholder="ex. 12500"
                           id={`am-p-${l.id}`}
                           type="number"
                           min={0}
@@ -222,6 +227,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
           ) : null}
         </p>
         <Textarea
+          placeholder="ex. Prix négocié chez le fournisseur habituel"
           id="csaf-texte"
           label={mode === 'rejet' ? 'Motif du rejet' : mode === 'amendement' ? "Motif de l'amendement" : 'Commentaire pour l’équipe (facultatif)'}
           value={texte}

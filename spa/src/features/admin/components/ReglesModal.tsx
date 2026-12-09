@@ -55,6 +55,7 @@ function Contenu({ departement, onClose }: { departement: Departement; onClose: 
         {enregistrement.isError ? <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert> : null}
         {(departement.regles ?? []).map((r) => (
           <Input
+            placeholder="ex. 4"
             key={r.type_projet}
             id={`taille-${r.type_projet}`}
             type="number"

@@ -254,6 +254,7 @@ function ActionLigne({ action, onClose, onFait }: { action: { type: 'manquante' 
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         {action.type === 'achat' ? <p className="text-sm text-fg-muted">L'article reste votre propriété ; il sera suivi avec le projet et vous sera rendu à la restitution.</p> : null}
         <Textarea
+          placeholder="ex. Capteur équivalent disponible au laboratoire"
           id="action-texte"
           label={action.type === 'manquante' ? 'Commentaire (facultatif)' : action.type === 'alternative' ? 'Alternative proposée' : 'Article acheté'}
           value={texte}
@@ -264,6 +265,7 @@ function ActionLigne({ action, onClose, onFait }: { action: { type: 'manquante' 
         />
         {action.type !== 'manquante' ? (
           <Input
+            placeholder="ex. 14000"
             id="action-prix"
             type="number"
             min={0}
@@ -324,6 +326,7 @@ function AccuseModal({ bon, onClose, onFait }: { bon: BonRemise; onClose: () => 
           }}
         />
         <Input
+          placeholder="ex. B1234567"
           id="accuse-reference"
           label="Numéro de la pièce (facultatif)"
           value={reference}

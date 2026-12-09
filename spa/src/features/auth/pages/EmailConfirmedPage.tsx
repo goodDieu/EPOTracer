@@ -65,7 +65,16 @@ export function EmailConfirmedPage() {
           })}
         >
           {renvoi.isError ? <Alert tone="danger">{messageErreur(renvoi.error)}</Alert> : null}
-          <Input id="email" type="email" autoComplete="email" label={t('connexion.email')} icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
+          <Input
+            placeholder="prenom.nom@exemple.bf"
+            id="email"
+            type="email"
+            autoComplete="email"
+            label={t('connexion.email')}
+            icon={<Mail aria-hidden className="size-4" />}
+            error={errors.email?.message}
+            {...register('email')}
+          />
           <Button type="submit" size="lg" loading={renvoi.isPending} icon={<Send aria-hidden className="size-4" />}>
             {t('emailConfirme.renvoyer')}
           </Button>

@@ -189,6 +189,7 @@ function TransmissionCarte({ transmission: t }: { transmission: Transmission }) 
         ) : terminees ? (
           <div className="mt-4 flex flex-col gap-3">
             <Textarea
+              placeholder="ex. Deux articles en rupture chez le fournisseur"
               id={`rapport-${t.id}`}
               label="Commentaire du rapport (facultatif)"
               value={commentaire}
@@ -285,6 +286,7 @@ function LigneApproModal({ ligne, onClose }: { ligne: LigneTransmission; onClose
         />
         {statut !== 'INDISPONIBLE' ? (
           <Input
+            placeholder="ex. Électro Faso"
             id="appro-fournisseur"
             label="Fournisseur"
             value={v.fournisseur}
@@ -297,6 +299,7 @@ function LigneApproModal({ ligne, onClose }: { ligne: LigneTransmission; onClose
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
+                placeholder="ex. 2"
                 id="appro-quantite"
                 type="number"
                 min={1}
@@ -308,6 +311,7 @@ function LigneApproModal({ ligne, onClose }: { ligne: LigneTransmission; onClose
                 }}
               />
               <Input
+                placeholder="ex. 12500"
                 id="appro-prix"
                 type="number"
                 min={0}
@@ -345,6 +349,7 @@ function LigneApproModal({ ligne, onClose }: { ligne: LigneTransmission; onClose
         ) : null}
         {statut === 'INDISPONIBLE' ? (
           <Textarea
+            placeholder="ex. Rupture chez tous les fournisseurs"
             id="appro-motif"
             label="Pourquoi est-il indisponible ?"
             value={v.motif_indisponibilite}
@@ -574,6 +579,7 @@ function RestitutionModal({ projet, onClose }: { projet: ProjetATraiter; onClose
           </ul>
         )}
         <Textarea
+          placeholder="ex. Matériel rendu propre et complet"
           id="restitution-commentaire"
           label="Commentaire général (facultatif)"
           value={commentaire}

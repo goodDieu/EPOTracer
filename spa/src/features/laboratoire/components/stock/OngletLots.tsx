@@ -137,6 +137,7 @@ function EntreeLot({ onClose }: { onClose: () => void }) {
           }}
         />
         <Input
+          placeholder="ex. 200"
           id="lot-quantite"
           type="number"
           min={1}
@@ -147,6 +148,7 @@ function EntreeLot({ onClose }: { onClose: () => void }) {
           }}
         />
         <Textarea
+          placeholder="ex. Livraison du fournisseur"
           id="lot-motif"
           label="Commentaire (facultatif)"
           value={v.motif}
@@ -188,6 +190,7 @@ function AjustementLot({ lot, onClose }: { lot: Lot; onClose: () => void }) {
           Stock actuel : {lot.quantite_totale} (dont {lot.quantite_reservee} réservés). Le stock ne peut pas descendre sous la quantité réservée.
         </p>
         <Input
+          placeholder="ex. -3"
           id="ajustement-delta"
           type="number"
           label="Variation (négative pour une perte)"
@@ -197,6 +200,7 @@ function AjustementLot({ lot, onClose }: { lot: Lot; onClose: () => void }) {
           }}
         />
         <Textarea
+          placeholder="ex. Casse lors d’une séance de TP"
           id="ajustement-motif"
           label="Motif"
           value={motif}

@@ -82,7 +82,7 @@ export function LoginPage() {
           {...register('email')}
         />
 
-        <PasswordInput id="password" autoComplete="current-password" label={t('connexion.motDePasse')} error={errors.password?.message} {...register('password')} />
+        <PasswordInput placeholder="Votre mot de passe" id="password" autoComplete="current-password" label={t('connexion.motDePasse')} error={errors.password?.message} {...register('password')} />
 
         <div className="flex justify-end">
           <Link to="/mot-de-passe-oublie" className="text-sm font-medium text-forest hover:underline">
@@ -94,15 +94,21 @@ export function LoginPage() {
           {t('connexion.action')}
         </Button>
       </form>
-      <div className="mt-6 flex flex-col items-center gap-2 border-t border-border pt-5 text-sm">
-        <p className="text-fg-muted">{t('connexion.pasDeCompte')}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Link to="/inscription" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
-            <GraduationCap aria-hidden className="size-4 text-forest" />
+      <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 text-sm">
+        <p className="text-center text-fg-muted">{t('connexion.pasDeCompte')}</p>
+        <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+          <Link
+            to="/inscription"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-center font-semibold text-fg hover:border-forest hover:bg-forest-soft"
+          >
+            <GraduationCap aria-hidden className="size-4 shrink-0 text-forest" />
             {t('connexion.inscriptionEtudiant')}
           </Link>
-          <Link to="/inscription-entreprise" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
-            <Briefcase aria-hidden className="size-4 text-forest" />
+          <Link
+            to="/inscription-entreprise"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-center font-semibold text-fg hover:border-forest hover:bg-forest-soft"
+          >
+            <Briefcase aria-hidden className="size-4 shrink-0 text-forest" />
             {t('connexion.inscriptionEntreprise')}
           </Link>
         </div>

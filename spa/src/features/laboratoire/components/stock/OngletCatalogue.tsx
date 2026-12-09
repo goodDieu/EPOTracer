@@ -203,6 +203,7 @@ function ModeleModal({ modele, categories, onClose }: { modele: Modele | null; c
         ) : null}
         <div className="sm:col-span-2">
           <Input
+            placeholder="ex. Arduino Uno R3"
             id="modele-designation"
             label="Désignation"
             value={v.designation}
@@ -212,6 +213,7 @@ function ModeleModal({ modele, categories, onClose }: { modele: Modele | null; c
           />
         </div>
         <Input
+          placeholder="ex. ARD-UNO-R3"
           id="modele-reference"
           label="Référence"
           value={v.reference}
@@ -220,6 +222,7 @@ function ModeleModal({ modele, categories, onClose }: { modele: Modele | null; c
           }}
         />
         <Input
+          placeholder="ex. Arduino"
           id="modele-fabricant"
           label="Fabricant"
           value={v.fabricant}
@@ -250,6 +253,7 @@ function ModeleModal({ modele, categories, onClose }: { modele: Modele | null; c
           }}
         />
         <Input
+          placeholder="ex. 9000"
           id="modele-prix"
           type="number"
           min={0}
@@ -261,6 +265,7 @@ function ModeleModal({ modele, categories, onClose }: { modele: Modele | null; c
         />
         <div className="sm:col-span-2">
           <Textarea
+            placeholder="ex. ATmega328P, 14 E/S numériques, 5 V"
             id="modele-caracteristiques"
             label="Caractéristiques"
             value={v.caracteristiques}
@@ -298,6 +303,7 @@ function CategorieModal({ categorie, categories, onClose }: { categorie: Categor
       <div className="flex flex-col gap-4">
         {mutation.isError ? <Alert tone="danger">{messageErreur(mutation.error)}</Alert> : null}
         <Input
+          placeholder="ex. Capteurs"
           id="categorie-libelle"
           label="Libellé"
           value={libelle}

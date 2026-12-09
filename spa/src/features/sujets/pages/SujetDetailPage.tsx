@@ -401,6 +401,7 @@ function Detail({ sujet }: { sujet: Sujet }) {
         }
       >
         <Textarea
+          placeholder="Expliquez en quelques mots"
           id="motif"
           label="Motif communiqué à l'auteur"
           hint="5 caractères au moins. L'auteur pourra corriger sa fiche et la soumettre de nouveau."
@@ -453,6 +454,7 @@ function Detail({ sujet }: { sujet: Sujet }) {
             }}
           />
           <Textarea
+            placeholder="ex. Sujet pertinent, à recentrer"
             id="commentaire"
             label="Commentaire (facultatif)"
             value={commentaire}

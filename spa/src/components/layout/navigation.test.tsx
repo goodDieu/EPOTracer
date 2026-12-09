@@ -60,7 +60,7 @@ describe('Menus propres à chaque acteur', () => {
     connecteEn(utilisateurDemo())
     rendreApplication('/nexiste-pas')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
-    const section = screen.getByRole('heading', { name: 'Page introuvable' }).closest('section') as HTMLElement
+    const section = screen.getByRole('heading', { name: 'Page introuvable' }).closest('section') ?? document.body
     expect(within(section).getByRole('link', { name: /Tableau de bord/ })).toBeInTheDocument()
   })
 

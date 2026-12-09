@@ -93,7 +93,7 @@ export function EtudiantAutoriseModal({ open, ligne, onClose }: Props) {
         {enregistrement.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert> : null}
         {ligne?.inscrit ? <Alert tone="info">Cet étudiant est déjà inscrit : seuls le département et la classe peuvent changer.</Alert> : null}
         <Input id="ine" label="INE" placeholder="N01234520231" disabled={ligne?.inscrit} error={errors.ine?.message} {...register('ine')} />
-        <Input id="email" type="email" label="Adresse e-mail" disabled={ligne?.inscrit} error={errors.email?.message} {...register('email')} />
+        <Input placeholder="prenom.nom@exemple.bf" id="email" type="email" label="Adresse e-mail" disabled={ligne?.inscrit} error={errors.email?.message} {...register('email')} />
         <Select
           id="departement_id"
           label="Département"

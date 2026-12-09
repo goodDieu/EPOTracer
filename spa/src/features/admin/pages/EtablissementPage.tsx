@@ -79,12 +79,19 @@ export function EtablissementPage() {
                 </div>
               ) : null}
               <div className="sm:col-span-2">
-                <Input id="nom" label="Nom de l'établissement" error={errors.nom?.message} {...register('nom')} />
+                <Input placeholder="ex. Sawadogo" id="nom" label="Nom de l'établissement" error={errors.nom?.message} {...register('nom')} />
               </div>
               <Input id="sigle" label="Sigle" placeholder="EPO" error={errors.sigle?.message} {...register('sigle')} />
-              <Input id="ville" label="Ville" error={errors.ville?.message} {...register('ville')} />
+              <Input placeholder="ex. Ouagadougou" id="ville" label="Ville" error={errors.ville?.message} {...register('ville')} />
               <div className="sm:col-span-2">
-                <Input id="ministere" label="Ministère de tutelle" hint="Première ligne de l'en-tête des fiches." error={errors.ministere?.message} {...register('ministere')} />
+                <Input
+                  placeholder="ex. Ministère de l'Enseignement supérieur"
+                  id="ministere"
+                  label="Ministère de tutelle"
+                  hint="Première ligne de l'en-tête des fiches."
+                  error={errors.ministere?.message}
+                  {...register('ministere')}
+                />
               </div>
               <div className="sm:col-span-2">
                 <Input id="secretariat" label="Secrétariat" placeholder="Secrétariat Général" error={errors.secretariat?.message} {...register('secretariat')} />
@@ -94,6 +101,7 @@ export function EtablissementPage() {
               </div>
               <div className="sm:col-span-2">
                 <Input
+                  placeholder="ex. Direction des études"
                   id="direction_adjointe"
                   label="Direction adjointe"
                   hint="Dernière ligne avant l'institut sur la fiche de projet."
@@ -101,9 +109,10 @@ export function EtablissementPage() {
                   {...register('direction_adjointe')}
                 />
               </div>
-              <Input id="pays" label="Pays" error={errors.pays?.message} {...register('pays')} />
+              <Input placeholder="ex. Burkina Faso" id="pays" label="Pays" error={errors.pays?.message} {...register('pays')} />
               <Input id="devise" label="Devise nationale" placeholder="Unité - Progrès - Justice" error={errors.devise?.message} {...register('devise')} />
               <Input
+                placeholder="ex. scolarite@epo.bf"
                 id="email_expediteur"
                 type="email"
                 label="E-mail d'expédition"
@@ -111,7 +120,7 @@ export function EtablissementPage() {
                 error={errors.email_expediteur?.message}
                 {...register('email_expediteur')}
               />
-              <Input id="nom_expediteur" label="Nom d'expédition" error={errors.nom_expediteur?.message} {...register('nom_expediteur')} />
+              <Input placeholder="ex. Scolarité EPO" id="nom_expediteur" label="Nom d'expédition" error={errors.nom_expediteur?.message} {...register('nom_expediteur')} />
               <div className="flex justify-end sm:col-span-2">
                 <Button type="submit" loading={enregistrement.isPending} icon={<Save aria-hidden className="size-4" />}>
                   Enregistrer

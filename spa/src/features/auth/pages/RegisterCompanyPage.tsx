@@ -80,10 +80,17 @@ export function RegisterCompanyPage() {
         {demande.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(demande.error)}</Alert> : null}
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-sm font-semibold text-fg">{t('entreprise.sectionEntreprise')}</legend>
-          <Input id="raison_sociale" label={t('entreprise.raisonSociale')} icon={<Building2 aria-hidden className="size-4" />} error={errors.raison_sociale?.message} {...register('raison_sociale')} />
+          <Input
+            placeholder="ex. Faso Tech SARL"
+            id="raison_sociale"
+            label={t('entreprise.raisonSociale')}
+            icon={<Building2 aria-hidden className="size-4" />}
+            error={errors.raison_sociale?.message}
+            {...register('raison_sociale')}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input id="secteur_activite" label={t('entreprise.secteur')} error={errors.secteur_activite?.message} {...register('secteur_activite')} />
-            <Input id="ville" label={t('entreprise.ville')} error={errors.ville?.message} {...register('ville')} />
+            <Input placeholder="ex. Services numériques" id="secteur_activite" label={t('entreprise.secteur')} error={errors.secteur_activite?.message} {...register('secteur_activite')} />
+            <Input placeholder="ex. Ouagadougou" id="ville" label={t('entreprise.ville')} error={errors.ville?.message} {...register('ville')} />
           </div>
           <Input
             id="site_web"
@@ -106,13 +113,37 @@ export function RegisterCompanyPage() {
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-sm font-semibold text-fg">{t('entreprise.sectionVous')}</legend>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input id="prenom" autoComplete="given-name" label={t('inscription.prenom')} error={errors.prenom?.message} {...register('prenom')} />
-            <Input id="nom" autoComplete="family-name" label={t('inscription.nom')} error={errors.nom?.message} {...register('nom')} />
+            <Input placeholder="ex. Aminata" id="prenom" autoComplete="given-name" label={t('inscription.prenom')} error={errors.prenom?.message} {...register('prenom')} />
+            <Input placeholder="ex. Sawadogo" id="nom" autoComplete="family-name" label={t('inscription.nom')} error={errors.nom?.message} {...register('nom')} />
           </div>
-          <Input id="poste" label={t('entreprise.poste')} error={errors.poste?.message} {...register('poste')} />
-          <Input id="email" type="email" autoComplete="email" label={t('connexion.email')} icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
-          <PasswordInput id="password" autoComplete="new-password" label={t('connexion.motDePasse')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
-          <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+          <Input placeholder="ex. Directeur technique" id="poste" label={t('entreprise.poste')} error={errors.poste?.message} {...register('poste')} />
+          <Input
+            placeholder="prenom.nom@exemple.bf"
+            id="email"
+            type="email"
+            autoComplete="email"
+            label={t('connexion.email')}
+            icon={<Mail aria-hidden className="size-4" />}
+            error={errors.email?.message}
+            {...register('email')}
+          />
+          <PasswordInput
+            placeholder="12 caractères minimum"
+            id="password"
+            autoComplete="new-password"
+            label={t('connexion.motDePasse')}
+            hint={t('champs.regles')}
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <PasswordInput
+            placeholder="Saisissez à nouveau le mot de passe"
+            id="password_confirmation"
+            autoComplete="new-password"
+            label={t('champs.confirmation')}
+            error={errors.password_confirmation?.message}
+            {...register('password_confirmation')}
+          />
         </fieldset>
         <Button type="submit" size="lg" loading={demande.isPending} icon={<Send aria-hidden className="size-4" />}>
           {t('entreprise.action')}

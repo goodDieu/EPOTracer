@@ -64,10 +64,10 @@ function Departements() {
         libelle={(d) => d.nom}
         valeurs={(d) => ({ nom: d.nom, code: d.code, institut_id: d.institut?.id ?? '', duree_reservation_jours: String(d.duree_reservation_jours) })}
         champs={[
-          { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'Génie Informatique' },
-          { nom: 'code', libelle: 'Code', requis: true, placeholder: 'GI', aide: 'Abréviation courte, unique.' },
+          { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. Génie Informatique' },
+          { nom: 'code', libelle: 'Code', requis: true, placeholder: 'ex. GI', aide: 'Abréviation courte, unique.' },
           { nom: 'institut_id', libelle: 'Institut', type: 'select', options: enOptions(instituts.data) },
-          { nom: 'duree_reservation_jours', libelle: 'Durée de réservation du matériel (jours)', type: 'number', placeholder: '14' },
+          { nom: 'duree_reservation_jours', libelle: 'Durée de réservation du matériel (jours)', type: 'number', placeholder: 'ex. 14' },
         ]}
         colonnes={[
           {
@@ -156,8 +156,8 @@ function Filieres() {
       valeurs={(f) => ({ nom: f.nom, departement_id: f.departement.id, description: f.description ?? '' })}
       champs={[
         { nom: 'departement_id', libelle: 'Département', type: 'select', requis: true, options: enOptions(departements.data) },
-        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'Génie Logiciel' },
-        { nom: 'description', libelle: 'Description', type: 'textarea' },
+        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. Génie logiciel' },
+        { nom: 'description', libelle: 'Description', type: 'textarea', placeholder: 'ex. Formation orientée développement logiciel' },
       ]}
       colonnes={[
         { cle: 'nom', titre: 'Filière', rendu: (f) => <span className="font-medium">{f.nom}</span> },
@@ -192,7 +192,7 @@ function Classes() {
           options: enOptions(filieres.data),
           aide: departement ? undefined : 'Filtrez d’abord la liste par département pour proposer ses filières.',
         },
-        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'CI1 GI' },
+        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. CI1 GI' },
       ]}
       colonnes={[
         { cle: 'nom', titre: 'Classe', rendu: (c) => <span className="font-medium">{c.nom}</span> },
@@ -214,8 +214,8 @@ function Instituts() {
       valeurs={(i) => ({ nom: i.nom, code: i.code, description: i.description ?? '' })}
       champs={[
         { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'Institut du Génie Informatique et Télécommunications' },
-        { nom: 'code', libelle: 'Sigle', requis: true, placeholder: 'IGIT' },
-        { nom: 'description', libelle: 'Description', type: 'textarea' },
+        { nom: 'code', libelle: 'Sigle', requis: true, placeholder: 'ex. IGIT' },
+        { nom: 'description', libelle: 'Description', type: 'textarea', placeholder: 'ex. Missions et formations de l’institut' },
       ]}
       colonnes={[
         { cle: 'nom', titre: 'Institut', rendu: (i) => <span className="font-medium">{i.nom}</span> },
@@ -251,7 +251,7 @@ function Annees() {
       valeurs={(a) => ({ libelle: a.libelle, date_debut: a.date_debut, date_fin: a.date_fin })}
       suppressible={(a) => a.statut.code === 'PREPARATION'}
       champs={[
-        { nom: 'libelle', libelle: 'Libellé', requis: true, placeholder: '2026-2027' },
+        { nom: 'libelle', libelle: 'Libellé', requis: true, placeholder: 'ex. 2026-2027' },
         { nom: 'date_debut', libelle: 'Début', type: 'date', requis: true },
         { nom: 'date_fin', libelle: 'Fin', type: 'date', requis: true },
       ]}
@@ -303,8 +303,8 @@ function Laboratoires() {
         valeurs={(l) => ({ nom: l.nom, code: l.code, description: l.description ?? '' })}
         champs={[
           { nom: 'nom', libelle: 'Nom', requis: true, placeholder: "Laboratoire d'Informatique" },
-          { nom: 'code', libelle: 'Code', requis: true, placeholder: 'LABINFO' },
-          { nom: 'description', libelle: 'Description', type: 'textarea' },
+          { nom: 'code', libelle: 'Code', requis: true, placeholder: 'ex. LABINFO' },
+          { nom: 'description', libelle: 'Description', type: 'textarea', placeholder: 'ex. Postes, cartes Arduino et Raspberry Pi' },
         ]}
         colonnes={[
           {

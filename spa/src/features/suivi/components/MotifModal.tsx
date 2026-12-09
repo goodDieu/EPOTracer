@@ -50,6 +50,7 @@ export function MotifModal({ title, label, confirmLabel, description, minimum = 
         {description ? <div className="text-sm text-fg-muted">{description}</div> : null}
         {erreur ? <Alert tone="danger">{messageErreur(erreur)}</Alert> : null}
         <Textarea
+          placeholder="Expliquez en quelques mots"
           id="motif"
           label={label}
           rows={4}

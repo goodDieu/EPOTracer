@@ -299,6 +299,7 @@ function AjoutComposants({ onClose }: { onClose: () => void }) {
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
+            placeholder="ex. 5"
             id="ajout-quantite"
             type="number"
             min={1}
@@ -321,6 +322,7 @@ function AjoutComposants({ onClose }: { onClose: () => void }) {
         </div>
         {v.quantite === '1' ? (
           <Input
+            placeholder="Laissez vide pour en générer un"
             id="ajout-identifiant"
             label="Identifiant (facultatif)"
             hint="Laissez vide pour en générer un."

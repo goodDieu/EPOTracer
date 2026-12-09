@@ -138,6 +138,7 @@ function GrilleModal({ grille, onClose }: { grille: Grille | null; onClose: () =
       <div className="flex flex-col gap-4">
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         <Input
+          placeholder="ex. Grille entreprise — PFA"
           id="grille-intitule"
           label="Intitulé"
           value={intitule}
@@ -148,6 +149,7 @@ function GrilleModal({ grille, onClose }: { grille: Grille | null; onClose: () =
         {criteres.map((c, i) => (
           <div key={i} className="grid grid-cols-[1fr_6rem_6rem_auto] items-end gap-2">
             <Input
+              placeholder="ex. Qualité du prototype"
               id={`critere-${i}`}
               label={`Critère ${i + 1}`}
               value={c.intitule}
@@ -156,6 +158,7 @@ function GrilleModal({ grille, onClose }: { grille: Grille | null; onClose: () =
               }}
             />
             <Input
+              placeholder="ex. 20"
               id={`bareme-${i}`}
               type="number"
               min={1}
@@ -166,6 +169,7 @@ function GrilleModal({ grille, onClose }: { grille: Grille | null; onClose: () =
               }}
             />
             <Input
+              placeholder="ex. 40"
               id={`poids-${i}`}
               type="number"
               min={0}
