@@ -37,11 +37,21 @@ src/
   components/ui/        kit d'interface : Button, Input, PasswordInput, Select, Modal, Card,
                         Badge, Alert, Toast, EmptyState, Spinner
   components/layout/    AppShell (menu par profil), AuthLayout, ThemeToggle
-  features/auth/        pages de connexion / mot de passe / confirmation, hooks, schémas Zod
+  features/auth/        connexion, inscriptions (étudiant, entreprise), mot de passe, confirmation
+  features/admin/       utilisateurs, liste officielle (import), organisation, établissement, journal
+  features/entreprises/ demandes de compte entreprise (chef de département, administration)
+  features/notifications/ cloche de la barre supérieure et page des notifications
+  features/profil/      profil, changement de mot de passe, mot de passe par défaut (admin)
   features/dashboard/   tableau de bord par profil
   lib/                  client HTTP (cookies, CSRF, 401, 419), thème
   locales/              traductions communes (fr) ; chaque fonctionnalité a ses propres fichiers
 ```
+
+## Menus par acteur
+
+Chaque acteur a son propre menu (étudiant, enseignant, chef de département, administrateur, CSAF,
+responsable de laboratoire, entreprise). Les rubriques des phases suivantes y figurent déjà avec la
+mention « bientôt » et indiquent leur phase de livraison.
 
 ## Principes d'interface
 
