@@ -2,24 +2,41 @@
 
 namespace App\Providers;
 
+use App\Enums\TypeProfil;
 use App\Models\AnneeAcademique;
+use App\Models\BonRemise;
+use App\Models\CategorieComposant;
 use App\Models\Classe;
+use App\Models\Composant;
+use App\Models\Defaut;
 use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
 use App\Models\Document;
 use App\Models\Echeance;
+use App\Models\Equipe;
 use App\Models\Etablissement;
 use App\Models\EtudiantAutorise;
 use App\Models\Filiere;
 use App\Models\ImportEtudiants;
 use App\Models\Institut;
+use App\Models\Inventaire;
 use App\Models\Laboratoire;
+use App\Models\LigneAchat;
+use App\Models\LigneApprovisionnement;
+use App\Models\LigneInventaire;
+use App\Models\LigneRemise;
+use App\Models\ListeAchat;
+use App\Models\Lot;
 use App\Models\MembreEquipe;
+use App\Models\ModeleComposant;
 use App\Models\Projet;
+use App\Models\PropositionAlternative;
 use App\Models\Rencontre;
+use App\Models\Reservation;
 use App\Models\Signalement;
 use App\Models\Soutenance;
 use App\Models\Sujet;
+use App\Models\Transmission;
 use App\Models\Utilisateur;
 use App\Policies\AdministrationPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -59,7 +76,26 @@ class AppServiceProvider extends ServiceProvider
         Route::model('signalement', Signalement::class);
         Route::model('membre', MembreEquipe::class);
         Route::model('demande', DemandeCompteEntreprise::class);
+        Route::model('categorie', CategorieComposant::class);
+        Route::model('modele', ModeleComposant::class);
+        Route::model('composant', Composant::class);
+        Route::model('lot', Lot::class);
+        Route::model('reservation', Reservation::class);
+        Route::model('inventaire', Inventaire::class);
+        Route::model('ligneInventaire', LigneInventaire::class);
+        Route::model('defaut', Defaut::class);
+        Route::model('liste', ListeAchat::class);
+        Route::model('ligneAchat', LigneAchat::class);
+        Route::model('ligneAppro', LigneApprovisionnement::class);
+        Route::model('transmission', Transmission::class);
+        Route::model('bon', BonRemise::class);
+        Route::model('ligneRemise', LigneRemise::class);
+        Route::model('alternative', PropositionAlternative::class);
+        Route::model('equipe', Equipe::class);
         Gate::define('administrer', fn (Utilisateur $utilisateur): bool => $utilisateur->estAdministrateur());
+        Gate::define('csaf', fn (Utilisateur $utilisateur): bool => $utilisateur->estCsaf());
+        Gate::define('gerer-stock', fn (Utilisateur $utilisateur): bool => $utilisateur->estAdministrateur()
+            || ($utilisateur->type_profil === TypeProfil::ResponsableLaboratoire && $utilisateur->laboratoiresGeres() !== []));
 
         // Politique de mot de passe : 12 caractères minimum, lettres, chiffres et symboles,
         // absent des fuites connues (vérification réseau désactivée pendant les tests).

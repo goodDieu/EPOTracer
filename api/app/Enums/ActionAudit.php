@@ -77,6 +77,40 @@ enum ActionAudit: string
     case PublicationProjet = 'PUBLICATION_PROJET';
     case Signalement = 'SIGNALEMENT';
     case TraitementSignalement = 'TRAITEMENT_SIGNALEMENT';
+    case CreationEmplacement = 'CREATION_EMPLACEMENT';
+    case ModificationCatalogue = 'MODIFICATION_CATALOGUE';
+    case EntreeStock = 'ENTREE_STOCK';
+    case ImportComposants = 'IMPORT_COMPOSANTS';
+    case DeplacementComposant = 'DEPLACEMENT_COMPOSANT';
+    case SortieComposant = 'SORTIE_COMPOSANT';
+    case HorsService = 'HORS_SERVICE';
+    case ImpressionEtiquette = 'IMPRESSION_ETIQUETTE';
+    case AjustementLot = 'AJUSTEMENT_LOT';
+    case Reservation = 'RESERVATION';
+    case AnnulationReservation = 'ANNULATION_RESERVATION';
+    case FinExploration = 'FIN_EXPLORATION';
+    case AucunAchat = 'AUCUN_ACHAT';
+    case AffectationLaboratoire = 'AFFECTATION_LABORATOIRE';
+    case SignalementDefaut = 'SIGNALEMENT_DEFAUT';
+    case DecisionDefaut = 'DECISION_DEFAUT';
+    case DebutInventaire = 'DEBUT_INVENTAIRE';
+    case FinInventaire = 'FIN_INVENTAIRE';
+    case DefinitionBudget = 'DEFINITION_BUDGET';
+    case CreationListeAchat = 'CREATION_LISTE_ACHAT';
+    case SoumissionListeAchat = 'SOUMISSION_LISTE_ACHAT';
+    case AmendementListeAchat = 'AMENDEMENT_LISTE_ACHAT';
+    case DecisionListeAchat = 'DECISION_LISTE_ACHAT';
+    case TransmissionLaboratoire = 'TRANSMISSION_LABORATOIRE';
+    case ReceptionApprovisionnement = 'RECEPTION_APPROVISIONNEMENT';
+    case RapportApprovisionnement = 'RAPPORT_APPROVISIONNEMENT';
+    case PreparationRemise = 'PREPARATION_REMISE';
+    case VerificationRemise = 'VERIFICATION_REMISE';
+    case PropositionAlternative = 'PROPOSITION_ALTERNATIVE';
+    case ReponseAlternative = 'REPONSE_ALTERNATIVE';
+    case AccuseReception = 'ACCUSE_RECEPTION';
+    case ConfirmationRemise = 'CONFIRMATION_REMISE';
+    case AchatPersonnel = 'ACHAT_PERSONNEL';
+    case RestitutionMateriel = 'RESTITUTION_MATERIEL';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -155,6 +189,40 @@ enum ActionAudit: string
             self::PublicationProjet => 'Publication dans la base',
             self::Signalement => 'Signalement',
             self::TraitementSignalement => 'Signalement traité',
+            self::CreationEmplacement => 'Emplacement créé',
+            self::ModificationCatalogue => 'Catalogue modifié',
+            self::EntreeStock => 'Entrée en stock',
+            self::ImportComposants => 'Import de composants',
+            self::DeplacementComposant => 'Composant déplacé',
+            self::SortieComposant => 'Composant retiré du stock',
+            self::HorsService => 'Mise hors service',
+            self::ImpressionEtiquette => 'Étiquette imprimée',
+            self::AjustementLot => 'Ajustement de lot',
+            self::Reservation => 'Réservation',
+            self::AnnulationReservation => 'Réservation annulée',
+            self::FinExploration => 'Exploration du stock terminée',
+            self::AucunAchat => 'Aucun achat nécessaire',
+            self::AffectationLaboratoire => 'Laboratoire affecté',
+            self::SignalementDefaut => 'Défaut signalé',
+            self::DecisionDefaut => 'Défaut traité',
+            self::DebutInventaire => 'Inventaire démarré',
+            self::FinInventaire => 'Inventaire clôturé',
+            self::DefinitionBudget => 'Budget défini',
+            self::CreationListeAchat => 'Liste d\'achat créée',
+            self::SoumissionListeAchat => 'Liste d\'achat soumise',
+            self::AmendementListeAchat => 'Liste d\'achat amendée',
+            self::DecisionListeAchat => 'Décision sur une liste d\'achat',
+            self::TransmissionLaboratoire => 'Transmission au laboratoire',
+            self::ReceptionApprovisionnement => 'Approvisionnement',
+            self::RapportApprovisionnement => 'Rapport d\'approvisionnement',
+            self::PreparationRemise => 'Bon de remise préparé',
+            self::VerificationRemise => 'Ligne de remise vérifiée',
+            self::PropositionAlternative => 'Alternative proposée',
+            self::ReponseAlternative => 'Réponse à une alternative',
+            self::AccuseReception => 'Accusé de réception',
+            self::ConfirmationRemise => 'Remise confirmée',
+            self::AchatPersonnel => 'Achat personnel déclaré',
+            self::RestitutionMateriel => 'Restitution du matériel',
         };
     }
 
@@ -235,6 +303,40 @@ enum ActionAudit: string
             self::PublicationProjet => 'a publié dans la base de connaissances',
             self::Signalement => 'a signalé un souci sur',
             self::TraitementSignalement => 'a traité un signalement sur',
+            self::CreationEmplacement => 'a créé l\'emplacement',
+            self::ModificationCatalogue => 'a modifié le catalogue :',
+            self::EntreeStock => 'a enregistré en stock',
+            self::ImportComposants => 'a importé des composants dans',
+            self::DeplacementComposant => 'a déplacé',
+            self::SortieComposant => 'a retiré du stock',
+            self::HorsService => 'a mis hors service',
+            self::ImpressionEtiquette => 'a imprimé l\'étiquette de',
+            self::AjustementLot => 'a ajusté le lot',
+            self::Reservation => 'a réservé du matériel pour',
+            self::AnnulationReservation => 'a annulé une réservation de',
+            self::FinExploration => 'a terminé l\'exploration du stock pour',
+            self::AucunAchat => 'a déclaré aucun achat nécessaire pour',
+            self::AffectationLaboratoire => 'a affecté un laboratoire à',
+            self::SignalementDefaut => 'a signalé un défaut sur',
+            self::DecisionDefaut => 'a traité un défaut sur',
+            self::DebutInventaire => 'a démarré un inventaire physique de',
+            self::FinInventaire => 'a clôturé l\'inventaire physique de',
+            self::DefinitionBudget => 'a défini le budget de',
+            self::CreationListeAchat => 'a créé',
+            self::SoumissionListeAchat => 'a soumis',
+            self::AmendementListeAchat => 'a amendé',
+            self::DecisionListeAchat => 'a statué sur',
+            self::TransmissionLaboratoire => 'a transmis au laboratoire',
+            self::ReceptionApprovisionnement => 'a mis à jour l\'approvisionnement de',
+            self::RapportApprovisionnement => 'a remis le rapport d\'approvisionnement de',
+            self::PreparationRemise => 'a préparé le bon de remise de',
+            self::VerificationRemise => 'a vérifié une ligne du bon de',
+            self::PropositionAlternative => 'a proposé une alternative pour',
+            self::ReponseAlternative => 'a répondu à une alternative pour',
+            self::AccuseReception => 'a accusé réception du matériel de',
+            self::ConfirmationRemise => 'a confirmé la remise du matériel de',
+            self::AchatPersonnel => 'a déclaré un achat personnel pour',
+            self::RestitutionMateriel => 'a réceptionné le matériel restitué de',
         };
     }
 

@@ -7,6 +7,7 @@ use App\Enums\CodeErreur;
 use App\Enums\EtatPrototype;
 use App\Enums\NatureEcheance;
 use App\Enums\RoleJury;
+use App\Enums\StatutAffectation;
 use App\Enums\StatutPassation;
 use App\Enums\StatutProjet;
 use App\Enums\StatutSignalement;
@@ -224,6 +225,9 @@ class GestionSuivi
         }
         if ($projet->passation?->statut !== StatutPassation::Confirmee) {
             throw new ApiException('La fiche de passation doit d\'abord être confirmée par l\'encadrant.', CodeErreur::Conflit, 409);
+        }
+        if ($projet->affectations()->where('statut', StatutAffectation::EnCours)->exists()) {
+            throw new ApiException('Le matériel remis doit d\'abord être restitué au laboratoire.', CodeErreur::Conflit, 409);
         }
         DB::transaction(function () use ($projet, $auteur): void {
             $projet->forceFill(['publie_base_connaissances' => true, 'publie_le' => now()])->save();

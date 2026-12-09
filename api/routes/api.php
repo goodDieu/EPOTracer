@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AchatController;
 use App\Http\Controllers\Api\V1\Admin\AnneeAcademiqueController;
 use App\Http\Controllers\Api\V1\Admin\ClasseController;
 use App\Http\Controllers\Api\V1\Admin\CompteController;
@@ -22,9 +23,13 @@ use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\ReferenceController;
+use App\Http\Controllers\Api\V1\RemiseController;
 use App\Http\Controllers\Api\V1\RencontreController;
+use App\Http\Controllers\Api\V1\ReservationController;
+use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SuiviController;
 use App\Http\Controllers\Api\V1\SujetController;
+use App\Http\Controllers\Api\V1\TravailLaboratoireController;
 use App\Http\Controllers\Api\V1\VerificationEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -132,6 +137,90 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('projets/{projet}/signalements', [SuiviController::class, 'signaler'])->whereUuid('projet')->name('signalements.creer');
         Route::get('signalements', [SuiviController::class, 'signalements'])->name('signalements.index');
         Route::post('signalements/{signalement}/traitement', [SuiviController::class, 'traiterSignalement'])->whereUuid('signalement')->name('signalements.traiter');
+
+        // Stock et catalogue (lecture), laboratoire (écriture).
+        Route::get('stock/categories', [StockController::class, 'categories'])->name('stock.categories');
+        Route::get('stock/catalogue', [StockController::class, 'catalogue'])->name('stock.catalogue');
+        Route::get('projets/{projet}/stock-disponible', [StockController::class, 'disponible'])->whereUuid('projet')->name('stock.disponible');
+        Route::get('stock/composants/{composant}', [StockController::class, 'composant'])->whereUuid('composant')->name('stock.composants.show');
+        Route::middleware('can:gerer-stock')->prefix('stock')->name('stock.')->group(function (): void {
+            Route::get('emplacements', [StockController::class, 'emplacements'])->name('emplacements.index');
+            Route::post('emplacements', [StockController::class, 'creerEmplacement'])->name('emplacements.store');
+            Route::post('categories', [StockController::class, 'enregistrerCategorie'])->name('categories.store');
+            Route::patch('categories/{categorie}', [StockController::class, 'enregistrerCategorie'])->whereUuid('categorie')->name('categories.update');
+            Route::delete('categories/{categorie}', [StockController::class, 'desactiverCategorie'])->whereUuid('categorie')->name('categories.destroy');
+            Route::post('modeles', [StockController::class, 'enregistrerModele'])->name('modeles.store');
+            Route::patch('modeles/{modele}', [StockController::class, 'enregistrerModele'])->whereUuid('modele')->name('modeles.update');
+            Route::delete('modeles/{modele}', [StockController::class, 'desactiverModele'])->whereUuid('modele')->name('modeles.destroy');
+            Route::get('composants', [StockController::class, 'composants'])->name('composants.index');
+            Route::post('composants', [StockController::class, 'enregistrerComposant'])->name('composants.store');
+            Route::get('composants/modele-import', [StockController::class, 'modeleImport'])->name('composants.modele-import');
+            Route::post('composants/import', [StockController::class, 'importer'])->name('composants.import');
+            Route::patch('composants/{composant}', [StockController::class, 'deplacer'])->whereUuid('composant')->name('composants.deplacer');
+            Route::post('composants/{composant}/retrait', [StockController::class, 'retirer'])->whereUuid('composant')->name('composants.retirer');
+            Route::post('composants/{composant}/hors-service', [StockController::class, 'horsService'])->whereUuid('composant')->name('composants.hors-service');
+            Route::post('etiquettes', [StockController::class, 'etiquettes'])->name('etiquettes');
+            Route::get('lots', [StockController::class, 'lots'])->name('lots.index');
+            Route::post('lots', [StockController::class, 'entreeLot'])->name('lots.store');
+            Route::post('lots/{lot}/ajustement', [StockController::class, 'ajusterLot'])->whereUuid('lot')->name('lots.ajuster');
+        });
+
+        // Laboratoire : inventaires, défauts, approvisionnements.
+        Route::middleware('can:gerer-stock')->group(function (): void {
+            Route::get('inventaires', [TravailLaboratoireController::class, 'inventaires'])->name('inventaires.index');
+            Route::post('inventaires', [TravailLaboratoireController::class, 'demarrerInventaire'])->name('inventaires.store');
+            Route::get('inventaires/{inventaire}', [TravailLaboratoireController::class, 'inventaire'])->whereUuid('inventaire')->name('inventaires.show');
+            Route::put('inventaires/{inventaire}/lignes/{ligneInventaire}', [TravailLaboratoireController::class, 'compter'])->whereUuid(['inventaire', 'ligneInventaire'])->name('inventaires.compter');
+            Route::post('inventaires/{inventaire}/cloture', [TravailLaboratoireController::class, 'terminerInventaire'])->whereUuid('inventaire')->name('inventaires.cloture');
+            Route::get('defauts', [TravailLaboratoireController::class, 'defauts'])->name('defauts.index');
+            Route::post('defauts/{defaut}/decision', [TravailLaboratoireController::class, 'deciderDefaut'])->whereUuid('defaut')->name('defauts.decision');
+            Route::get('approvisionnements', [TravailLaboratoireController::class, 'approvisionnements'])->name('approvisionnements.index');
+            Route::patch('lignes-approvisionnement/{ligneAppro}', [TravailLaboratoireController::class, 'mettreAJourLigne'])->whereUuid('ligneAppro')->name('approvisionnements.ligne');
+            Route::post('approvisionnements/{transmission}/rapport', [TravailLaboratoireController::class, 'rapport'])->whereUuid('transmission')->name('approvisionnements.rapport');
+        });
+        Route::post('stock/composants/{composant}/defauts', [TravailLaboratoireController::class, 'signalerDefaut'])->whereUuid('composant')->name('defauts.signaler');
+
+        // Réservations et matériel du projet.
+        Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::post('projets/{projet}/reservations', [ReservationController::class, 'store'])->whereUuid('projet')->name('reservations.store');
+        Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->whereUuid('reservation')->name('reservations.destroy');
+        Route::post('projets/{projet}/fin-exploration', [ReservationController::class, 'finExploration'])->whereUuid('projet')->name('projets.fin-exploration');
+        Route::post('projets/{projet}/aucun-achat', [ReservationController::class, 'aucunAchat'])->whereUuid('projet')->name('projets.aucun-achat');
+        Route::put('projets/{projet}/laboratoire', [ReservationController::class, 'affecterLaboratoire'])->whereUuid('projet')->name('projets.laboratoire');
+        Route::get('projets/{projet}/materiel', [ReservationController::class, 'materiel'])->whereUuid('projet')->name('projets.materiel');
+
+        // Listes d'achat (équipe) et traitement par le CSAF.
+        Route::get('projets/{projet}/listes-achat', [AchatController::class, 'listesProjet'])->whereUuid('projet')->name('listes-achat.projet');
+        Route::post('projets/{projet}/listes-achat', [AchatController::class, 'creer'])->whereUuid('projet')->name('listes-achat.store');
+        Route::get('projets/{projet}/budget', [AchatController::class, 'budgetProjet'])->whereUuid('projet')->name('projets.budget');
+        Route::get('listes-achat', [AchatController::class, 'file'])->name('listes-achat.index');
+        Route::get('listes-achat/{liste}', [AchatController::class, 'show'])->whereUuid('liste')->name('listes-achat.show');
+        Route::delete('listes-achat/{liste}', [AchatController::class, 'supprimer'])->whereUuid('liste')->name('listes-achat.destroy');
+        Route::post('listes-achat/{liste}/lignes', [AchatController::class, 'ajouterLigne'])->whereUuid('liste')->name('listes-achat.lignes.store');
+        Route::patch('lignes-achat/{ligneAchat}', [AchatController::class, 'modifierLigne'])->whereUuid('ligneAchat')->name('lignes-achat.update');
+        Route::delete('lignes-achat/{ligneAchat}', [AchatController::class, 'supprimerLigne'])->whereUuid('ligneAchat')->name('lignes-achat.destroy');
+        Route::post('listes-achat/{liste}/soumettre', [AchatController::class, 'soumettre'])->whereUuid('liste')->name('listes-achat.soumettre');
+        Route::put('listes-achat/{liste}/amendement', [AchatController::class, 'amender'])->whereUuid('liste')->name('listes-achat.amender');
+        Route::post('listes-achat/{liste}/decision', [AchatController::class, 'decider'])->whereUuid('liste')->name('listes-achat.decision');
+        Route::post('listes-achat/{liste}/transmission', [AchatController::class, 'transmettre'])->whereUuid('liste')->name('listes-achat.transmission');
+        Route::get('budgets', [AchatController::class, 'budgets'])->name('budgets.index');
+        Route::put('equipes/{equipe}/budget', [AchatController::class, 'definirBudget'])->whereUuid('equipe')->name('budgets.definir');
+        Route::get('equipes/{equipe}/budget/historique', [AchatController::class, 'historiqueBudget'])->whereUuid('equipe')->name('budgets.historique');
+        Route::get('rapports-approvisionnement', [AchatController::class, 'rapports'])->name('rapports-approvisionnement.index');
+
+        // Remise et restitution du matériel.
+        Route::get('remises', [RemiseController::class, 'index'])->name('remises.index');
+        Route::get('remises/a-traiter', [RemiseController::class, 'aTraiter'])->name('remises.a-traiter');
+        Route::get('remises/{bon}', [RemiseController::class, 'show'])->whereUuid('bon')->name('remises.show');
+        Route::post('projets/{projet}/remise', [RemiseController::class, 'preparer'])->whereUuid('projet')->name('remises.preparer');
+        Route::patch('lignes-remise/{ligneRemise}', [RemiseController::class, 'verifierLigne'])->whereUuid('ligneRemise')->name('remises.verifier');
+        Route::post('lignes-remise/{ligneRemise}/alternatives', [RemiseController::class, 'proposerAlternative'])->whereUuid('ligneRemise')->name('remises.alternative');
+        Route::post('alternatives/{alternative}/reponse', [RemiseController::class, 'repondreAlternative'])->whereUuid('alternative')->name('remises.alternative.reponse');
+        Route::post('lignes-remise/{ligneRemise}/achat-personnel', [RemiseController::class, 'achatPersonnel'])->whereUuid('ligneRemise')->name('remises.achat-personnel');
+        Route::post('remises/{bon}/accuse', [RemiseController::class, 'accuser'])->whereUuid('bon')->name('remises.accuse');
+        Route::post('remises/{bon}/confirmation', [RemiseController::class, 'confirmer'])->whereUuid('bon')->name('remises.confirmer');
+        Route::post('projets/{projet}/restitution', [RemiseController::class, 'restituer'])->whereUuid('projet')->name('remises.restituer');
+        Route::get('materiel-emprunte', [RemiseController::class, 'materielEmprunte'])->name('materiel-emprunte');
 
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');

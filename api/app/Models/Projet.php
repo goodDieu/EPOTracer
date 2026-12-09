@@ -6,6 +6,7 @@ use App\Contracts\Libellable;
 use App\Enums\ModeAffectation;
 use App\Enums\StatutProjet;
 use App\Enums\TypeProjet;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,10 @@ use Illuminate\Support\Carbon;
  * @property bool $publie_base_connaissances
  * @property Carbon|null $publie_le
  * @property Carbon $created_at
+ * @property-read Collection<int, ListeAchat> $listesAchat
+ * @property-read Collection<int, Reservation> $reservations
+ * @property-read Collection<int, Affectation> $affectations
+ * @property-read Restitution|null $restitution
  * @property-read Equipe $equipe
  * @property-read Sujet $sujet
  * @property-read AnneeAcademique $annee
@@ -140,6 +145,36 @@ class Projet extends Model implements Libellable
     }
 
     /** Les encadrants du projet sont ceux de son sujet. */
+    /** @return HasMany<ListeAchat, $this> */
+    public function listesAchat(): HasMany
+    {
+        return $this->hasMany(ListeAchat::class);
+    }
+
+    /** @return HasMany<Reservation, $this> */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    /** @return HasMany<Affectation, $this> */
+    public function affectations(): HasMany
+    {
+        return $this->hasMany(Affectation::class);
+    }
+
+    /** @return HasMany<BonRemise, $this> */
+    public function bonsRemise(): HasMany
+    {
+        return $this->hasMany(BonRemise::class);
+    }
+
+    /** @return HasOne<Restitution, $this> */
+    public function restitution(): HasOne
+    {
+        return $this->hasOne(Restitution::class);
+    }
+
     public function estEncadrePar(Utilisateur $utilisateur): bool
     {
         return Encadrement::where('sujet_id', $this->sujet_id)->where('enseignant_id', $utilisateur->id)->exists();

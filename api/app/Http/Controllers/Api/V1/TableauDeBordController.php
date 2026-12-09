@@ -2,30 +2,103 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\EtatComposant;
+use App\Enums\StatutAffectation;
+use App\Enums\StatutDefaut;
+use App\Enums\StatutListe;
 use App\Enums\StatutMembre;
 use App\Enums\StatutRencontre;
 use App\Enums\StatutSoutenance;
 use App\Enums\TypeProfil;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\JournalAuditResource;
+use App\Models\Affectation;
 use App\Models\AnneeAcademique;
+use App\Models\BudgetEquipe;
+use App\Models\Composant;
+use App\Models\Defaut;
 use App\Models\Echeance;
 use App\Models\Equipe;
 use App\Models\JournalAudit;
+use App\Models\ListeAchat;
 use App\Models\MembreEquipe;
+use App\Models\Projet;
 use App\Models\Rencontre;
 use App\Models\Soutenance;
+use App\Models\Transmission;
 use App\Models\Utilisateur;
+use App\Services\Depenses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * Tableau de bord personnel, construit à partir des données de l'utilisateur.
- * Les indicateurs des phases suivantes (dépenses, rencontres, échéances) valent null tant qu'ils n'existent pas.
+ * Un indicateur sans donnée vaut null (affiché « — »).
  */
 class TableauDeBordController extends Controller
 {
+    public function __construct(private readonly Depenses $depenses) {}
+
+    /**
+     * Dépense réelle et taux de réemploi : le projet de l'étudiant, les projets encadrés de l'enseignant,
+     * tout le département pour son chef, tout l'établissement pour le CSAF et le laboratoire.
+     *
+     * @return array{taux_reemploi: float|null, depense_reelle: int|null, cartes_metier: array<string, int|null>}
+     */
+    private function indicateursMateriel(Utilisateur $moi, ?Equipe $equipe): array
+    {
+        $annee = AnneeAcademique::ouverte()?->id;
+        $cartes = [];
+        switch (true) {
+            case $moi->type_profil === TypeProfil::Etudiant:
+                $projetIds = $equipe?->projet ? [$equipe->projet->id] : [];
+                $depense = $projetIds === [] ? null : $this->depenses->reelleProjets($projetIds);
+                break;
+            case $moi->departementDirigeId() !== null:
+                $departement = (string) $moi->departementDirigeId();
+                /** @var list<string> $projetIds */
+                $projetIds = Projet::where('departement_id', $departement)->pluck('id')->all();
+                $depense = $this->depenses->reelleDepartement($departement, $annee);
+                break;
+            case $moi->type_profil === TypeProfil::Enseignant:
+                /** @var list<string> $projetIds */
+                $projetIds = Projet::whereHas('sujet.encadrements', fn (Builder $q) => $q->where('enseignant_id', $moi->id))->pluck('id')->all();
+                $depense = null;
+                break;
+            case $moi->type_profil === TypeProfil::Csaf:
+                $projetIds = null;
+                $depense = $this->depenses->reelleTotale($annee);
+                $cartes = [
+                    'listes_a_traiter' => ListeAchat::where('statut', StatutListe::Soumise)->count(),
+                    'listes_a_transmettre' => ListeAchat::whereIn('statut', [StatutListe::Validee, StatutListe::Ajustee])->whereDoesntHave('transmission')->count(),
+                    'budget_alloue' => (int) BudgetEquipe::whereHas('equipe.annee', fn (Builder $q) => $q->where('id', $annee))->sum('montant'),
+                ];
+                break;
+            case $moi->type_profil === TypeProfil::ResponsableLaboratoire:
+                $labos = $moi->laboratoiresGeres();
+                /** @var list<string> $projetIds */
+                $projetIds = Projet::whereIn('laboratoire_id', $labos)->pluck('id')->all();
+                $depense = null;
+                $dansLabo = fn (Builder $q) => $q->whereIn('laboratoire_id', $labos);
+                $cartes = [
+                    'composants_disponibles' => Composant::where('etat', EtatComposant::Disponible)->whereHas('emplacement', $dansLabo)->count(),
+                    'materiel_remis' => Affectation::where('statut', StatutAffectation::EnCours)->whereHas('projet', $dansLabo)->count(),
+                    'approvisionnements_en_cours' => Transmission::whereIn('laboratoire_id', $labos)->whereDoesntHave('rapport')->count(),
+                    'defauts_ouverts' => Defaut::where('statut', StatutDefaut::Ouvert)->whereHas('composant.emplacement', $dansLabo)->count(),
+                ];
+                break;
+            default:
+                return ['taux_reemploi' => null, 'depense_reelle' => null, 'cartes_metier' => []];
+        }
+
+        return [
+            'taux_reemploi' => $projetIds === [] ? null : $this->depenses->tauxReemploi($projetIds),
+            'depense_reelle' => $depense,
+            'cartes_metier' => $cartes,
+        ];
+    }
+
     public function __invoke(Request $request): JsonResponse
     {
         /** @var Utilisateur $moi */
@@ -65,8 +138,7 @@ class TableauDeBordController extends Controller
                     'avancement' => $equipe->projet->statut->avancement(),
                 ] : null,
             ],
-            'taux_reemploi' => null,
-            'depense_reelle' => null,
+            ...$this->indicateursMateriel($moi, $equipe),
             'rencontres' => $this->rencontres($moi),
             'activite_recente' => $activite->map(fn (JournalAudit $e): array => [
                 'id' => $e->id,

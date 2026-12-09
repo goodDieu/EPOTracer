@@ -11,6 +11,7 @@ enum StatutProjet: string
     case ListeSoumise = 'LISTE_SOUMISE';
     case ListeValidee = 'LISTE_VALIDEE';
     case ListeRejetee = 'LISTE_REJETEE';
+    case Approvisionnement = 'APPROVISIONNEMENT';
     case MaterielPret = 'MATERIEL_PRET';
     case Realisation = 'REALISATION';
     case Soutenu = 'SOUTENU';
@@ -25,6 +26,7 @@ enum StatutProjet: string
             self::ListeSoumise => 'Liste d\'achat soumise',
             self::ListeValidee => 'Liste d\'achat validée',
             self::ListeRejetee => 'Liste d\'achat refusée',
+            self::Approvisionnement => 'Approvisionnement en cours',
             self::MaterielPret => 'Matériel prêt',
             self::Realisation => 'En réalisation',
             self::Soutenu => 'Soutenu',
@@ -42,6 +44,7 @@ enum StatutProjet: string
             self::ListeSoumise => 40,
             self::ListeRejetee => 35,
             self::ListeValidee => 50,
+            self::Approvisionnement => 55,
             self::MaterielPret => 60,
             self::Realisation => 75,
             self::Soutenu => 90,

@@ -1,8 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Actions\Laboratoire\GestionReservations;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Les réservations échues des projets encore en exploration du stock rendent leur matériel au stock.
+Artisan::command('reservations:expirer', function (GestionReservations $reservations): void {
+    $this->info($reservations->expirer().' réservation(s) expirée(s).');
+})->purpose('Expire les réservations de stock dépassées');
+
+Schedule::command('reservations:expirer')->hourly()->withoutOverlapping();

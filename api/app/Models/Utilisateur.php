@@ -141,6 +141,29 @@ class Utilisateur extends Authenticatable implements Libellable, MustVerifyEmail
     }
 
     /** Département dont l'utilisateur est le chef actuel, s'il y en a un. */
+    public function estCsaf(): bool
+    {
+        return $this->type_profil === TypeProfil::Csaf;
+    }
+
+    /** Vrai si l'utilisateur est responsable du laboratoire donné. */
+    public function gereLaboratoire(?string $laboratoireId): bool
+    {
+        return $laboratoireId !== null && $this->type_profil === TypeProfil::ResponsableLaboratoire
+            && $this->laboratoires()->whereKey($laboratoireId)->exists();
+    }
+
+    /** @return list<string> */
+    public function laboratoiresGeres(): array
+    {
+        if ($this->type_profil !== TypeProfil::ResponsableLaboratoire) {
+            return [];
+        }
+
+        /** @var list<string> */
+        return $this->laboratoires()->pluck('laboratoires.id')->all();
+    }
+
     public function departementDirigeId(): ?string
     {
         if ($this->type_profil !== TypeProfil::Enseignant) {

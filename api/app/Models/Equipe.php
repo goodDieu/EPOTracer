@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property StatutEquipe $statut
  * @property Carbon|null $dissoute_le
  * @property Carbon $created_at
+ * @property-read BudgetEquipe|null $budget
  * @property-read AnneeAcademique $annee
  * @property-read Departement $departement
  * @property-read Classe|null $classe
@@ -97,6 +98,12 @@ class Equipe extends Model implements Libellable
     public function projet(): HasOne
     {
         return $this->hasOne(Projet::class);
+    }
+
+    /** @return HasOne<BudgetEquipe, $this> */
+    public function budget(): HasOne
+    {
+        return $this->hasOne(BudgetEquipe::class);
     }
 
     public function estActive(): bool
