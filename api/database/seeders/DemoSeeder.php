@@ -2,10 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\RoleEquipe;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutCompte;
 use App\Enums\StatutDemandeEntreprise;
+use App\Enums\StatutEquipe;
+use App\Enums\StatutMembre;
 use App\Enums\TypeProfil;
+use App\Enums\TypeProjet;
 use App\Models\Administrateur;
 use App\Models\AnneeAcademique;
 use App\Models\ChefDepartement;
@@ -14,15 +18,19 @@ use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\Entreprise;
+use App\Models\Equipe;
 use App\Models\Etablissement;
 use App\Models\Etudiant;
 use App\Models\EtudiantAutorise;
 use App\Models\Filiere;
 use App\Models\Institut;
 use App\Models\Laboratoire;
+use App\Models\MembreEquipe;
+use App\Models\RegleDepartement;
 use App\Models\RepresentantEntreprise;
 use App\Models\Utilisateur;
 use App\Notifications\InscriptionEnAttente;
+use App\Notifications\InvitationEquipeRecue;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -70,6 +78,62 @@ class DemoSeeder extends Seeder
         $this->personnel($laboratoires);
         $this->etudiants($departements, $classes);
         $this->entreprises($departements);
+        $this->equipes($departements);
+    }
+
+    /**
+     * Quelques équipes de l'année ouverte : membres, chef et une invitation en attente.
+     *
+     * @param  array<string, Departement>  $departements
+     */
+    private function equipes(array $departements): void
+    {
+        foreach ($departements as $departement) {
+            RegleDepartement::updateOrCreate(['departement_id' => $departement->id, 'type_projet' => TypeProjet::Pfa], ['taille_equipe_max' => 4]);
+            RegleDepartement::updateOrCreate(['departement_id' => $departement->id, 'type_projet' => TypeProjet::Pfe], ['taille_equipe_max' => 3]);
+        }
+
+        $annee = AnneeAcademique::where('libelle', '2025-2026')->firstOrFail();
+        $equipes = [
+            ['Les Bâtisseurs', TypeProjet::Pfa, ['etudiant@epotracer.local', 'fatimata.kabore@etu.epo.bf', 'salimata.pare@etu.epo.bf'], ['drissa.yameogo@etu.epo.bf']],
+            ['Solaire Connect', TypeProjet::Pfa, ['aicha.sawadogo@etu.epo.bf', 'ousmane.compaore@etu.epo.bf'], ['rasmata.zongo@etu.epo.bf']],
+            ['Vision IA', TypeProjet::Pfe, ['mariam.sanou@etu.epo.bf', 'abdoul.ilboudo@etu.epo.bf'], []],
+        ];
+
+        foreach ($equipes as [$nom, $type, $membres, $invites]) {
+            $comptes = Utilisateur::with('etudiant')->whereIn('email', [...$membres, ...$invites])->get()->keyBy('email');
+            $chef = $comptes->get($membres[0]);
+            if ($chef?->etudiant === null || Equipe::where('nom', $nom)->where('annee_id', $annee->id)->exists()) {
+                continue;
+            }
+            $equipe = Equipe::create([
+                'annee_id' => $annee->id,
+                'departement_id' => $chef->etudiant->departement_id,
+                'classe_id' => $chef->etudiant->classe_id,
+                'nom' => $nom,
+                'type_projet' => $type,
+                'statut' => StatutEquipe::Active,
+            ]);
+            foreach ($membres as $index => $email) {
+                $compte = $comptes->get($email);
+                if ($compte !== null) {
+                    MembreEquipe::create([
+                        'equipe_id' => $equipe->id, 'etudiant_id' => $compte->id, 'annee_id' => $annee->id,
+                        'statut' => StatutMembre::Acceptee, 'role' => $index === 0 ? RoleEquipe::Chef : RoleEquipe::Membre,
+                    ]);
+                }
+            }
+            foreach ($invites as $email) {
+                $compte = $comptes->get($email);
+                if ($compte !== null) {
+                    MembreEquipe::create([
+                        'equipe_id' => $equipe->id, 'etudiant_id' => $compte->id, 'annee_id' => $annee->id,
+                        'statut' => StatutMembre::EnAttente, 'invite_par_id' => $chef->id,
+                    ]);
+                    $compte->notify(new InvitationEquipeRecue($equipe, $chef));
+                }
+            }
+        }
     }
 
     private function etablissement(): void

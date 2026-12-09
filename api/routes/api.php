@@ -13,7 +13,9 @@ use App\Http\Controllers\Api\V1\Admin\ListeOfficielleController;
 use App\Http\Controllers\Api\V1\Admin\TableauDeBordController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DemandeEntrepriseController;
+use App\Http\Controllers\Api\V1\EquipeController;
 use App\Http\Controllers\Api\V1\InscriptionController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\MoiController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
@@ -55,6 +57,25 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('notifications/tout-lire', [NotificationController::class, 'toutMarquerLu'])->name('notifications.tout-lire');
         Route::patch('notifications/{notification}/lue', [NotificationController::class, 'marquerLue'])->whereUuid('notification')->name('notifications.lue');
 
+        // Tableau de bord personnel.
+        Route::get('me/tableau-de-bord', App\Http\Controllers\Api\V1\TableauDeBordController::class)->name('me.tableau-de-bord');
+
+        // Équipes (étudiants) : le chef d'équipe agit au nom de l'équipe.
+        Route::get('equipes', [EquipeController::class, 'mesEquipes'])->name('equipes.index');
+        Route::post('equipes', [EquipeController::class, 'store'])->name('equipes.store');
+        Route::get('equipes/departement', [EquipeController::class, 'departement'])->name('equipes.departement');
+        Route::get('equipes/{equipe}', [EquipeController::class, 'show'])->whereUuid('equipe')->name('equipes.show');
+        Route::patch('equipes/{equipe}', [EquipeController::class, 'update'])->whereUuid('equipe')->name('equipes.update');
+        Route::delete('equipes/{equipe}', [EquipeController::class, 'destroy'])->whereUuid('equipe')->name('equipes.destroy');
+        Route::put('equipes/{equipe}/chef', [EquipeController::class, 'designerChef'])->whereUuid('equipe')->name('equipes.chef');
+        Route::get('equipes/{equipe}/invitables', [EquipeController::class, 'invitables'])->whereUuid('equipe')->name('equipes.invitables');
+        Route::post('equipes/{equipe}/invitations', [EquipeController::class, 'inviter'])->whereUuid('equipe')->name('equipes.inviter');
+        Route::delete('equipes/{equipe}/invitations/{membre}', [EquipeController::class, 'annulerInvitation'])->whereUuid(['equipe', 'membre'])->name('equipes.invitations.annuler');
+        Route::delete('equipes/{equipe}/membres/{membre}', [EquipeController::class, 'retirer'])->whereUuid(['equipe', 'membre'])->name('equipes.membres.retirer');
+        Route::post('equipes/{equipe}/quitter', [EquipeController::class, 'quitter'])->whereUuid('equipe')->name('equipes.quitter');
+        Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
+        Route::post('invitations/{membre}/reponse', [InvitationController::class, 'repondre'])->whereUuid('membre')->name('invitations.reponse');
+
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');
         Route::get('references/classes', [ReferenceController::class, 'classes'])->name('references.classes');
@@ -74,6 +95,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
             Route::apiResource('instituts', InstitutController::class)->except('show');
             Route::apiResource('departements', DepartementController::class)->except('show');
+            Route::put('departements/{departement}/regles', [DepartementController::class, 'regles'])->name('departements.regles');
             Route::put('departements/{departement}/chef', [DepartementController::class, 'designerChef'])->name('departements.chef');
             Route::apiResource('filieres', FiliereController::class)->except('show');
             Route::apiResource('classes', ClasseController::class)->except('show')->parameters(['classes' => 'classe']);

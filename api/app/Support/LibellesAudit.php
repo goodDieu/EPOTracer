@@ -23,7 +23,7 @@ final class LibellesAudit
         'tentative' => 'Tentative n°', 'verrouille_jusqu_au' => 'Verrouillé jusqu\'au', 'motif_refus' => 'Motif du refus',
         'ajoutes' => 'Étudiants ajoutés', 'ignores' => 'Lignes ignorées', 'comptes_actives' => 'Comptes activés',
         'departements_crees' => 'Départements créés', 'classes_creees' => 'Classes créées', 'origine' => 'Origine',
-        'format' => 'Format', 'lignes' => 'Lignes exportées', 'grade' => 'Grade', 'specialite' => 'Spécialité',
+        'format' => 'Format', 'membre' => 'Membre', 'invite' => 'Étudiant invité', 'type_projet' => 'Type de projet', 'taille_equipe_max' => 'Taille maximale', 'lignes' => 'Lignes exportées', 'grade' => 'Grade', 'specialite' => 'Spécialité',
     ];
 
     public static function champ(string $cle): string

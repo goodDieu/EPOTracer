@@ -3,19 +3,25 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Actions\Organisation\DesignerChefDepartement;
+use App\Enums\ActionAudit;
+use App\Enums\TypeProjet;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DepartementRequest;
 use App\Http\Resources\Admin\DepartementResource;
 use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\EtudiantAutorise;
+use App\Models\RegleDepartement;
 use App\Models\Utilisateur;
 use App\Services\GestionOrganisation;
+use App\Services\JournalAuditService;
 use App\Support\Listes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class DepartementController extends Controller
 {
@@ -24,7 +30,7 @@ class DepartementController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Departement::class);
-        $requete = Departement::with(['institut', 'chefActuel.enseignant'])->withCount(['filieres', 'classes']);
+        $requete = Departement::with(['institut', 'chefActuel.enseignant', 'regles'])->withCount(['filieres', 'classes']);
         if ($request->filled('institut_id')) {
             $requete->where('institut_id', $request->query('institut_id'));
         }
@@ -75,6 +81,31 @@ class DepartementController extends Controller
         $designer($departement, (string) $donnees['enseignant_id'], $donnees['date_debut'] ?? null, $this->acteur($request));
 
         return new DepartementResource($departement->load(['institut', 'chefActuel.enseignant']));
+    }
+
+    /** Taille maximale des équipes par type de projet (PFA, PFE). */
+    public function regles(Request $request, Departement $departement, JournalAuditService $journal): DepartementResource
+    {
+        Gate::authorize('update', $departement);
+        $donnees = $request->validate([
+            'regles' => ['required', 'array', 'min:1'],
+            'regles.*.type_projet' => ['required', 'distinct', Rule::enum(TypeProjet::class)],
+            'regles.*.taille_equipe_max' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        DB::transaction(function () use ($departement, $donnees, $request, $journal): void {
+            $avant = $departement->regles()->get()->mapWithKeys(fn (RegleDepartement $r): array => [$r->type_projet->value => $r->taille_equipe_max])->all();
+            foreach ($donnees['regles'] as $regle) {
+                RegleDepartement::updateOrCreate(
+                    ['departement_id' => $departement->id, 'type_projet' => $regle['type_projet']],
+                    ['taille_equipe_max' => (int) $regle['taille_equipe_max']],
+                );
+            }
+            $apres = $departement->regles()->get()->mapWithKeys(fn (RegleDepartement $r): array => [$r->type_projet->value => $r->taille_equipe_max])->all();
+            $journal->enregistrer(ActionAudit::ModificationReglesDepartement, $this->acteur($request), $departement, avant: $avant, apres: $apres);
+        });
+
+        return new DepartementResource($departement->load(['institut', 'chefActuel.enseignant', 'regles']));
     }
 
     private function acteur(Request $request): Utilisateur

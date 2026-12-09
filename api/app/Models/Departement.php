@@ -44,6 +44,12 @@ class Departement extends Model implements Libellable
         return $this->hasMany(Classe::class);
     }
 
+    /** @return HasMany<RegleDepartement, $this> */
+    public function regles(): HasMany
+    {
+        return $this->hasMany(RegleDepartement::class);
+    }
+
     /** @return HasOne<ChefDepartement, $this> */
     public function chefActuel(): HasOne
     {

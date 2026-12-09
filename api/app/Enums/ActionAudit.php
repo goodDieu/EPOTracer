@@ -34,6 +34,17 @@ enum ActionAudit: string
     case ValidationCompteEntreprise = 'VALIDATION_COMPTE_ENTREPRISE';
     case RefusCompteEntreprise = 'REFUS_COMPTE_ENTREPRISE';
     case ExportJournal = 'EXPORT_JOURNAL';
+    case CreationEquipe = 'CREATION_EQUIPE';
+    case ModificationEquipe = 'MODIFICATION_EQUIPE';
+    case DissolutionEquipe = 'DISSOLUTION_EQUIPE';
+    case InvitationEquipe = 'INVITATION_EQUIPE';
+    case AcceptationInvitation = 'ACCEPTATION_INVITATION';
+    case RefusInvitation = 'REFUS_INVITATION';
+    case AnnulationInvitation = 'ANNULATION_INVITATION';
+    case RetraitMembre = 'RETRAIT_MEMBRE';
+    case DepartEquipe = 'DEPART_EQUIPE';
+    case DesignationChefEquipe = 'DESIGNATION_CHEF_EQUIPE';
+    case ModificationReglesDepartement = 'MODIFICATION_REGLES_DEPARTEMENT';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -69,6 +80,17 @@ enum ActionAudit: string
             self::ValidationCompteEntreprise => 'Validation de compte entreprise',
             self::RefusCompteEntreprise => 'Refus de compte entreprise',
             self::ExportJournal => 'Export du journal',
+            self::CreationEquipe => 'Création d\'équipe',
+            self::ModificationEquipe => 'Modification d\'équipe',
+            self::DissolutionEquipe => 'Dissolution d\'équipe',
+            self::InvitationEquipe => 'Invitation dans une équipe',
+            self::AcceptationInvitation => 'Invitation acceptée',
+            self::RefusInvitation => 'Invitation refusée',
+            self::AnnulationInvitation => 'Invitation annulée',
+            self::RetraitMembre => 'Retrait d\'un membre',
+            self::DepartEquipe => 'Départ d\'une équipe',
+            self::DesignationChefEquipe => 'Nouveau chef d\'équipe',
+            self::ModificationReglesDepartement => 'Règles des équipes',
         };
     }
 
@@ -106,6 +128,17 @@ enum ActionAudit: string
             self::ValidationCompteEntreprise => 'a validé',
             self::RefusCompteEntreprise => 'a refusé',
             self::ExportJournal => 'a exporté le journal d\'audit',
+            self::CreationEquipe => 'a créé',
+            self::ModificationEquipe => 'a modifié',
+            self::DissolutionEquipe => 'a dissous',
+            self::InvitationEquipe => 'a invité un étudiant dans',
+            self::AcceptationInvitation => 'a rejoint',
+            self::RefusInvitation => 'a refusé l\'invitation de',
+            self::AnnulationInvitation => 'a annulé une invitation de',
+            self::RetraitMembre => 'a retiré un membre de',
+            self::DepartEquipe => 'a quitté',
+            self::DesignationChefEquipe => 'a désigné le nouveau chef de',
+            self::ModificationReglesDepartement => 'a modifié les règles des équipes de',
         };
     }
 
