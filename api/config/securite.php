@@ -15,4 +15,7 @@ return [
 
     // Mot de passe des comptes de démonstration (DemoSeeder) — développement uniquement.
     'demo_password' => (string) env('DEMO_PASSWORD', 'Demo-EPOTracer-2026!'),
+
+    // Au-delà de ce nombre de lignes, un export est généré en file d'attente puis notifié.
+    'seuil_export_file' => (int) env('SEUIL_EXPORT_FILE', 500),
 ];

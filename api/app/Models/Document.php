@@ -59,6 +59,12 @@ class Document extends Model implements Libellable
         return $this->hasMany(AvisDocument::class);
     }
 
+    /** @return HasMany<AccesDocument, $this> */
+    public function acces(): HasMany
+    {
+        return $this->hasMany(AccesDocument::class);
+    }
+
     public function libelleAudit(): string
     {
         return $this->type->libelle().' · '.$this->nom;

@@ -175,6 +175,18 @@ class Projet extends Model implements Libellable
         return $this->hasOne(Restitution::class);
     }
 
+    /** @return HasMany<DemandeParrainage, $this> */
+    public function demandesParrainage(): HasMany
+    {
+        return $this->hasMany(DemandeParrainage::class);
+    }
+
+    /** @return HasMany<Evaluation, $this> */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class);
+    }
+
     public function estEncadrePar(Utilisateur $utilisateur): bool
     {
         return Encadrement::where('sujet_id', $this->sujet_id)->where('enseignant_id', $utilisateur->id)->exists();

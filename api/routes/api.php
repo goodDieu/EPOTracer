@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Admin\ListeOfficielleController;
 use App\Http\Controllers\Api\V1\Admin\TableauDeBordController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DemandeEntrepriseController;
+use App\Http\Controllers\Api\V1\EntrepriseController;
 use App\Http\Controllers\Api\V1\EquipeController;
 use App\Http\Controllers\Api\V1\InscriptionController;
 use App\Http\Controllers\Api\V1\InvitationController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProjetController;
+use App\Http\Controllers\Api\V1\RapportController;
 use App\Http\Controllers\Api\V1\ReferenceController;
 use App\Http\Controllers\Api\V1\RemiseController;
 use App\Http\Controllers\Api\V1\RencontreController;
@@ -222,6 +224,30 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('remises/{bon}/confirmation', [RemiseController::class, 'confirmer'])->whereUuid('bon')->name('remises.confirmer');
         Route::post('projets/{projet}/restitution', [RemiseController::class, 'restituer'])->whereUuid('projet')->name('remises.restituer');
         Route::get('materiel-emprunte', [RemiseController::class, 'materielEmprunte'])->name('materiel-emprunte');
+
+        // Entreprises : parrainage, livrables partagés, évaluations ; décisions du chef de département.
+        Route::post('sujets/{sujet}/cahier-des-charges', [EntrepriseController::class, 'deposerSpecification'])->whereUuid('sujet')->name('sujets.specification.deposer');
+        Route::get('sujets/{sujet}/cahier-des-charges', [EntrepriseController::class, 'telechargerSpecification'])->whereUuid('sujet')->name('sujets.specification');
+        Route::get('entreprise/projets-disponibles', [EntrepriseController::class, 'projetsDisponibles'])->name('entreprise.projets-disponibles');
+        Route::get('entreprise/projets-parraines', [EntrepriseController::class, 'projetsParraines'])->name('entreprise.projets-parraines');
+        Route::get('entreprise/documents', [EntrepriseController::class, 'documentsPartages'])->name('entreprise.documents');
+        Route::post('projets/{projet}/parrainage', [EntrepriseController::class, 'demanderParrainage'])->whereUuid('projet')->name('parrainages.demander');
+        Route::get('demandes-parrainage', [EntrepriseController::class, 'demandes'])->name('parrainages.index');
+        Route::delete('demandes-parrainage/{demandeParrainage}', [EntrepriseController::class, 'annulerParrainage'])->whereUuid('demandeParrainage')->name('parrainages.annuler');
+        Route::post('demandes-parrainage/{demandeParrainage}/decision', [EntrepriseController::class, 'deciderParrainage'])->whereUuid('demandeParrainage')->name('parrainages.decision');
+        Route::put('documents/{document}/acces-entreprise', [EntrepriseController::class, 'accorderAcces'])->whereUuid('document')->name('documents.acces.accorder');
+        Route::delete('documents/{document}/acces-entreprise', [EntrepriseController::class, 'retirerAcces'])->whereUuid('document')->name('documents.acces.retirer');
+        Route::get('grilles-evaluation', [EntrepriseController::class, 'grilles'])->name('grilles.index');
+        Route::post('grilles-evaluation', [EntrepriseController::class, 'enregistrerGrille'])->name('grilles.store');
+        Route::put('grilles-evaluation/{grille}', [EntrepriseController::class, 'enregistrerGrille'])->whereUuid('grille')->name('grilles.update');
+        Route::get('projets/{projet}/evaluations', [EntrepriseController::class, 'evaluations'])->whereUuid('projet')->name('evaluations.index');
+        Route::put('projets/{projet}/evaluation', [EntrepriseController::class, 'evaluer'])->whereUuid('projet')->name('evaluations.enregistrer');
+
+        // Rapports et exports (périmètre de chaque profil).
+        Route::get('rapports/types', [RapportController::class, 'types'])->name('rapports.types');
+        Route::get('exports', [RapportController::class, 'index'])->name('exports.index');
+        Route::post('exports', [RapportController::class, 'creer'])->middleware('throttle:30,1')->name('exports.store');
+        Route::get('exports/{export}/telechargement', [RapportController::class, 'telecharger'])->whereUuid('export')->name('exports.telecharger');
 
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');

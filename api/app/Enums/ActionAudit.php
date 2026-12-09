@@ -111,6 +111,15 @@ enum ActionAudit: string
     case ConfirmationRemise = 'CONFIRMATION_REMISE';
     case AchatPersonnel = 'ACHAT_PERSONNEL';
     case RestitutionMateriel = 'RESTITUTION_MATERIEL';
+    case DemandeParrainage = 'DEMANDE_PARRAINAGE';
+    case AnnulationParrainage = 'ANNULATION_PARRAINAGE';
+    case DecisionParrainage = 'DECISION_PARRAINAGE';
+    case CahierDesCharges = 'CAHIER_DES_CHARGES';
+    case AccesDocumentEntreprise = 'ACCES_DOCUMENT_ENTREPRISE';
+    case RetraitAccesDocument = 'RETRAIT_ACCES_DOCUMENT';
+    case EnregistrementGrille = 'ENREGISTREMENT_GRILLE';
+    case EvaluationProjet = 'EVALUATION_PROJET';
+    case ExportRapport = 'EXPORT_RAPPORT';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -223,6 +232,15 @@ enum ActionAudit: string
             self::ConfirmationRemise => 'Remise confirmée',
             self::AchatPersonnel => 'Achat personnel déclaré',
             self::RestitutionMateriel => 'Restitution du matériel',
+            self::DemandeParrainage => 'Demande de parrainage',
+            self::AnnulationParrainage => 'Demande de parrainage annulée',
+            self::DecisionParrainage => 'Décision de parrainage',
+            self::CahierDesCharges => 'Cahier des charges déposé',
+            self::AccesDocumentEntreprise => 'Accès accordé à un livrable',
+            self::RetraitAccesDocument => 'Accès retiré à un livrable',
+            self::EnregistrementGrille => 'Grille d\'évaluation',
+            self::EvaluationProjet => 'Évaluation d\'un projet',
+            self::ExportRapport => 'Export de rapport',
         };
     }
 
@@ -337,6 +355,15 @@ enum ActionAudit: string
             self::ConfirmationRemise => 'a confirmé la remise du matériel de',
             self::AchatPersonnel => 'a déclaré un achat personnel pour',
             self::RestitutionMateriel => 'a réceptionné le matériel restitué de',
+            self::DemandeParrainage => 'a demandé à parrainer',
+            self::AnnulationParrainage => 'a annulé sa demande de parrainage de',
+            self::DecisionParrainage => 'a statué sur le parrainage de',
+            self::CahierDesCharges => 'a déposé le cahier des charges de',
+            self::AccesDocumentEntreprise => 'a ouvert à l\'entreprise marraine',
+            self::RetraitAccesDocument => 'a retiré à l\'entreprise marraine l\'accès à',
+            self::EnregistrementGrille => 'a enregistré',
+            self::EvaluationProjet => 'a évalué',
+            self::ExportRapport => 'a exporté',
         };
     }
 

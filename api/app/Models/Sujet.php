@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
  * décrit selon les rubriques de la fiche de projet officielle.
  *
  * @property string $id
+ * @property string|null $specification_chemin
+ * @property string|null $specification_nom
  * @property string $departement_id
  * @property OrigineSujet $origine
  * @property string $proposant_id

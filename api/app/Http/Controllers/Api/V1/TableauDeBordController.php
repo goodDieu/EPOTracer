@@ -7,16 +7,20 @@ use App\Enums\StatutAffectation;
 use App\Enums\StatutDefaut;
 use App\Enums\StatutListe;
 use App\Enums\StatutMembre;
+use App\Enums\StatutParrainage;
+use App\Enums\StatutProjet;
 use App\Enums\StatutRencontre;
 use App\Enums\StatutSoutenance;
 use App\Enums\TypeProfil;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\JournalAuditResource;
+use App\Models\AccesDocument;
 use App\Models\Affectation;
 use App\Models\AnneeAcademique;
 use App\Models\BudgetEquipe;
 use App\Models\Composant;
 use App\Models\Defaut;
+use App\Models\DemandeParrainage;
 use App\Models\Echeance;
 use App\Models\Equipe;
 use App\Models\JournalAudit;
@@ -25,6 +29,7 @@ use App\Models\MembreEquipe;
 use App\Models\Projet;
 use App\Models\Rencontre;
 use App\Models\Soutenance;
+use App\Models\Sujet;
 use App\Models\Transmission;
 use App\Models\Utilisateur;
 use App\Services\Depenses;
@@ -88,6 +93,17 @@ class TableauDeBordController extends Controller
                     'defauts_ouverts' => Defaut::where('statut', StatutDefaut::Ouvert)->whereHas('composant.emplacement', $dansLabo)->count(),
                 ];
                 break;
+            case $moi->type_profil === TypeProfil::Entreprise:
+                $entreprise = $moi->representant->entreprise_id ?? '';
+
+                return ['taux_reemploi' => null, 'depense_reelle' => null, 'cartes_metier' => [
+                    'sujets_proposes' => Sujet::where('entreprise_id', $entreprise)->count(),
+                    'projets_parraines' => Projet::where('entreprise_parrain_id', $entreprise)->count(),
+                    'demandes_en_attente' => DemandeParrainage::where('entreprise_id', $entreprise)->where('statut', StatutParrainage::EnAttente)->count(),
+                    'livrables_partages' => AccesDocument::where('entreprise_id', $entreprise)->count(),
+                    'evaluations_a_faire' => Projet::where('entreprise_parrain_id', $entreprise)->whereIn('statut', [StatutProjet::Soutenu, StatutProjet::Cloture])
+                        ->whereDoesntHave('evaluations', fn (Builder $q) => $q->where('entreprise_id', $entreprise)->where('statut', 'PUBLIEE'))->count(),
+                ]];
             default:
                 return ['taux_reemploi' => null, 'depense_reelle' => null, 'cartes_metier' => []];
         }

@@ -10,13 +10,16 @@ use App\Models\Classe;
 use App\Models\Composant;
 use App\Models\Defaut;
 use App\Models\DemandeCompteEntreprise;
+use App\Models\DemandeParrainage;
 use App\Models\Departement;
 use App\Models\Document;
 use App\Models\Echeance;
 use App\Models\Equipe;
 use App\Models\Etablissement;
 use App\Models\EtudiantAutorise;
+use App\Models\Export;
 use App\Models\Filiere;
+use App\Models\GrilleEvaluation;
 use App\Models\ImportEtudiants;
 use App\Models\Institut;
 use App\Models\Inventaire;
@@ -92,6 +95,9 @@ class AppServiceProvider extends ServiceProvider
         Route::model('ligneRemise', LigneRemise::class);
         Route::model('alternative', PropositionAlternative::class);
         Route::model('equipe', Equipe::class);
+        Route::model('demandeParrainage', DemandeParrainage::class);
+        Route::model('grille', GrilleEvaluation::class);
+        Route::model('export', Export::class);
         Gate::define('administrer', fn (Utilisateur $utilisateur): bool => $utilisateur->estAdministrateur());
         Gate::define('csaf', fn (Utilisateur $utilisateur): bool => $utilisateur->estCsaf());
         Gate::define('gerer-stock', fn (Utilisateur $utilisateur): bool => $utilisateur->estAdministrateur()

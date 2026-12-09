@@ -35,12 +35,13 @@ class DocumentResource extends JsonResource
                 'moi' => $moi?->id === $a->enseignant_id,
             ])->values(),
             'supprimable' => $moi?->id === $this->depose_par_id && $this->avis->isEmpty(),
+            'partage_entreprise' => $this->acces->isNotEmpty(),
         ];
     }
 
     /** @return list<string> */
     public static function relations(): array
     {
-        return ['projet.equipe', 'deposePar', 'avis.enseignant'];
+        return ['projet.equipe', 'deposePar', 'avis.enseignant', 'acces'];
     }
 }

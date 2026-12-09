@@ -6,6 +6,7 @@ use App\Actions\Achats\GestionAchats;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutListe;
 use App\Enums\TypeListe;
+use App\Enums\TypeProfil;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ListeAchatResource;
 use App\Http\Resources\TransmissionResource;
@@ -40,9 +41,9 @@ class AchatController extends Controller
         return ListeAchatResource::collection($projet->listesAchat()->with(ListeAchatResource::relations())->orderByDesc('version')->get());
     }
 
-    public function budgetProjet(Projet $projet): JsonResponse
+    public function budgetProjet(Request $request, Projet $projet): JsonResponse
     {
-        abort_unless(Gate::allows('view', $projet) || Gate::allows('csaf'), 403);
+        abort_unless((Gate::allows('view', $projet) && $this->moi($request)->type_profil !== TypeProfil::Entreprise) || Gate::allows('csaf'), 403);
         $budget = $projet->equipe->budget;
         $engage = $this->depenses->engageEquipe($projet->equipe_id);
         $reel = $this->depenses->reelleEquipe($projet->equipe_id);

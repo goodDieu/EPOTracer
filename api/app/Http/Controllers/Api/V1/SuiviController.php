@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Entreprises\GestionEntreprises;
 use App\Actions\Suivi\GestionSuivi;
 use App\Enums\EtatPrototype;
 use App\Enums\NatureEcheance;
@@ -145,7 +146,13 @@ class SuiviController extends Controller
     {
         Gate::authorize('view', $projet);
 
-        return DocumentResource::collection($projet->documents()->with(DocumentResource::relations())->latest()->get());
+        $requete = $projet->documents()->with(DocumentResource::relations())->latest();
+        // L'entreprise marraine ne voit que les livrables que le chef de département lui a ouverts.
+        if ($this->utilisateur($request)->type_profil === TypeProfil::Entreprise) {
+            $requete->whereHas('acces', fn (Builder $q) => $q->where('entreprise_id', $projet->entreprise_parrain_id));
+        }
+
+        return DocumentResource::collection($requete->get());
     }
 
     public function deposer(Request $request, Projet $projet): DocumentResource
@@ -165,9 +172,12 @@ class SuiviController extends Controller
         return (new DocumentResource($document->load(DocumentResource::relations())))->additional(['message' => 'Document déposé.']);
     }
 
-    public function telecharger(Document $document): StreamedResponse
+    public function telecharger(Request $request, Document $document): StreamedResponse
     {
         Gate::authorize('view', $document->projet);
+        if ($this->utilisateur($request)->type_profil === TypeProfil::Entreprise) {
+            abort_unless(GestionEntreprises::peutLire($this->utilisateur($request), $document), 403);
+        }
         abort_unless(Storage::disk('local')->exists($document->chemin), 404);
 
         return Storage::disk('local')->download($document->chemin, $document->nom, ['Content-Type' => $document->format_mime]);
