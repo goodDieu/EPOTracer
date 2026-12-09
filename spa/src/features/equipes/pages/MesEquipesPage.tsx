@@ -99,7 +99,7 @@ export function MesEquipesPage() {
       {recues.length > 0 ? (
         <section aria-label="Invitations reçues" className="flex flex-col gap-3">
           <h2 className="text-xs font-extrabold tracking-[0.08em] text-fg-subtle uppercase">Invitations reçues</h2>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className={recues.length > 1 ? 'grid grid-cols-1 gap-3 lg:grid-cols-2' : 'grid grid-cols-1 gap-3'}>
             {recues.map((i) => (
               <Card key={i.id} className="apparition flex flex-col gap-3 border-amber-soft p-4 sm:flex-row sm:items-center">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-soft text-warning">

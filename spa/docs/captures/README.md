@@ -1,6 +1,6 @@
 # Captures d'écran — identité visuelle
 
-Captures prises le 9 décembre 2026 avec le jeu de démonstration (compte administrateur), en 1366 × 820.
+Captures prises le 9 décembre 2026 avec le jeu de démonstration, en 1366 × 820 (comptes administrateur, étudiant et chef de département).
 
 | Écran | Clair | Sombre |
 | --- | --- | --- |
@@ -12,5 +12,12 @@ Captures prises le 9 décembre 2026 avec le jeu de démonstration (compte admini
 | Journal d'audit | `v2-journal-audit-light.png` | `v2-journal-audit-dark.png` |
 | Organisation | `v2-organisation-light.png` | `v2-organisation-dark.png` |
 
-`v2-connexion-mobile.png` : connexion sur téléphone (390 px).
+| Étudiant · tableau de bord | `v2-etudiant-tableau-de-bord-light.png` | `v2-etudiant-tableau-de-bord-dark.png` |
+| Étudiant · mes équipes | `v2-etudiant-equipes-light.png` | `v2-etudiant-equipes-dark.png` |
+
+Autres captures :
+
+- `v2-etudiant-invitation-light.png` : invitation reçue par un étudiant sans équipe.
+- `v2-chef-tableau-de-bord-light.png`, `v2-chef-equipes-departement-light.png` : chef de département.
+- `v2-connexion-mobile.png`, `v2-etudiant-equipes-mobile.png` : téléphone (390 px).
 `v1-reference-connexion-light.png` : page de connexion de la v1, pour comparaison.

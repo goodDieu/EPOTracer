@@ -151,10 +151,10 @@ export function AppShell() {
                   }
                 >
                   <Icone aria-hidden className="size-[18px] shrink-0" />
-                  <span className={cn('flex-1 truncate', replie && 'lg:sr-only')}>{libelle}</span>
+                  <span className={cn('min-w-0 flex-1 truncate', replie && 'lg:sr-only')}>{libelle}</span>
                   {phase ? (
                     <span
-                      className={cn('rounded-full bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-warning', replie && 'lg:hidden')}
+                      className={cn('shrink-0 rounded-full bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-warning', replie && 'lg:hidden')}
                       title={`Prévu en phase ${phase}`}
                     >
                       bientôt
