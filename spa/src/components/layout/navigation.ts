@@ -55,7 +55,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         {
           liens: [
             tableauDeBord,
-            { to: '/equipes', libelle: 'Mes équipes', icone: UsersRound, phase: 3 },
+            { to: '/equipes', libelle: 'Mes équipes', icone: UsersRound },
             { to: '/sujets', libelle: 'Sujets du département', icone: BookOpenText, phase: 4 },
             { to: '/idees', libelle: 'Mes idées', icone: Lightbulb, phase: 4 },
             { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History, phase: 5 },
@@ -81,6 +81,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         groupes.push({
           titre: `Département ${utilisateur.chef_departement.departement}`,
           liens: [
+            { to: '/equipes-departement', libelle: 'Équipes du département', icone: UsersRound },
             { to: '/validation-sujets', libelle: 'Validation des sujets', icone: ClipboardCheck, phase: 4 },
             { to: '/echeances', libelle: 'Échéances', icone: CalendarRange, phase: 5 },
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation, phase: 5 },
@@ -99,6 +100,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/utilisateurs', libelle: 'Utilisateurs', icone: UserCog },
             { to: '/liste-officielle', libelle: 'Liste officielle', icone: ListChecks },
             { to: '/organisation', libelle: 'Organisation', icone: Building2 },
+            { to: '/equipes-departement', libelle: 'Équipes', icone: UsersRound },
             { to: '/etablissement', libelle: 'Établissement', icone: Landmark },
             { to: '/demandes-entreprises', libelle: 'Demandes des entreprises', icone: Briefcase },
             { to: '/journal-audit', libelle: "Journal d'audit", icone: ScrollText },
