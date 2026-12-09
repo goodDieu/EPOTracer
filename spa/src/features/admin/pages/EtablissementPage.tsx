@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { Alert, Button, Card, CardBody, CardHeader, FileDropzone, Input, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
 import { adminApi } from '../api'
+import { TestCourriel } from '../components/TestCourriel'
 import type { Etablissement } from '../types'
 
 type Champs = Omit<Etablissement, 'logo_url' | 'annee_ouverte'>
@@ -115,12 +116,13 @@ export function EtablissementPage() {
                 placeholder="ex. scolarite@epo.bf"
                 id="email_expediteur"
                 type="email"
-                label="E-mail d'expédition"
+                label="E-mail de réponse"
+                hint="Adresse à laquelle les destinataires peuvent répondre. L'expéditeur réel est réglé dans le .env (Brevo)."
                 icon={<Mail aria-hidden className="size-4" />}
                 error={errors.email_expediteur?.message}
                 {...register('email_expediteur')}
               />
-              <Input placeholder="ex. Scolarité EPO" id="nom_expediteur" label="Nom d'expédition" error={errors.nom_expediteur?.message} {...register('nom_expediteur')} />
+              <Input placeholder="ex. Scolarité EPO" id="nom_expediteur" label="Nom de l'expéditeur" hint="Remplace « EPOTracer » comme nom affiché." error={errors.nom_expediteur?.message} {...register('nom_expediteur')} />
               <div className="flex justify-end sm:col-span-2">
                 <Button type="submit" loading={enregistrement.isPending} icon={<Save aria-hidden className="size-4" />}>
                   Enregistrer
@@ -155,6 +157,9 @@ export function EtablissementPage() {
             )}
           </CardBody>
         </Card>
+        <div className="lg:col-start-3">
+          <TestCourriel />
+        </div>
       </div>
     </div>
   )

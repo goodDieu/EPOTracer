@@ -167,3 +167,22 @@ export interface TableauDeBordAdmin {
     signalements_ouverts: number
   }
 }
+
+export interface ConfigurationCourriel {
+  service: string
+  hote: string | null
+  port: number | null
+  chiffrement: string
+  identifiant_renseigne: boolean
+  cle_renseignee: boolean
+  expediteur: string
+  nom_expediteur: string
+  reponse: string | null
+  envoi_reel: boolean
+}
+
+export interface ResultatTestCourriel {
+  envoye: boolean
+  message: string
+  conseil: string | null
+}

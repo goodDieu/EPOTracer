@@ -1,6 +1,6 @@
 import { api, requete } from '@/lib/api'
 import type { Option, Page } from '@/lib/types'
-import type { AnalyseImport, AnneeAcademique, Classe, Compte, Departement, EntreeJournal, Etablissement, EtudiantAutorise, Filiere, Institut, Laboratoire, TableauDeBordAdmin } from './types'
+import type { AnalyseImport, ConfigurationCourriel, ResultatTestCourriel, AnneeAcademique, Classe, Compte, Departement, EntreeJournal, Etablissement, EtudiantAutorise, Filiere, Institut, Laboratoire, TableauDeBordAdmin } from './types'
 
 type Filtres = Record<string, string | number | boolean | null | undefined>
 interface Donnee<T> {
@@ -24,6 +24,8 @@ export const adminApi = {
   tableauDeBord: async () => (await api.get<Donnee<TableauDeBordAdmin>>('/admin/tableau-de-bord')).data,
 
   etablissement: async () => (await api.get<Donnee<Etablissement>>('/etablissement')).data,
+  configurationCourriel: async () => (await api.get<Donnee<ConfigurationCourriel>>('/admin/courriel')).data,
+  testerCourriel: async (destinataire: string) => (await api.post<Donnee<ResultatTestCourriel>>('/admin/courriel/test', { destinataire })).data,
   modifierEtablissement: async (donnees: Partial<Etablissement>) => (await api.put<Donnee<Etablissement>>('/admin/etablissement', donnees)).data,
   televerserLogo: async (fichier: File) => {
     const formulaire = new FormData()
