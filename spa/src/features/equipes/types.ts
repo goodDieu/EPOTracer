@@ -42,11 +42,11 @@ export interface TableauDeBordPersonnel {
     statut: 'SANS_EQUIPE' | 'INVITATION' | 'EQUIPE_FORMEE'
     equipe: { id: string; nom: string; membres: number; chef: string | null; type_projet: string } | null
     invitations_en_attente: number
-    projet: null
+    projet: { id: string; titre: string; statut: string; avancement: number } | null
   }
   taux_reemploi: number | null
   depense_reelle: number | null
-  rencontres: { a_venir: number; passees: number } | null
+  rencontres: { a_venir: number; passees: number; prochaine: string | null } | null
   activite_recente: { id: number; phrase: string; date: string }[]
-  prochaines_echeances: { libelle: string; date: string }[]
+  prochaines_echeances: { libelle: string; date: string; type: 'echeance' | 'rencontre' | 'soutenance'; lien: string | null }[]
 }

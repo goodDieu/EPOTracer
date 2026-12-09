@@ -23,7 +23,7 @@ export function PageHeader({ title, description, icon, actions, eyebrow }: PageH
         </div>
         {description ? <p className={`mt-2 max-w-3xl text-[0.86rem] text-fg-muted ${icon ? 'sm:ml-11' : ''}`}>{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
     </div>
   )
 }

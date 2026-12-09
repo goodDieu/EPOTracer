@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
+  CalendarRange,
   Boxes,
   Briefcase,
   CalendarCheck,
@@ -9,18 +10,20 @@ import {
   ClipboardList,
   FolderKanban,
   PackageOpen,
+  Presentation,
   Recycle,
   ShoppingCart,
   UsersRound,
   Wallet,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil, Utilisateur } from '@/features/auth/types'
 import { equipesApi } from '@/features/equipes/api'
 import type { TableauDeBordPersonnel } from '@/features/equipes/types'
-import { formatDateHeure } from '@/lib/format'
+import { formatDate, formatDateHeure } from '@/lib/format'
 
 const AdminDashboardPage = lazy(async () => ({ default: (await import('@/features/admin/pages/AdminDashboardPage')).AdminDashboardPage }))
 
@@ -37,25 +40,43 @@ interface Carte {
 function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | undefined): Carte[] {
   const reemploi: Carte = { label: 'Taux de réemploi', valeur: '—', detail: 'Calculé avec les listes d’achat (phase 6)', icone: <Recycle aria-hidden className="size-5" />, ton: 'info' }
   const depense = (detail: string): Carte => ({ label: 'Dépense réelle', valeur: '—', detail, icone: <Wallet aria-hidden className="size-5" />, ton: 'warning' })
-  const rencontres: Carte = { label: 'Rencontres', valeur: '—', detail: 'Réunions et comptes rendus (phase 5)', icone: <CalendarCheck aria-hidden className="size-5" />, ton: 'violet' }
+  const r = donnees?.rencontres
+  const rencontres: Carte = {
+    label: 'Rencontres',
+    valeur: r ? `${r.a_venir} à venir` : '—',
+    detail: r ? `${r.passees} tenue${r.passees > 1 ? 's' : ''}${r.prochaine ? ` · prochaine le ${formatDateHeure(r.prochaine)}` : ''}` : 'Réunions et comptes rendus',
+    icone: <CalendarCheck aria-hidden className="size-5" />,
+    lien: '/reunions',
+    ton: 'violet',
+  }
 
   switch (utilisateur.type_profil.code) {
     case 'ETUDIANT': {
       const etat = donnees?.etat_projets
       const equipe = etat?.equipe
+      const projet = etat?.projet
       return [
-        {
-          label: 'État des projets',
-          valeur: equipe ? equipe.nom : etat?.statut === 'INVITATION' ? 'Invitation reçue' : 'Sans équipe',
-          detail: equipe
-            ? `${equipe.membres} membre${equipe.membres > 1 ? 's' : ''} · ${equipe.type_projet} · sujet à choisir`
-            : etat?.invitations_en_attente
-              ? `${etat.invitations_en_attente} invitation${etat.invitations_en_attente > 1 ? 's' : ''} à traiter`
-              : 'Créez votre équipe ou attendez une invitation',
-          icone: <UsersRound aria-hidden className="size-5" />,
-          lien: '/equipes',
-          ton: equipe ? 'primary' : 'warning',
-        },
+        projet
+          ? {
+              label: 'État des projets',
+              valeur: `${projet.avancement} %`,
+              detail: `${projet.titre} · ${projet.statut}`,
+              icone: <FolderKanban aria-hidden className="size-5" />,
+              lien: `/projets/${projet.id}`,
+              ton: 'primary',
+            }
+          : {
+              label: 'État des projets',
+              valeur: equipe ? equipe.nom : etat?.statut === 'INVITATION' ? 'Invitation reçue' : 'Sans équipe',
+              detail: equipe
+                ? `${equipe.membres} membre${equipe.membres > 1 ? 's' : ''} · ${equipe.type_projet} · sujet à choisir`
+                : etat?.invitations_en_attente
+                  ? `${etat.invitations_en_attente} invitation${etat.invitations_en_attente > 1 ? 's' : ''} à traiter`
+                  : 'Créez votre équipe ou attendez une invitation',
+              icone: <UsersRound aria-hidden className="size-5" />,
+              lien: '/equipes',
+              ton: equipe ? 'primary' : 'warning',
+            },
         reemploi,
         depense('Vos dépenses, suivies avec les achats (phase 6)'),
         rencontres,
@@ -63,7 +84,7 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
     }
     case 'ENSEIGNANT': {
       const cartes: Carte[] = [
-        { label: 'État des projets', valeur: '—', detail: 'Projets encadrés (phase 4)', icone: <FolderKanban aria-hidden className="size-5" /> },
+        { label: 'État des projets', valeur: 'Équipes encadrées', detail: 'Avancement de chaque projet', icone: <FolderKanban aria-hidden className="size-5" />, lien: '/equipes-encadrees' },
         reemploi,
         rencontres,
       ]
@@ -71,10 +92,7 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
       return cartes
     }
     case 'CSAF':
-      return [
-        { label: "Listes d'achat à traiter", valeur: '—', detail: 'Phase 6', icone: <ShoppingCart aria-hidden className="size-5" /> },
-        depense('Budget engagé (phase 6)'),
-      ]
+      return [{ label: "Listes d'achat à traiter", valeur: '—', detail: 'Phase 6', icone: <ShoppingCart aria-hidden className="size-5" /> }, depense('Budget engagé (phase 6)')]
     case 'RESPONSABLE_LABORATOIRE':
       return [
         { label: 'Matériel en stock', valeur: '—', detail: 'Phase 6', icone: <Boxes aria-hidden className="size-5" /> },
@@ -89,6 +107,8 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
       return []
   }
 }
+
+const ICONES_ECHEANCE = { echeance: CalendarRange, rencontre: CalendarCheck, soutenance: Presentation } as const
 
 const AVEC_ACTIVITE: TypeProfil[] = ['ETUDIANT', 'ENSEIGNANT', 'CSAF', 'RESPONSABLE_LABORATOIRE', 'ENTREPRISE']
 
@@ -155,11 +175,39 @@ export function DashboardPage() {
               <Card>
                 <CardHeader title={t('cartes.prochainesEcheances')} description="Dépôts, réunions et soutenances à venir." icon={<CalendarClock aria-hidden className="size-4 text-forest" />} />
                 <CardBody>
-                  <EmptyState
-                    icon={<CalendarClock aria-hidden className="size-6" />}
-                    title={t('vide.echeances')}
-                    description="Les échéances fixées par votre département apparaîtront ici (phase 5)."
-                  />
+                  {personnel.isPending ? (
+                    <Spinner label="Chargement…" />
+                  ) : personnel.data?.prochaines_echeances.length ? (
+                    <ol className="flex flex-col divide-y divide-border">
+                      {personnel.data.prochaines_echeances.map((e) => {
+                        const Icone = ICONES_ECHEANCE[e.type]
+                        const contenu = (
+                          <>
+                            <span className="flex items-center gap-2 text-fg">
+                              <Icone aria-hidden className="size-4 shrink-0 text-forest" />
+                              {e.libelle}
+                            </span>
+                            <time dateTime={e.date} className="shrink-0 text-xs text-fg-subtle">
+                              {e.type === 'echeance' ? formatDate(e.date) : formatDateHeure(e.date)}
+                            </time>
+                          </>
+                        )
+                        return (
+                          <li key={`${e.type}-${e.date}-${e.libelle}`} className="py-2.5 text-[0.86rem]">
+                            {e.lien ? (
+                              <Link to={e.lien} className="flex flex-col gap-0.5 hover:text-forest sm:flex-row sm:justify-between sm:gap-4">
+                                {contenu}
+                              </Link>
+                            ) : (
+                              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">{contenu}</div>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  ) : (
+                    <EmptyState icon={<CalendarClock aria-hidden className="size-6" />} title={t('vide.echeances')} description="Échéances du département, rencontres et soutenances à venir." />
+                  )}
                 </CardBody>
               </Card>
             </section>

@@ -83,6 +83,26 @@ export const routes: RouteObject[] = [
             element: <RequireProfil profils={['ENTREPRISE']} />,
             children: [{ path: '/propositions', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).PropositionsEntreprisePage })) }],
           },
+          { path: '/projets/:id', lazy: page(() => import('@/features/suivi/pages/ProjetPage')) },
+          {
+            element: <RequireProfil profils={['ETUDIANT', 'ENSEIGNANT']} />,
+            children: [
+              { path: '/reunions', lazy: page(() => import('@/features/suivi/pages/ReunionsPage')) },
+              { path: '/soutenances', lazy: page(() => import('@/features/suivi/pages/SoutenancesPage')) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={['ENSEIGNANT']} />,
+            children: [{ path: '/rapports', lazy: page(() => import('@/features/suivi/pages/RapportsPage')) }],
+          },
+          {
+            element: <RequireProfil profils={[]} chef />,
+            children: [{ path: '/echeances', lazy: page(() => import('@/features/suivi/pages/EcheancesPage')) }],
+          },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
+            children: [{ path: '/signalements', lazy: page(() => import('@/features/suivi/pages/SignalementsPage')) }],
+          },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {

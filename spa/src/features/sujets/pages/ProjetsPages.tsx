@@ -1,7 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { FolderKanban, GraduationCap, History, RotateCcw, UsersRound } from 'lucide-react'
+import { useState } from 'react'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { Flag, FolderKanban, GraduationCap, History, RotateCcw, UsersRound } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Card, EmptyState, PageHeader, Pagination, SearchInput, Spinner } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Spinner, useToast } from '@/components/ui'
+import { projetApi } from '@/features/suivi/api'
+import { MotifModal } from '@/features/suivi/components/MotifModal'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { projetsApi } from '../api'
@@ -15,7 +18,7 @@ function ProjetCarte({ projet, action }: { projet: Projet; action?: React.ReactN
           <FolderKanban aria-hidden className="size-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Link to={`/sujets/${projet.sujet.id}`} className="font-extrabold text-fg hover:text-forest hover:underline">
+          <Link to={`/projets/${projet.id}`} className="font-extrabold text-fg hover:text-forest hover:underline">
             {projet.titre}
           </Link>
           <p className="text-xs text-fg-subtle">
@@ -49,7 +52,11 @@ function ProjetCarte({ projet, action }: { projet: Projet; action?: React.ReactN
 
 export function EquipesEncadreesPage() {
   const { page, changer, filtres } = useFiltresUrl(['q'] as const)
-  const projets = useQuery({ queryKey: ['projets', 'encadres', filtres, page], queryFn: () => projetsApi.lister({ ...filtres, page }), placeholderData: keepPreviousData })
+  const projets = useQuery({
+    queryKey: ['projets', 'encadres', filtres, page],
+    queryFn: () => projetsApi.lister({ ...filtres, page }),
+    placeholderData: keepPreviousData,
+  })
   const liste = projets.data?.data ?? []
 
   return (
@@ -60,12 +67,23 @@ export function EquipesEncadreesPage() {
         description="Les équipes dont vous encadrez ou co-encadrez le projet, et leur avancement."
         icon={<GraduationCap aria-hidden className="size-5" />}
       />
-      <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Projet ou équipe" label="Rechercher un projet encadré" />
+      <SearchInput
+        value={filtres.q}
+        onChange={(v) => {
+          changer('q', v)
+        }}
+        placeholder="Projet ou équipe"
+        label="Rechercher un projet encadré"
+      />
       {projets.isPending ? (
         <Spinner label="Chargement…" />
       ) : liste.length === 0 ? (
         <Card>
-          <EmptyState icon={<GraduationCap aria-hidden className="size-6" />} title="Aucune équipe encadrée" description="Les équipes apparaissent ici dès qu'elles choisissent un sujet que vous encadrez." />
+          <EmptyState
+            icon={<GraduationCap aria-hidden className="size-6" />}
+            title="Aucune équipe encadrée"
+            description="Les équipes apparaissent ici dès qu'elles choisissent un sujet que vous encadrez."
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -74,15 +92,35 @@ export function EquipesEncadreesPage() {
           ))}
         </div>
       )}
-      {projets.data && projets.data.meta.last_page > 1 ? <Pagination meta={projets.data.meta} onPage={(p) => { changer('page', p) }} /> : null}
+      {projets.data && projets.data.meta.last_page > 1 ? (
+        <Pagination
+          meta={projets.data.meta}
+          onPage={(p) => {
+            changer('page', p)
+          }}
+        />
+      ) : null}
     </div>
   )
 }
 
 export function ProjetsAnterieursPage() {
   const moi = useUtilisateur()
+  const toast = useToast()
+  const [signale, setSignale] = useState<Projet | null>(null)
+  const signalement = useMutation({
+    mutationFn: ({ id, description }: { id: string; description: string }) => projetApi.signaler(id, description),
+    onSuccess: (r) => {
+      toast.show(r.message, 'success')
+      setSignale(null)
+    },
+  })
   const { page, changer, filtres } = useFiltresUrl(['q'] as const)
-  const projets = useQuery({ queryKey: ['projets', 'anterieurs', filtres, page], queryFn: () => projetsApi.anterieurs({ ...filtres, page }), placeholderData: keepPreviousData })
+  const projets = useQuery({
+    queryKey: ['projets', 'anterieurs', filtres, page],
+    queryFn: () => projetsApi.anterieurs({ ...filtres, page }),
+    placeholderData: keepPreviousData,
+  })
   const liste = projets.data?.data ?? []
 
   return (
@@ -93,12 +131,23 @@ export function ProjetsAnterieursPage() {
         description="Les projets clôturés et publiés de votre département. Une équipe peut reprendre un projet pour le prolonger : son chef rédige alors une idée de continuation."
         icon={<History aria-hidden className="size-5" />}
       />
-      <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Titre ou mot clé" label="Rechercher un projet antérieur" />
+      <SearchInput
+        value={filtres.q}
+        onChange={(v) => {
+          changer('q', v)
+        }}
+        placeholder="Titre ou mot clé"
+        label="Rechercher un projet antérieur"
+      />
       {projets.isPending ? (
         <Spinner label="Chargement…" />
       ) : liste.length === 0 ? (
         <Card>
-          <EmptyState icon={<History aria-hidden className="size-6" />} title="Aucun projet antérieur publié" description="Les projets clôturés apparaissent ici une fois publiés dans la base de connaissances." />
+          <EmptyState
+            icon={<History aria-hidden className="size-6" />}
+            title="Aucun projet antérieur publié"
+            description="Les projets clôturés apparaissent ici une fois publiés dans la base de connaissances."
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -107,18 +156,59 @@ export function ProjetsAnterieursPage() {
               key={p.id}
               projet={p}
               action={
-                moi.type_profil.code === 'ETUDIANT' ? (
-                  <Link to={`/sujets/nouveau?source=${p.id}`} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-[0.84rem] font-bold text-fg-muted hover:bg-surface-muted hover:text-fg">
-                    <RotateCcw aria-hidden className="size-4" />
-                    Continuer ce projet
-                  </Link>
-                ) : undefined
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Flag aria-hidden className="size-4" />}
+                    onClick={() => {
+                      setSignale(p)
+                    }}
+                  >
+                    Signaler un problème
+                  </Button>
+                  {moi.type_profil.code === 'ETUDIANT' ? (
+                    <Link
+                      to={`/sujets/nouveau?source=${p.id}`}
+                      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-[0.84rem] font-bold text-fg-muted hover:bg-surface-muted hover:text-fg"
+                    >
+                      <RotateCcw aria-hidden className="size-4" />
+                      Continuer ce projet
+                    </Link>
+                  ) : null}
+                </div>
               }
             />
           ))}
         </div>
       )}
-      {projets.data && projets.data.meta.last_page > 1 ? <Pagination meta={projets.data.meta} onPage={(p) => { changer('page', p) }} /> : null}
+      {projets.data && projets.data.meta.last_page > 1 ? (
+        <Pagination
+          meta={projets.data.meta}
+          onPage={(p) => {
+            changer('page', p)
+          }}
+        />
+      ) : null}
+      {signale ? (
+        <MotifModal
+          title="Signaler un problème"
+          label="Que faut-il corriger ?"
+          confirmLabel="Envoyer le signalement"
+          danger={false}
+          minimum={10}
+          description={`Projet « ${signale.titre} ». Le chef de département sera prévenu.`}
+          icon={<Flag aria-hidden className="size-4" />}
+          loading={signalement.isPending}
+          erreur={signalement.error}
+          onConfirm={(description) => {
+            signalement.mutate({ id: signale.id, description })
+          }}
+          onClose={() => {
+            setSignale(null)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

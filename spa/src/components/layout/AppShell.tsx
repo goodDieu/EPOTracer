@@ -37,7 +37,7 @@ export function AppShell() {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [replie, setReplie] = useState(lireRepli)
   const groupes = navigationPour(utilisateur)
-  const rubrique = pathname === '/' ? 'Tableau de bord' : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname] ?? (pathname.startsWith('/sujets/') ? 'Fiche de sujet' : undefined))
+  const rubrique = pathname === '/' ? 'Tableau de bord' : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname] ?? (pathname.startsWith('/sujets/') ? 'Fiche de sujet' : pathname.startsWith('/projets/') ? 'Espace projet' : undefined))
   const espace = utilisateur.chef_departement ? 'Chef de département' : utilisateur.type_profil.libelle
 
   const etablissement = useQuery({

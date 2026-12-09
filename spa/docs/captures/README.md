@@ -21,3 +21,11 @@ Autres captures :
 - `v2-chef-tableau-de-bord-light.png`, `v2-chef-equipes-departement-light.png` : chef de département.
 - `v2-connexion-mobile.png`, `v2-etudiant-equipes-mobile.png` : téléphone (390 px).
 `v1-reference-connexion-light.png` : page de connexion de la v1, pour comparaison.
+
+Phase 5 — suivi de projet :
+
+- `v2-etudiant-tableau-de-bord-suivi-light.png` : cartes Rencontres et Prochaines échéances alimentées.
+- `v2-etudiant-reunions-light.png`, `v2-etudiant-reunions-passees-light.png` : réunions de l'étudiante.
+- `v2-projet-documents-light.png`, `v2-projet-soutenance-light.png` : espace projet.
+- `v2-enseignant-examen-compte-rendu-light.png`, `v2-enseignant-reunions-light.png` : encadrante.
+- `v2-chef-echeances-light.png`, `v2-chef-soutenances-light.png`, `v2-chef-signalements-light.png`, `v2-chef-tableau-de-bord-light.png` : chef de département.
