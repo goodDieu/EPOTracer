@@ -1,0 +1,22 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Sécurité]
+
+# Bonjour Awa,
+
+Nous avons reçu une demande de réinitialisation du mot de passe de votre compte EPOTracer (awa@exemple.bf).
+
+Choisir un nouveau mot de passe: http://localhost:5173/reinitialiser-mot-de-passe?token=jeton-fictif&email=awa%40exemple.bf
+
+Ce lien ne fonctionne qu'une fois et expire dans 60 minutes.
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe actuel reste valable.
+
+L'équipe EPOTracer
+
+Le bouton « Choisir un nouveau mot de passe » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/reinitialiser-mot-de-passe?token=jeton-fictif&email=awa%40exemple.bf](http://localhost:5173/reinitialiser-mot-de-passe?token=jeton-fictif&email=awa%40exemple.bf)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

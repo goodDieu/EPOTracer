@@ -1,0 +1,22 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Test]
+
+# Bonjour Issa,
+
+Cet e-mail confirme que l'envoi depuis EPOTracer fonctionne.
+
+Envoyé le 9 décembre 2026 à 22h12 par le service « log », à la demande de l'administrateur.
+
+Ouvrir EPOTracer: http://localhost:5173/
+
+Vous pouvez supprimer ce message.
+
+L'équipe EPOTracer
+
+Le bouton « Ouvrir EPOTracer » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/](http://localhost:5173/)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

@@ -1,0 +1,24 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Bienvenue]
+
+# Bonjour Issa,
+
+L'administration de votre établissement (École Polytechnique de Ouagadougou) vous a créé un compte EPOTracer en tant que enseignant.
+
+EPOTracer réunit le suivi des projets tutorés : sujets, équipes, encadrement, achats, laboratoire et soutenances.
+
+Pour vous connecter, utilisez votre adresse e-mail (issa@exemple.bf) et le mot de passe provisoire que l'administration vous communique directement. Par sécurité, il n'est jamais envoyé par e-mail.
+
+Se connecter: http://localhost:5173/connexion
+
+Le mot de passe provisoire est valable 7 jours, jusqu'au 16 décembre 2026. À la première connexion, vous choisirez votre propre mot de passe.
+
+L'équipe EPOTracer
+
+Le bouton « Se connecter » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/connexion](http://localhost:5173/connexion)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

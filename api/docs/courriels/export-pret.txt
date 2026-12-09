@@ -1,0 +1,18 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+# Bonjour Issa,
+
+« Comptes utilisateurs » (812 lignes) est prêt à être téléchargé.
+
+Télécharger l'export: http://localhost:5173/exports
+
+Vous recevez cette copie de votre notification EPOTracer parce que vous l'avez demandée dans vos préférences.
+
+L'équipe EPOTracer
+
+Le bouton « Télécharger l'export » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/exports](http://localhost:5173/exports)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

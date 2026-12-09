@@ -1,0 +1,20 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+# Bonjour Awa,
+
+Merci pour votre inscription sur EPOTracer. Il reste une étape : confirmer que l'adresse awa@exemple.bf est bien la vôtre.
+
+Confirmer mon adresse: http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8
+
+Ce lien est valable 24 heures. Passé ce délai, demandez un nouveau lien depuis la page de connexion.
+
+Si vous n'avez pas créé de compte, ignorez ce message : aucun compte ne sera activé sans confirmation.
+
+L'équipe EPOTracer
+
+Le bouton « Confirmer mon adresse » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8](http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

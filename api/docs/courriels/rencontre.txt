@@ -1,0 +1,18 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+# Bonjour Awa,
+
+Point d'avancement le 12 décembre à 10 h, salle B12, avec Issa Kaboré.
+
+Voir mes réunions: http://localhost:5173/reunions
+
+Vous recevez cette copie de votre notification EPOTracer parce que vous l'avez demandée dans vos préférences.
+
+L'équipe EPOTracer
+
+Le bouton « Voir mes réunions » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/reunions](http://localhost:5173/reunions)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

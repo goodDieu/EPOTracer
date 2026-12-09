@@ -1,0 +1,18 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+# Bonjour Issa,
+
+Votre sujet « Station météo connectée pour le suivi agricole » a été accepté par le département.
+
+Voir mes sujets: http://localhost:5173/mes-sujets
+
+Vous recevez cette copie de votre notification EPOTracer parce que vous l'avez demandée dans vos préférences.
+
+L'équipe EPOTracer
+
+Le bouton « Voir mes sujets » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/mes-sujets](http://localhost:5173/mes-sujets)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

@@ -1,0 +1,20 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Bienvenue]
+
+# Bonjour Mariam,
+
+Le compte partenaire de SahelTech SARL a été validé. Vous pouvez dès maintenant vous connecter à EPOTracer.
+
+Vous pourrez proposer des sujets de projets tutorés, parrainer des projets et suivre l'avancement des équipes.
+
+Se connecter: http://localhost:5173/connexion
+
+L'équipe EPOTracer
+
+Le bouton « Se connecter » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/connexion](http://localhost:5173/connexion)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

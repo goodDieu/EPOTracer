@@ -1,0 +1,20 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+# Bonjour Awa,
+
+Bonne nouvelle : votre compte EPOTracer (étudiant) est maintenant actif.
+
+Connectez-vous avec votre adresse e-mail et le mot de passe que vous avez choisi.
+
+Se connecter: http://localhost:5173/connexion
+
+Pensez à régler vos préférences, notamment la copie de vos notifications par e-mail.
+
+L'équipe EPOTracer
+
+Le bouton « Se connecter » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/connexion](http://localhost:5173/connexion)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

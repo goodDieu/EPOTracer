@@ -1,0 +1,22 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Action attendue]
+
+# Bonjour Awa,
+
+Issa Kaboré, chef de l'équipe « Les Bâtisseurs », vous invite à la rejoindre pour le projet tutoré de cette année.
+
+Ouvrez « Mes équipes » pour accepter ou refuser l'invitation. Les règles de votre département s'appliquent : une seule équipe par année universitaire et une taille d'équipe limitée.
+
+Répondre à l'invitation: http://localhost:5173/equipes
+
+Vous recevez cette copie de votre notification EPOTracer parce que vous l'avez demandée dans vos préférences.
+
+L'équipe EPOTracer
+
+Le bouton « Répondre à l'invitation » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/equipes](http://localhost:5173/equipes)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

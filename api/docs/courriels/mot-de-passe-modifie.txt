@@ -1,0 +1,22 @@
+EPOTracer · École Polytechnique de Ouagadougou
+
+[Sécurité]
+
+# Bonjour Awa,
+
+Le mot de passe de votre compte EPOTracer a été modifié le 9 décembre 2026 à 22h12 (Chrome sur Android, adresse IP 102.180.12.4).
+
+Si c'est bien vous, aucune action n'est nécessaire.
+
+Ce n'était pas moi: http://localhost:5173/mot-de-passe-oublie
+
+Sinon, réinitialisez immédiatement votre mot de passe puis fermez les sessions inconnues dans « Sécurité et sessions ».
+
+L'équipe EPOTracer
+
+Le bouton « Ce n'était pas moi » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:5173/mot-de-passe-oublie](http://localhost:5173/mot-de-passe-oublie)
+
+--
+École Polytechnique de Ouagadougou · EPO
+Vous pouvez répondre à cet e-mail pour joindre l'établissement.
+Gérer mes notifications par e-mail : http://localhost:5173/preferences

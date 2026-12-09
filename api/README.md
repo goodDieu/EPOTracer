@@ -74,8 +74,8 @@ Lancez ensuite la SPA (`npm run dev` dans `../spa`) et ouvrez http://localhost:5
 En production, remplacez `queue:work` et `schedule:work` par un superviseur (systemd, Supervisor) et une
 entrée cron `* * * * * php /chemin/artisan schedule:run`.
 
-En développement, les e-mails (confirmation d'adresse, réinitialisation) sont écrits dans
-`storage/logs/laravel.log` (`MAIL_MAILER=log`).
+En développement, les e-mails sont écrits dans `storage/logs/laravel.log` (`MAIL_MAILER=log`).
+Pour un envoi réel, voir « Envoi des e-mails avec Brevo (SMTP) » ci-dessous.
 
 ## Comptes de démonstration (développement uniquement)
 
@@ -155,6 +155,82 @@ Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes
 `COMPTE_VERROUILLE` (423, avec `reessayer_dans`), `CHANGEMENT_MOT_DE_PASSE_REQUIS`, `JETON_INVALIDE`,
 `LIEN_INVALIDE`, `NON_AUTHENTIFIE` (401), `VALIDATION` (422, avec `errors`), `TROP_DE_TENTATIVES` (429),
 `SESSION_EXPIREE` (419), `MOT_DE_PASSE_PAR_DEFAUT_EXPIRE`, `MOT_DE_PASSE_PAR_DEFAUT_ABSENT`, `CONFLIT` (409), `FICHIER_INVALIDE`.
+
+## Envoi des e-mails avec Brevo (SMTP)
+
+EPOTracer envoie ses e-mails par le relais SMTP de Brevo. Aucun identifiant n'est écrit dans le code :
+tout se règle dans `api/.env`, qui n'est jamais commité.
+
+### 1. Côté Brevo
+
+- **Paramètres > SMTP & API > onglet SMTP** : notez l'**identifiant** SMTP et générez une **clé SMTP**.
+  C'est cette clé qu'il faut utiliser, pas une clé API ni le mot de passe du compte Brevo.
+- **Expéditeurs, domaines et IP dédiées** : l'adresse d'expédition doit être un expéditeur ou un domaine
+  **vérifié**, sinon Brevo refuse l'envoi.
+- Avec votre propre domaine, publiez les enregistrements **SPF**, **DKIM** et **DMARC** proposés par Brevo :
+  sans eux, les e-mails risquent de finir en indésirables.
+
+### 2. Dans `api/.env`
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_SCHEME=smtp
+MAIL_REQUIRE_TLS=true
+MAIL_USERNAME=          # identifiant SMTP Brevo
+MAIL_PASSWORD=          # clé SMTP Brevo
+MAIL_FROM_ADDRESS=      # expéditeur vérifié dans Brevo
+MAIL_FROM_NAME="EPOTracer"
+# Facultatif
+MAIL_REPLY_TO_ADDRESS=
+MAIL_REPLY_TO_NAME="EPOTracer"
+MAIL_EHLO_DOMAIN=
+MAIL_TIMEOUT=20
+```
+
+Le port 587 passe en chiffré par STARTTLS. `MAIL_REQUIRE_TLS=true` interdit tout envoi en clair :
+si le chiffrement n'aboutit pas, l'envoi échoue. Pour le port 465, mettez `MAIL_SCHEME=smtps`.
+
+### 3. Recharger, lancer la file et tester
+
+```bash
+php artisan config:clear
+php artisan queue:work
+php artisan app:test-mail vous@exemple.bf
+```
+
+`app:test-mail` envoie immédiatement un e-mail de test. La commande affiche la configuration, sans la clé,
+puis la réussite ou l'erreur SMTP, accompagnée d'un conseil : identifiants refusés, expéditeur non vérifié,
+serveur injoignable ou problème de chiffrement. L'administrateur dispose du même test dans
+**Établissement > Tester l'envoi d'e-mail**. Ce test est limité à 5 envois par 10 minutes et inscrit au
+journal d'audit.
+
+### Fonctionnement
+
+- **File d'attente** : tous les e-mails partent par la file d'attente (`QUEUE_CONNECTION=database`), après
+  l'enregistrement en base, jamais pendant la requête HTTP. Sans `php artisan queue:work`, ils attendent dans
+  la table `jobs`.
+- **Échecs** : 5 tentatives sont espacées de 1 min, 5 min, 15 min puis 1 h. Un envoi qui échoue encore va
+  dans `failed_jobs` et dans `storage/logs/laravel.log`, sans identifiant ni clé.
+  `php artisan queue:retry all` relance ces envois.
+- **E-mails toujours envoyés** :
+  - création de compte par l'administration (sans mot de passe, validité de 7 jours) ;
+  - confirmation d'adresse (lien valable 24 h) ;
+  - inscription en attente d'activation ;
+  - compte activé ;
+  - réinitialisation du mot de passe ;
+  - alerte « mot de passe modifié » ;
+  - décision sur un compte entreprise.
+- **Copies des notifications** : les autres notifications (équipes, sujets, encadrement, réunions, rapports,
+  achats, remises, parrainages, exports…) sont envoyées par e-mail seulement si l'utilisateur coche
+  « copie par e-mail » dans **Préférences**.
+- **Gabarits** : `resources/views/vendor/mail` (thème `epotracer.css`) et
+  `resources/views/vendor/notifications/email.blade.php`. Le logo est joint à l'e-mail : il s'affiche même si
+  l'application n'est pas accessible depuis Internet.
+- **Aperçus** : `php artisan app:apercus-courriels` enregistre un aperçu HTML et un aperçu texte de chaque
+  e-mail dans `docs/courriels/` (captures dans `docs/courriels/captures/`). En environnement local, la page
+  `/dev/courriels` de l'API affiche les mêmes aperçus.
 
 ## Sécurité
 
