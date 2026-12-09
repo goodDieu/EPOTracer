@@ -14,14 +14,18 @@ L'interface est fournie par la SPA du dépôt voisin `../spa`.
 ## 1. Créer la base de données
 
 Le script [`scripts/create-database.sql`](scripts/create-database.sql) crée le rôle applicatif
-`epotracer` (sans droits d'administration) et les bases `epotracer` (développement) et
-`epotracer_test` (tests). Le mot de passe est passé en variable, il n'est jamais écrit dans le script :
+`epotracer_v2` (sans droits d'administration) et les bases `epotracer_v2` (développement) et
+`epotracer_v2_test` (tests). Ces noms sont propres à la v2 pour ne pas entrer en collision avec un
+autre projet. Le script est idempotent (relançable sans erreur) et ne supprime jamais rien. Le mot de
+passe est passé en variable, il n'est jamais écrit dans le script.
+
+Si `DB_PASSWORD` est déjà renseigné dans `.env`, cette commande le réutilise sans l'afficher :
 
 ```bash
-sudo -u postgres psql -v mdp='VOTRE_MOT_DE_PASSE_FORT' < scripts/create-database.sql
+sudo -u postgres psql -v ON_ERROR_STOP=1 -v mdp="$(grep '^DB_PASSWORD=' .env | cut -d= -f2-)" < scripts/create-database.sql
 ```
 
-Reportez ensuite ce même mot de passe dans `DB_PASSWORD` du fichier `.env`.
+Sinon, choisissez un mot de passe fort, passez-le avec `-v mdp='…'` et reportez-le dans `DB_PASSWORD`.
 
 ## 2. Installer
 
@@ -68,7 +72,7 @@ Mot de passe commun : valeur de `DEMO_PASSWORD` dans `.env` — par défaut **`D
 
 ## Tests et qualité
 
-Les tests utilisent la base PostgreSQL `epotracer_test` (aucune base SQLite).
+Les tests utilisent la base PostgreSQL `epotracer_v2_test` (aucune base SQLite).
 
 ```bash
 php artisan test                                   # tests de fonctionnalité
