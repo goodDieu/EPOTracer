@@ -204,6 +204,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('listes-achat/{liste}/decision', [AchatController::class, 'decider'])->whereUuid('liste')->name('listes-achat.decision');
         Route::post('listes-achat/{liste}/transmission', [AchatController::class, 'transmettre'])->whereUuid('liste')->name('listes-achat.transmission');
         Route::get('budgets', [AchatController::class, 'budgets'])->name('budgets.index');
+        Route::get('departement/depenses', [AchatController::class, 'depensesDepartement'])->name('departement.depenses');
         Route::put('equipes/{equipe}/budget', [AchatController::class, 'definirBudget'])->whereUuid('equipe')->name('budgets.definir');
         Route::get('equipes/{equipe}/budget/historique', [AchatController::class, 'historiqueBudget'])->whereUuid('equipe')->name('budgets.historique');
         Route::get('rapports-approvisionnement', [AchatController::class, 'rapports'])->name('rapports-approvisionnement.index');

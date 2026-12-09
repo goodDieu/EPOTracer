@@ -46,12 +46,13 @@ class AchatController extends Controller
         $budget = $projet->equipe->budget;
         $engage = $this->depenses->engageEquipe($projet->equipe_id);
         $reel = $this->depenses->reelleEquipe($projet->equipe_id);
+        $ecole = $this->depenses->ecoleEquipe($projet->equipe_id);
         $enAttente = (int) ListeAchat::where('projet_id', $projet->id)->where('statut', StatutListe::Soumise)->sum('total_estime');
 
         return response()->json(['data' => [
             'budget' => $budget?->montant, 'engage' => $engage, 'depense_reelle' => $reel, 'en_attente' => $enAttente,
             'restant' => $budget === null ? null : $budget->montant - $engage,
-            'depassement' => $budget !== null && $reel > $budget->montant ? $reel - $budget->montant : 0,
+            'depassement' => $budget !== null && $ecole > $budget->montant ? $ecole - $budget->montant : 0,
         ]]);
     }
 
@@ -185,7 +186,25 @@ class AchatController extends Controller
     public function budgets(Request $request): JsonResponse
     {
         Gate::authorize('csaf');
+
+        return $this->tableauBudgets($request, null);
+    }
+
+    /** Chef de département : budgets et dépenses des équipes de son département. */
+    public function depensesDepartement(Request $request): JsonResponse
+    {
+        $departement = $this->moi($request)->departementDirigeId();
+        abort_if($departement === null, 403);
+
+        return $this->tableauBudgets($request, $departement);
+    }
+
+    private function tableauBudgets(Request $request, ?string $departement): JsonResponse
+    {
         $requete = Equipe::with('budget', 'departement', 'projet')->whereHas('annee', fn (Builder $q) => $q->where('statut', StatutAnnee::Ouverte))->whereHas('projet')->orderBy('nom');
+        if ($departement !== null) {
+            $requete->where('departement_id', $departement);
+        }
         if ($request->filled('q')) {
             $motif = Listes::motif((string) $request->query('q'));
             $requete->where(fn (Builder $q) => $q->where('nom', 'ilike', $motif)->orWhereHas('projet', fn (Builder $p) => $p->where('titre', 'ilike', $motif)));
@@ -194,13 +213,14 @@ class AchatController extends Controller
         return response()->json(['data' => $requete->limit(500)->get()->map(function (Equipe $e): array {
             $engage = $this->depenses->engageEquipe($e->id);
             $reel = $this->depenses->reelleEquipe($e->id);
+            $ecole = $this->depenses->ecoleEquipe($e->id);
             $budget = $e->budget?->montant;
 
             return [
                 'equipe' => ['id' => $e->id, 'nom' => $e->nom, 'departement' => $e->departement->nom, 'type_projet' => $e->type_projet->value],
                 'projet' => $e->projet ? ['id' => $e->projet->id, 'titre' => $e->projet->titre, 'statut' => $e->projet->statut->libelle()] : null,
-                'budget' => $budget, 'engage' => $engage, 'depense_reelle' => $reel,
-                'restant' => $budget === null ? null : $budget - $engage, 'depassement' => $budget !== null && $reel > $budget,
+                'budget' => $budget, 'engage' => $engage, 'depense_reelle' => $reel, 'depense_ecole' => $ecole,
+                'restant' => $budget === null ? null : $budget - $engage, 'depassement' => $budget !== null && $ecole > $budget,
             ];
         })->values()]);
     }

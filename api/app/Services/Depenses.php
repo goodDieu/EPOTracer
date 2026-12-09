@@ -26,6 +26,12 @@ class Depenses
         return $this->reelle(fn (Builder $q) => $q->where('projets.equipe_id', $equipeId));
     }
 
+    /** Dépense réelle sur le budget de l'école (sans les achats personnels des étudiants). */
+    public function ecoleEquipe(string $equipeId): int
+    {
+        return $this->reelle(fn (Builder $q) => $q->where('projets.equipe_id', $equipeId), false);
+    }
+
     /** @param  list<string>  $projetIds */
     public function reelleProjets(array $projetIds): int
     {
@@ -43,7 +49,7 @@ class Depenses
     }
 
     /** @param  callable(Builder): mixed  $filtre */
-    private function reelle(callable $filtre): int
+    private function reelle(callable $filtre, bool $avecPersonnels = true): int
     {
         $receptions = DB::table('lignes_approvisionnement')
             ->join('transmissions', 'transmissions.id', '=', 'lignes_approvisionnement.transmission_id')
@@ -56,9 +62,9 @@ class Depenses
             ->join('bons_remise', 'bons_remise.id', '=', 'lignes_remise.bon_id')
             ->join('projets', 'projets.id', '=', 'bons_remise.projet_id');
         $filtre($personnels);
+        $ecole = (int) $receptions->sum(DB::raw('lignes_approvisionnement.quantite_recue * lignes_approvisionnement.prix_reel_unitaire'));
 
-        return (int) $receptions->sum(DB::raw('lignes_approvisionnement.quantite_recue * lignes_approvisionnement.prix_reel_unitaire'))
-            + (int) $personnels->sum(DB::raw('achats_personnels.prix_declare * achats_personnels.quantite'));
+        return $avecPersonnels ? $ecole + (int) $personnels->sum(DB::raw('achats_personnels.prix_declare')) : $ecole;
     }
 
     /**

@@ -218,6 +218,11 @@ class AchatsLaboratoireTest extends TestCase
         $this->postJson("/api/v1/remises/{$bon['id']}/confirmation")->assertOk()->assertJsonPath('data.statut.code', 'CONFIRME');
         $this->assertSame(StatutProjet::Realisation, $this->statut());
         $this->getJson('/api/v1/me/tableau-de-bord')->assertOk()->assertJsonPath('data.depense_reelle', 39000)->assertJsonPath('data.taux_reemploi', 0);
+        $this->changer($this->chef);
+        $this->getJson('/api/v1/departement/depenses')->assertOk()->assertJsonPath('data.0.depense_reelle', 39000)->assertJsonPath('data.0.budget', 30000)
+            ->assertJsonPath('data.0.depense_ecole', 25000)->assertJsonPath('data.0.depassement', false);
+        $this->getJson('/api/v1/me/tableau-de-bord')->assertOk()->assertJsonPath('data.depense_reelle', 39000);
+        $this->changer($this->amadou);
         $materiel = $this->tableau($this->getJson("/api/v1/projets/{$this->projet->id}/materiel")->assertOk()->assertJsonCount(3, 'data.remis'), 'data.remis');
 
         // L'encadrante voit le matériel emprunté ; un défaut est signalé puis traité.

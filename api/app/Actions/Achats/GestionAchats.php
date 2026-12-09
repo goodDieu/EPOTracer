@@ -460,7 +460,7 @@ class GestionAchats
         if ($budget === null) {
             return;
         }
-        $depense = $this->depenses->reelleEquipe($projet->equipe_id);
+        $depense = $this->depenses->ecoleEquipe($projet->equipe_id);
         if ($depense > $budget->montant) {
             Notification::send(Utilisateur::where('type_profil', TypeProfil::Csaf)->get(), new Alerte('Dépassement de budget',
                 'L\'équipe « '.$projet->equipe->nom.' » a dépensé '.number_format($depense, 0, ',', ' ').' FCFA pour un budget de '.number_format($budget->montant, 0, ',', ' ').' FCFA.',
