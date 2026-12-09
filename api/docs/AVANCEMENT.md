@@ -42,3 +42,36 @@ et des commits locaux. Les vérifications tournent sur une base PostgreSQL tempo
 **Vérifications** : API 119 tests (926 assertions), Pint et Larastan sans erreur ; SPA 31 tests, ESLint et build OK ;
 parcours vérifiés dans le navigateur (étudiant : catalogue → choix ; enseignant : fiche → aperçu → soumission ;
 chef : file de validation). 112 routes API au total.
+
+## Phase 5 — Suivi de projet
+
+- Échéances du département par année, nature et type de projet (le chef les fixe ou les retire) ; une échéance
+  dépassée bloque l'action correspondante (ex. choix du sujet).
+- Rencontres : l'étudiant les demande à son encadrant, l'enseignant les planifie ; report motivé (date initiale
+  conservée), annulation motivée, clôture avec les présences ; les participants sont notifiés.
+- Comptes rendus avec le cycle de la v1 : brouillon → soumis → approuvé ou modification demandée (commentaire
+  obligatoire) → nouvelle version ; toutes les versions soumises sont conservées avec la décision.
+- Documents du projet en stockage privé : contrôle du type réel (MIME) et de la taille (20 Mo), téléchargement
+  protégé par la politique d'accès, suppression impossible après un avis ; avis des encadrants sur les rapports
+  (page « Rapports à lire »).
+- Soutenances : planification par le chef avec un jury (exactement un président), annulation motivée, résultat et
+  note ; le projet passe à « Soutenu ».
+- Fiche de passation déposée par le chef d'équipe, état du prototype confirmé par l'encadrant, puis publication
+  dans la base de connaissances (projet clôturé) ; signalements des lecteurs traités par le chef ou l'administration.
+- Espace projet (`/projets/{id}`) : documents, rencontres, passation, soutenance et historique.
+- Tableau de bord : cartes « Rencontres » et « Prochaines échéances » alimentées (échéances, rencontres,
+  soutenances) ; carte « État des projets » de l'étudiant reliée à son projet.
+- Jeu de démo : échéances GI, une rencontre tenue avec compte rendu soumis, une rencontre à venir, un cahier des
+  charges déposé, une soutenance planifiée et un signalement sur le projet publié.
+
+**Nouvelles routes** (`/api/v1`) : `GET|PUT echeances`, `DELETE echeances/{id}`, `GET soutenances`,
+`POST projets/{id}/soutenance`, `POST soutenances/{id}/annuler|resultat`, `GET|POST rencontres`,
+`PATCH rencontres/{id}/report`, `POST rencontres/{id}/annuler|terminer`, `PUT rencontres/{id}/compte-rendu`,
+`POST rencontres/{id}/compte-rendu/soumettre|examen`, `GET|POST projets/{id}/documents`,
+`GET documents/{id}/telechargement`, `DELETE documents/{id}`, `POST documents/{id}/avis`, `GET rapports`,
+`GET|PUT projets/{id}/passation`, `POST projets/{id}/passation/confirmation`, `POST projets/{id}/publication`,
+`POST projets/{id}/signalements`, `GET signalements`, `POST signalements/{id}/traitement`, `GET references/enseignants`.
+
+**Vérifications** : API 126 tests, Pint et Larastan sans erreur ; SPA 34 tests, ESLint et build OK ; parcours vérifiés
+dans le navigateur sans erreur console (étudiante : tableau de bord, réunions, espace projet ; encadrante : examen
+du compte rendu ; chef : échéances, soutenances, signalements). 141 routes API au total.

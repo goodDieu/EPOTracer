@@ -137,6 +137,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');
         Route::get('references/classes', [ReferenceController::class, 'classes'])->name('references.classes');
         Route::get('references/laboratoires', [ReferenceController::class, 'laboratoires'])->name('references.laboratoires');
+        Route::get('references/enseignants', [ReferenceController::class, 'enseignants'])->name('references.enseignants');
 
         // Demandes de compte entreprise : chef du département concerné ou administration.
         Route::get('demandes-entreprises', [DemandeEntrepriseController::class, 'index'])->name('demandes-entreprises.index');

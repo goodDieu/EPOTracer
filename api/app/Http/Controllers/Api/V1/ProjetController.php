@@ -64,6 +64,12 @@ class ProjetController extends Controller
                 'etat' => StatutProjet::tryFrom($h->etat_apres)?->libelle() ?? $h->etat_apres,
                 'commentaire' => $h->commentaire,
             ])->values(),
+            'permissions' => [
+                'piloter' => Gate::allows('piloter', $projet),
+                'contribuer' => Gate::allows('contribuer', $projet),
+                'encadrer' => Gate::allows('encadrer', $projet),
+                'diriger' => Gate::allows('diriger', $projet),
+            ],
         ]]);
     }
 

@@ -58,6 +58,22 @@ class ReferenceController extends Controller
         return $this->options(Laboratoire::orderBy('nom')->get(['id', 'nom']));
     }
 
+    /** Enseignants actifs du département de l'utilisateur (composition d'un jury, désignation d'un encadrant). */
+    public function enseignants(Request $request): JsonResponse
+    {
+        /** @var Utilisateur $moi */
+        $moi = $request->user();
+        abort_unless(in_array($moi->type_profil, [TypeProfil::Enseignant, TypeProfil::Administrateur], true), 403);
+        $departement = $moi->departementDirigeId() ?? $moi->departementId() ?? $request->query('departement_id');
+        $requete = Utilisateur::where('type_profil', TypeProfil::Enseignant)->where('statut', StatutCompte::Actif)->orderBy('nom')->orderBy('prenom');
+        if ($departement !== null) {
+            $requete->whereHas('enseignant', fn (Builder $q) => $q->where('departement_id', $departement));
+        }
+
+        return response()->json(['data' => $requete->limit(500)->get()
+            ->map(fn (Utilisateur $u): array => ['id' => $u->id, 'libelle' => $u->nom_complet])->values()]);
+    }
+
     /** Personnes actives d'un profil (ex. enseignants d'un département pour désigner un chef). */
     public function personnes(Request $request): JsonResponse
     {

@@ -26,7 +26,7 @@ class RencontreController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $request->validate(['statut' => ['nullable', Rule::enum(StatutRencontre::class)], 'periode' => ['nullable', 'in:a_venir,passees']]);
+        $request->validate(['statut' => ['nullable', Rule::enum(StatutRencontre::class)], 'periode' => ['nullable', 'in:a_venir,passees'], 'projet_id' => ['nullable', 'uuid']]);
         $moi = $this->utilisateur($request);
         $requete = Rencontre::with(RencontreResource::relations());
         match ($moi->type_profil) {
@@ -39,6 +39,9 @@ class RencontreController extends Controller
         };
         if ($request->filled('statut')) {
             $requete->where('statut', $request->query('statut'));
+        }
+        if ($request->filled('projet_id')) {
+            $requete->where('projet_id', (string) $request->query('projet_id'));
         }
         if ($request->query('periode') === 'a_venir') {
             $requete->where('date_prevue', '>=', now())->whereIn('statut', [StatutRencontre::Planifiee, StatutRencontre::Reportee]);

@@ -179,7 +179,7 @@ class GestionSuivi
         );
         $this->journal->enregistrer(ActionAudit::AvisDocument, $enseignant, $document);
         $etudiants = Utilisateur::whereIn('id', $document->projet->equipe->membres->pluck('etudiant_id'))->get();
-        Notification::send($etudiants, new Alerte('Lecture de votre rapport', $enseignant->nom_complet.' a lu « '.$document->nom.' ».', '/documents', 'file-text'));
+        Notification::send($etudiants, new Alerte('Lecture de votre rapport', $enseignant->nom_complet.' a lu « '.$document->nom.' ».', '/projets/'.$document->projet_id, 'file-text'));
 
         return $avis;
     }
@@ -199,7 +199,7 @@ class GestionSuivi
         ]);
         $this->journal->enregistrer(ActionAudit::DepotPassation, $auteur, $projet, apres: ['etat_prototype' => $etatPrototype->libelle()]);
         $encadrants = Utilisateur::whereIn('id', $projet->sujet->encadrements()->pluck('enseignant_id'))->get();
-        Notification::send($encadrants, new Alerte('Prototype à confirmer', 'L\'équipe « '.$projet->equipe->nom.' » a déposé sa fiche de passation.', '/equipes-encadrees', 'clipboard-check', 'action'));
+        Notification::send($encadrants, new Alerte('Prototype à confirmer', 'L\'équipe « '.$projet->equipe->nom.' » a déposé sa fiche de passation.', '/projets/'.$projet->id, 'clipboard-check', 'action'));
 
         return $fiche;
     }

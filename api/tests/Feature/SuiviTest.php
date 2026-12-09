@@ -236,4 +236,15 @@ class SuiviTest extends TestCase
             $this->assertContains($etat, $etats);
         }
     }
+
+    public function test_permissions_du_projet_et_liste_des_enseignants(): void
+    {
+        $this->connecter($this->amadou);
+        $this->getJson("/api/v1/projets/{$this->projet->id}")->assertOk()->assertJsonPath('data.permissions.piloter', true)->assertJsonPath('data.permissions.diriger', false);
+        $this->getJson('/api/v1/references/enseignants')->assertForbidden();
+
+        $this->changer($this->chef);
+        $this->getJson("/api/v1/projets/{$this->projet->id}")->assertOk()->assertJsonPath('data.permissions.diriger', true)->assertJsonPath('data.permissions.piloter', false);
+        $this->getJson('/api/v1/references/enseignants')->assertOk()->assertJsonCount(2, 'data');
+    }
 }

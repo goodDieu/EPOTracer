@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Suivi\GestionRencontres;
+use App\Actions\Suivi\GestionSuivi;
 use App\Actions\Sujets\GestionSujets;
 use App\Enums\ActionAudit;
 use App\Enums\ModeAffectation;
+use App\Enums\NatureEcheance;
 use App\Enums\RoleEncadrement;
 use App\Enums\RoleEquipe;
 use App\Enums\StatutAnnee;
@@ -14,6 +17,7 @@ use App\Enums\StatutEquipe;
 use App\Enums\StatutMembre;
 use App\Enums\StatutProjet;
 use App\Enums\StatutSujet;
+use App\Enums\TypeDocument;
 use App\Enums\TypeProfil;
 use App\Enums\TypeProjet;
 use App\Models\Administrateur;
@@ -22,6 +26,8 @@ use App\Models\ChefDepartement;
 use App\Models\Classe;
 use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
+use App\Models\Document;
+use App\Models\Echeance;
 use App\Models\Encadrement;
 use App\Models\Enseignant;
 use App\Models\Entreprise;
@@ -43,6 +49,7 @@ use App\Notifications\InvitationEquipeRecue;
 use App\Services\JournalAuditService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -90,6 +97,65 @@ class DemoSeeder extends Seeder
         $this->entreprises($departements);
         $this->equipes($departements);
         $this->sujets($departements);
+        $this->suivi($departements);
+    }
+
+    /**
+     * Suivi de l'année ouverte : échéances du département GI, rencontres (dont un compte rendu soumis),
+     * un rapport déposé, une soutenance planifiée et un signalement sur le projet publié.
+     *
+     * @param  array<string, Departement>  $departements
+     */
+    private function suivi(array $departements): void
+    {
+        if (Echeance::exists()) {
+            return;
+        }
+        $suivi = app(GestionSuivi::class);
+        $rencontres = app(GestionRencontres::class);
+        $issouf = Utilisateur::where('email', 'enseignant@epotracer.local')->firstOrFail();
+        $awa = Utilisateur::where('email', 'awa.traore@epo.bf')->firstOrFail();
+        $clarisse = Utilisateur::where('email', 'clarisse.zoungrana@epo.bf')->firstOrFail();
+
+        foreach ([[NatureEcheance::ChoixSujet, 20], [NatureEcheance::ListeAchat, 40], [NatureEcheance::RetraitMateriel, 70], [NatureEcheance::DepotRapport, 150], [NatureEcheance::Soutenance, 170]] as [$nature, $jours]) {
+            $suivi->fixerEcheance($departements['GI']->id, $nature, TypeProjet::Pfa, now()->addDays($jours)->toDateString(), $issouf);
+        }
+
+        $projet = Projet::where('titre', 'like', 'Système intelligent%')->first();
+        $aicha = Utilisateur::where('email', 'aicha.sawadogo@etu.epo.bf')->first();
+        if ($projet !== null && $aicha !== null) {
+            // Rencontre tenue la semaine dernière, compte rendu soumis à l'encadrante.
+            $tenue = $rencontres->planifier($projet, ['objet' => 'Lancement du projet et choix des capteurs', 'forme' => 'PRESENTIEL', 'lieu' => 'Laboratoire d\'Électronique', 'date_prevue' => now()->addHour()->toIso8601String()], $awa);
+            $rencontres->terminer($tenue, $tenue->participants->mapWithKeys(fn ($p) => [$p->etudiant_id => true])->all(), $awa);
+            $tenue->forceFill(['date_prevue' => now()->subWeek()->setTime(10, 0), 'date_initiale' => now()->subWeek()->setTime(10, 0), 'date_effective' => now()->subWeek()->setTime(11, 30)])->save();
+            $rencontres->enregistrerCompteRendu($tenue, [
+                'grandes_lignes' => 'Présentation du sujet, répartition des rôles et premier choix des capteurs (pyranomètre, capteur de courant INA219).',
+                'recommandations' => 'Comparer deux microcontrôleurs avant de rédiger la liste d\'achat.',
+                'etat_satisfaction' => 'SATISFAISANT',
+            ], $aicha);
+            $rencontres->soumettreCompteRendu($tenue->refresh(), $aicha);
+
+            // Prochaine rencontre demandée par l'équipe.
+            $rencontres->planifier($projet, ['objet' => 'Revue de la liste d\'achat', 'forme' => 'EN_LIGNE', 'lieu' => 'Lien de visioconférence envoyé par courriel', 'date_prevue' => now()->addDays(4)->setTime(15, 0)->toIso8601String()], $aicha);
+
+            // Cahier des charges déposé par l'équipe.
+            $chemin = 'projets/'.$projet->id.'/'.Str::random(32).'.pdf';
+            Storage::disk('local')->put($chemin, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+            Document::create(['projet_id' => $projet->id, 'depose_par_id' => $aicha->id, 'type' => TypeDocument::CahierDesCharges, 'nom' => 'Cahier des charges - Solaire Connect.pdf',
+                'chemin' => $chemin, 'format_mime' => 'application/pdf', 'taille_octets' => Storage::disk('local')->size($chemin)]);
+
+            $suivi->planifierSoutenance($projet, now()->addDays(160)->setTime(9, 0)->toIso8601String(), 'Amphithéâtre A', [
+                ['enseignant_id' => $issouf->id, 'role' => 'PRESIDENT'],
+                ['enseignant_id' => $clarisse->id, 'role' => 'EXAMINATEUR'],
+                ['enseignant_id' => $awa->id, 'role' => 'ENCADRANT'],
+            ], $issouf);
+        }
+
+        $station = Projet::where('titre', 'Station météo connectée à faible coût')->first();
+        $amadou = Utilisateur::where('email', 'etudiant@epotracer.local')->first();
+        if ($station !== null && $amadou !== null) {
+            $suivi->signaler($station, 'Le schéma de câblage du pluviomètre ne figure pas dans les documents publiés.', $amadou);
+        }
     }
 
     /**

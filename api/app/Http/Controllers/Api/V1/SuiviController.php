@@ -98,6 +98,10 @@ class SuiviController extends Controller
             $moi->type_profil === TypeProfil::Etudiant => $requete->whereHas('projet.equipe.membres', fn (Builder $q) => $q->where('etudiant_id', $moi->id)),
             default => abort(403),
         };
+        if ($request->filled('projet_id')) {
+            $request->validate(['projet_id' => ['uuid']]);
+            $requete->where('projet_id', (string) $request->query('projet_id'));
+        }
 
         return SoutenanceResource::collection($requete->orderBy('date_soutenance')->paginate(Listes::parPage($request)));
     }
