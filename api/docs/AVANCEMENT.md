@@ -140,3 +140,23 @@ laboratoire : réception, rapport et bon de remise, chef : dépenses). 212 route
 **Vérifications** : API 133 tests, Pint et Larastan sans erreur ; SPA 38 tests, ESLint et build OK ; parcours vérifiés
 dans le navigateur sans erreur console (entreprise : projets, export PDF ; administration : tableau de bord, grilles,
 export Excel des comptes ; chef : parrainages). 232 routes API au total.
+
+## Phase 8 — Finitions
+
+- Jeu de démonstration couvrant chaque parcours (comptes de chaque profil, projet en cours de bout en bout,
+  projet antérieur publié, parrainé et évalué, stock, budgets, liste d'achat en attente du CSAF).
+- Tests de bout en bout Playwright (`spa/e2e`) : arrivée des six profils, choix d'un sujet, examen d'un compte
+  rendu, circuit achat → CSAF → laboratoire → remise confirmée par l'équipe, échéance et export PDF.
+- Accessibilité : audit axe (WCAG 2.1 A/AA) des écrans principaux de chaque profil, sans violation grave ni
+  critique ; contraste du texte secondaire relevé (5:1).
+- Performance : écrans chargés à la demande (52 fichiers JavaScript, point d'entrée de 88 ko), bibliothèques
+  séparées ; Eloquent en mode strict hors production (toute requête N+1 fait échouer les tests et la recette).
+- Sécurité : test automatisé de toutes les routes (session obligatoire hors liste publique, 401 pour un visiteur,
+  aucune réponse réussie pour un étudiant hors de son espace) ; correction : grilles d'évaluation fermées aux
+  étudiants ; `composer audit` et `npm audit` sans vulnérabilité.
+- READMEs français de l'API et de la SPA, dont « Installer chez un autre établissement » ; captures mises à jour
+  (thème sombre et téléphone).
+
+**Vérifications finales** : API 136 tests (1 576 assertions), Pint et Larastan (niveau 7) sans erreur ; SPA 38 tests,
+ESLint, TypeScript et build OK ; E2E 12 tests (5 parcours, 7 audits d'accessibilité) au vert sur une base fraîche ;
+232 routes API.

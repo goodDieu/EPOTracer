@@ -1,13 +1,28 @@
 # EPOTracer — API (v2)
 
-API REST d'EPOTracer, construite avec **Laravel 13** et **PostgreSQL 18**.
-L'interface est fournie par la SPA du dépôt voisin `../spa`.
+API REST d'EPOTracer, la plateforme de suivi des projets tutorés (PFA et PFE) : équipes, sujets et fiches,
+suivi des projets, achats et matériel de laboratoire, entreprises partenaires, rapports.
+Construite avec **Laravel 13** et **PostgreSQL 18** ; l'interface est la SPA du dépôt voisin `../spa`.
+
+## Ce que fait l'application
+
+| Acteur | Fonctions principales |
+| --- | --- |
+| Étudiant | Équipe (invitations, chef), idées et choix d'un sujet, réunions et comptes rendus, documents, fiche de passation, exploration du stock et réservations, liste d'achat, bon de remise, défauts, projets antérieurs |
+| Enseignant | Sujets (fiche conforme au modèle, versions, export PDF/Word), encadrement, équipes encadrées, rencontres et examen des comptes rendus, rapports à lire, confirmation du prototype, matériel emprunté |
+| Chef de département | Validation des sujets, affectation exceptionnelle, échéances, soutenances et jury, laboratoire des projets, parrainages, partage des livrables, signalements, dépenses du département |
+| CSAF | Budgets des équipes, listes d'achat (amendement, décision ligne par ligne, rejet), transmission au laboratoire, rapports d'approvisionnement |
+| Responsable de laboratoire | Catalogue, composants et consommables, import, étiquettes, inventaires physiques, défauts, approvisionnements, remises et restitutions |
+| Entreprise | Propositions de sujets et cahier des charges, projets à parrainer, projets suivis, livrables partagés, évaluations |
+| Administration | Comptes, liste officielle des étudiants, organisation, établissement, grilles d'évaluation, journal d'audit |
+
+Chaque profil exporte les listes de son périmètre en **Excel, CSV ou PDF** (en-tête de l'établissement).
 
 ## Prérequis
 
 | Outil | Version |
 | --- | --- |
-| PHP | 8.4 (extensions `pdo_pgsql`, `intl`, `mbstring`) |
+| PHP | 8.4 (extensions `pdo_pgsql`, `intl`, `mbstring`, `gd`, `zip`) |
 | Composer | 2.8+ |
 | PostgreSQL | 18 |
 
@@ -15,9 +30,8 @@ L'interface est fournie par la SPA du dépôt voisin `../spa`.
 
 Le script [`scripts/create-database.sql`](scripts/create-database.sql) crée le rôle applicatif
 `epotracer_v2` (sans droits d'administration) et les bases `epotracer_v2` (développement) et
-`epotracer_v2_test` (tests). Ces noms sont propres à la v2 pour ne pas entrer en collision avec un
-autre projet. Le script est idempotent (relançable sans erreur) et ne supprime jamais rien. Le mot de
-passe est passé en variable, il n'est jamais écrit dans le script.
+`epotracer_v2_test` (tests). Il est idempotent et ne supprime jamais rien ; le mot de passe est passé en
+variable, il n'est jamais écrit dans le script.
 
 Si `DB_PASSWORD` est déjà renseigné dans `.env`, cette commande le réutilise sans l'afficher :
 
@@ -33,149 +47,102 @@ Sinon, choisissez un mot de passe fort, passez-le avec `-v mdp='…'` et reporte
 composer install
 cp .env.example .env        # puis renseigner DB_PASSWORD
 php artisan key:generate
-php artisan migrate --seed  # --seed crée les comptes de démonstration (hors production)
+php artisan migrate --seed  # --seed crée le jeu de démonstration (hors production)
+php artisan app:create-admin   # administrateur réel, mot de passe saisi de façon masquée
 ```
 
-Créer un administrateur réel (le mot de passe est saisi de façon masquée) :
-
-```bash
-php artisan app:create-admin
-```
-
-### Mise à jour d'une installation existante
+### Mettre à jour une installation existante
 
 ```bash
 php artisan migrate
-php artisan db:seed   # développement uniquement : complète le jeu de démonstration
+php artisan db:seed   # développement uniquement : complète le jeu de démonstration sans doublons
 ```
+
+Pour repartir d'un jeu de démonstration neuf (efface toutes les données) : `php artisan migrate:fresh --seed`.
 
 ## 3. Lancer
 
 ```bash
-php artisan serve           # http://localhost:8000
+php artisan serve        # API : http://localhost:8000
+php artisan queue:work   # exports volumineux et notifications (file « database »)
+php artisan schedule:work   # tâches planifiées : expiration horaire des réservations de stock
 ```
 
-Lancez ensuite la SPA (`npm run dev` dans `../spa`) et ouvrez http://localhost:5173.
-Le serveur de développement Vite relaie `/api` et `/sanctum` vers l'API : la SPA et l'API
-partagent ainsi la même origine et le cookie de session reste interne.
+Lancez ensuite la SPA (`npm run dev` dans `../spa`) et ouvrez http://localhost:5173. Le serveur Vite relaie
+`/api` et `/sanctum` vers l'API : la SPA et l'API partagent la même origine et le cookie de session.
+
+En production, remplacez `queue:work` et `schedule:work` par un superviseur (systemd, Supervisor) et une
+entrée cron `* * * * * php /chemin/artisan schedule:run`.
 
 En développement, les e-mails (confirmation d'adresse, réinitialisation) sont écrits dans
 `storage/logs/laravel.log` (`MAIL_MAILER=log`).
 
 ## Comptes de démonstration (développement uniquement)
 
-> ⚠️ Ces comptes ne sont créés que hors production (`DemoSeeder`). Ne les utilisez jamais sur un serveur public.
+> ⚠️ Créés uniquement hors production (`DemoSeeder`). Ne les utilisez jamais sur un serveur public.
 
-Mot de passe commun : valeur de `DEMO_PASSWORD` dans `.env` — par défaut **`Demo-EPOTracer-2026!`**
-(c'est aussi le mot de passe par défaut de l'administrateur de démonstration).
+Mot de passe commun : `DEMO_PASSWORD` dans `.env` — par défaut **`Demo-EPOTracer-2026!`**.
 
 | Profil | E-mail |
 | --- | --- |
 | Administrateur | `admin@epotracer.local` |
-| Étudiant | `etudiant@epotracer.local` |
+| Étudiant (Les Bâtisseurs) | `etudiant@epotracer.local` |
+| Étudiante, cheffe de l'équipe Solaire Connect | `aicha.sawadogo@etu.epo.bf` (membre : `ousmane.compaore@etu.epo.bf`) |
 | Enseignant, chef du département Génie Informatique | `enseignant@epotracer.local` |
+| Enseignante encadrante | `awa.traore@epo.bf` |
 | CSAF | `csaf@epotracer.local` |
 | Responsable de laboratoire | `labo@epotracer.local` |
-| Entreprise | `entreprise@epotracer.local` |
+| Entreprise (Faso Tech) | `entreprise@epotracer.local` |
 
-Le jeu de démonstration reproduit l'École Polytechnique de Ouagadougou : 2 instituts (IGIT, IGEE),
-3 départements avec leur chef, filières et classes, 3 années universitaires (dont 2025-2026 ouverte),
-2 laboratoires, une liste officielle de 30 étudiants (12 déjà inscrits), des comptes dans chaque état
-(en attente de confirmation, en attente d'activation, désactivé, invitation en cours ou expirée)
-une demande de compte entreprise en attente et trois équipes (Les Bâtisseurs, Solaire Connect,
-Vision IA) avec une invitation en attente. Il peut être relancé sans créer de doublons :
-
-```bash
-php artisan db:seed
-```
+Le jeu de démonstration reproduit l'École Polytechnique de Ouagadougou et couvre chaque parcours :
+organisation (instituts, départements et chefs, filières, classes, trois années dont 2025-2026 ouverte),
+liste officielle, comptes dans chaque état, trois équipes, sujets à chaque étape (catalogue, évaluation,
+brouillon), un projet en cours (Solaire Connect) avec échéances, rencontre et compte rendu soumis,
+cahier des charges déposé, soutenance planifiée, laboratoire affecté, réservations (dont un composant
+réemployé), budget et liste d'achat soumise au CSAF ; un projet antérieur clôturé, publié, signalé,
+parrainé et évalué par une entreprise ; le stock du laboratoire et une grille d'évaluation.
 
 ## Tests et qualité
 
-Les tests utilisent la base PostgreSQL `epotracer_v2_test` (aucune base SQLite).
+Les tests utilisent la base PostgreSQL `epotracer_v2_test` (jamais SQLite).
 
 ```bash
-php artisan test                                   # tests de fonctionnalité
-vendor/bin/pint --test                             # style de code
-vendor/bin/phpstan analyse --memory-limit=1G       # Larastan, niveau 7
+php artisan test                               # tests de fonctionnalité
+vendor/bin/pint --test                         # style de code
+vendor/bin/phpstan analyse --memory-limit=1G   # Larastan, niveau 7
+composer audit                                 # vulnérabilités connues des dépendances
 ```
+
+`RoutesProtegeesTest` vérifie automatiquement que toute route exige une session (hors liste publique
+explicite) et qu'un étudiant n'obtient aucune réponse réussie hors de son espace. Hors production, Eloquent
+est en mode strict : un chargement paresseux (requêtes N+1) fait échouer les tests.
+
+Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes principaux :
+`IDENTIFIANTS_INVALIDES`, `COMPTE_NON_CONFIRME`, `COMPTE_EN_ATTENTE_ACTIVATION`, `COMPTE_DESACTIVE`,
+`COMPTE_VERROUILLE` (423, avec `reessayer_dans`), `CHANGEMENT_MOT_DE_PASSE_REQUIS`, `JETON_INVALIDE`,
+`LIEN_INVALIDE`, `NON_AUTHENTIFIE` (401), `ACCES_REFUSE` (403), `INTROUVABLE` (404), `VALIDATION` (422, avec
+`errors`), `CONFLIT` (409, règle métier non respectée), `TROP_DE_TENTATIVES` (429), `SESSION_EXPIREE` (419),
+`FICHIER_INVALIDE`.
 
 ## Routes (préfixe `/api/v1`)
 
-Toutes les listes acceptent `page`, `par_page` (1 à 100), `tri` (`nom`, `-created_at`…) et `q` (recherche).
+La liste complète, avec ses contrôles, s'obtient par `php artisan route:list --path=api`. Par domaine :
 
-### Public
+| Domaine | Routes principales |
+| --- | --- |
+| Public | `auth/login`, `auth/register`, `auth/register-company`, `auth/forgot-password`, `auth/reset-password`, `auth/email/resend`, `auth/verify-email/{id}/{hash}`, `etablissement`, `etablissement/logo`, `references/departements` |
+| Compte | `me`, `me/password`, `me/mot-de-passe-par-defaut`, `me/tableau-de-bord`, `notifications/*`, `auth/logout` |
+| Équipes | `equipes`, `equipes/{id}` (chef, invitations, membres, quitter), `invitations`, `equipes/departement` |
+| Sujets et projets | `sujets` (soumettre, historique, export PDF/Word, choisir, évaluation, avis, décision, affectation exceptionnelle, encadrement, cahier des charges), `projets`, `projets/anterieurs`, `projets/{id}` |
+| Suivi | `echeances`, `soutenances`, `rencontres` (report, annulation, présences, compte rendu, examen), `projets/{id}/documents`, `documents/{id}/telechargement|avis`, `rapports`, `projets/{id}/passation|publication|signalements`, `signalements` |
+| Stock et laboratoire | `stock/*` (catalogue, catégories, modèles, composants, import, étiquettes, lots), `inventaires`, `defauts`, `approvisionnements`, `lignes-approvisionnement/{id}` |
+| Matériel du projet | `projets/{id}/laboratoire|stock-disponible|reservations|fin-exploration|aucun-achat|materiel|remise|restitution`, `reservations`, `remises`, `lignes-remise/{id}` (alternatives, achat personnel), `alternatives/{id}/reponse`, `materiel-emprunte` |
+| Achats | `projets/{id}/listes-achat|budget`, `listes-achat` (lignes, soumission, amendement, décision, transmission), `budgets`, `equipes/{id}/budget`, `departement/depenses`, `rapports-approvisionnement` |
+| Entreprises | `entreprise/projets-disponibles|projets-parraines|documents`, `projets/{id}/parrainage`, `demandes-parrainage`, `documents/{id}/acces-entreprise`, `grilles-evaluation`, `projets/{id}/evaluations|evaluation`, `demandes-entreprises` |
+| Rapports | `rapports/types`, `exports`, `exports/{id}/telechargement` |
+| Administration | `admin/…` : établissement, instituts, départements (règles, chef), filières, classes, laboratoires, années universitaires, liste officielle (import), comptes, journal d'audit |
 
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET | `/sanctum/csrf-cookie` (hors préfixe) | Dépose le cookie `XSRF-TOKEN` (à appeler avant toute requête mutative) |
-| POST | `auth/login` | Connexion (comptes actifs et confirmés uniquement) |
-| POST | `auth/logout` | Déconnexion |
-| GET | `me` | Utilisateur connecté |
-| PUT | `me/password` | Changement du mot de passe |
-| POST | `auth/forgot-password` | Envoi d'un lien de réinitialisation |
-| POST | `auth/reset-password` | Réinitialisation avec le jeton reçu |
-| GET | `auth/verify-email/{id}/{hash}` | Lien signé de confirmation d'adresse |
-| POST | `auth/email/resend` | Renvoi du lien de confirmation |
-| POST | `auth/register` | Inscription d'un étudiant (INE, e-mail, nom, prénom, mot de passe) |
-| POST | `auth/register-company` | Demande de compte d'une entreprise (rattachée à un département) |
-| GET | `etablissement`, `etablissement/logo` | Identité de l'établissement (nom, logo, année ouverte) |
-| GET | `references/departements` | Départements (formulaire entreprise) |
-
-### Tout utilisateur connecté
-
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET | `notifications`, `notifications/compteur` | Notifications internes, nombre de non lues |
-| PATCH | `notifications/{id}/lue` · POST `notifications/tout-lire` | Marquer comme lu |
-| GET | `references/instituts`, `filieres`, `classes`, `laboratoires` | Listes pour les menus déroulants |
-
-### Étudiants : équipes
-
-Règles (reprises de la v1) : année universitaire ouverte, étudiants de la même classe, une seule équipe par
-étudiant et par année, taille maximale fixée par le département pour le type de projet (4 par défaut).
-Le chef d'équipe agit au nom de l'équipe ; il peut transmettre son rôle à un autre membre.
-
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET · POST | `equipes` | Mes équipes · créer une équipe (on en devient le chef) |
-| GET · PATCH · DELETE | `equipes/{id}` | Voir · renommer · dissoudre (chef) |
-| PUT | `equipes/{id}/chef` | Désigner un autre membre comme chef (chef) |
-| GET | `equipes/{id}/invitables` | Camarades de classe sans équipe (chef) |
-| POST · DELETE | `equipes/{id}/invitations`, `equipes/{id}/invitations/{membre}` | Inviter · annuler une invitation (chef) |
-| DELETE | `equipes/{id}/membres/{membre}` | Retirer un membre (chef) |
-| POST | `equipes/{id}/quitter` | Quitter l'équipe (membre) |
-| GET · POST | `invitations`, `invitations/{id}/reponse` | Invitations reçues · accepter ou refuser |
-| GET | `me/tableau-de-bord` | Tableau de bord personnel (état du projet, activité récente…) |
-
-### Chef de département (ou administrateur)
-
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET | `equipes/departement` | Équipes du département (l'admin peut filtrer par `departement_id`) |
-| GET | `demandes-entreprises` | Demandes de compte entreprise de son département |
-| POST | `demandes-entreprises/{id}/valider` · `refuser` | Décision (motif obligatoire pour un refus) |
-
-### Administrateur (`admin/…`)
-
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET | `admin/tableau-de-bord` | Indicateurs, comptes en attente, activité récente |
-| GET/PUT | `me/mot-de-passe-par-defaut` | Mot de passe par défaut des comptes créés (jamais renvoyé) |
-| PUT | `admin/etablissement` · POST `admin/etablissement/logo` | Réglages et logo de l'établissement |
-| CRUD | `admin/instituts`, `admin/departements`, `admin/filieres`, `admin/classes`, `admin/laboratoires`, `admin/annees-academiques` | Organisation |
-| PUT | `admin/departements/{id}/chef` | Désigner le chef (affectation datée) |
-| PUT | `admin/departements/{id}/regles` | Taille maximale des équipes (PFA, PFE) |
-| PUT | `admin/laboratoires/{id}/responsables` | Responsables d'un laboratoire |
-| POST | `admin/annees-academiques/{id}/ouvrir` · `cloturer` | Une seule année ouverte à la fois |
-| CRUD | `admin/etudiants-autorises` | Liste officielle des étudiants |
-| POST | `admin/etudiants-autorises/imports` | Étape 1 : analyse d'un fichier JSON, CSV ou XLSX (aperçu) |
-| POST | `admin/etudiants-autorises/imports/{id}/confirmer` | Étape 2 : enregistrement |
-| GET | `admin/etudiants-autorises/modeles/{json,csv,xlsx}` | Modèles vierges |
-| CRUD | `admin/comptes` · GET `admin/comptes/compteurs` | Comptes (filtres `profil`, `statut`, `departement_id`) |
-| PATCH | `admin/comptes/{id}/statut` · POST `admin/comptes/{id}/invitation` | Activer/désactiver, renvoyer l'invitation |
-| GET | `admin/journal-audit`, `admin/journal-audit/filtres`, `admin/journal-audit/export?format=csv\|xlsx` | Journal lisible, filtres, export |
-
-### Liste officielle : format des fichiers
+## Liste officielle : format des fichiers
 
 - **JSON** : `{"institut": {"nom": "…", "departements": [{"nom": "…", "classes": [{"nom": "…", "etudiants": [{"INE": "…", "email": "…"}]}]}]}}`
 - **CSV / Excel** : une ligne par étudiant, première ligne `institut, departement, classe, INE, email` (séparateur `;` ou `,`).
@@ -191,22 +158,62 @@ Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes
 
 ## Sécurité
 
-- Session Sanctum par cookie `HttpOnly`, `SameSite=Lax`, protection CSRF.
+- Session Sanctum par cookie `HttpOnly`, `SameSite=Lax`, protection CSRF ; toute route hors liste publique exige
+  une session, l'autorisation passe par des politiques (Policies) et des portes (Gates).
 - Mots de passe : 12 caractères minimum, lettres, chiffres et symboles, refusés s'ils figurent dans une fuite connue.
-- Limitation de débit des routes publiques (5/min par e-mail, 20/min par IP) et verrouillage temporaire
-  du compte après 5 échecs (15 min) — réglables dans `config/securite.php`.
+- Limitation de débit des routes publiques et des exports, verrouillage temporaire du compte après 5 échecs.
+- Fichiers (documents, cahiers des charges, exports) en stockage privé, type contrôlé sur le contenu, taille
+  limitée, téléchargement soumis aux droits ; l'entreprise ne lit que les livrables qui lui sont ouverts.
+- Écritures concurrentes (stock, lots, budgets, inventaires, décisions) protégées par verrous de ligne et verrous
+  consultatifs PostgreSQL, et par des contraintes en base (index uniques partiels, contrôles `CHECK`).
 - En-têtes de sécurité (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS en production).
-- Journal d'audit `journal_audit` en ajout seul (refus des modifications au niveau du modèle **et** de la base).
+- Journal d'audit `journal_audit` en ajout seul (modifications refusées par le modèle **et** par la base) ;
+  chaque écriture sensible y est tracée.
+
+## Installer chez un autre établissement
+
+EPOTracer n'est lié à aucun établissement : nom, sigle, ministère, pays, devise et logo se règlent dans
+l'application. Pour une nouvelle installation :
+
+1. **Serveur** : PHP 8.4, PostgreSQL 18, un serveur web (Nginx ou Apache) qui sert `public/` de l'API et le
+   dossier `dist/` de la SPA sur **le même domaine** (l'API sous `/api` et `/sanctum`), en HTTPS.
+2. **Base** : créez le rôle et la base avec `scripts/create-database.sql` (changez les noms si besoin).
+3. **Configuration** (`.env`) : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` et `FRONTEND_URL` (adresse
+   publique), `SANCTUM_STATEFUL_DOMAINS` et `SESSION_DOMAIN` (votre domaine), `SESSION_SECURE_COOKIE=true`,
+   identifiants PostgreSQL, serveur d'envoi de courriel (`MAIL_*`), `QUEUE_CONNECTION=database`.
+   Générez une clé propre : `php artisan key:generate`.
+4. **Schéma, sans données de démonstration** : `php artisan migrate --force` (n'utilisez pas `--seed` en
+   production : le jeu de démonstration refuse de s'y exécuter).
+5. **Premier administrateur** : `php artisan app:create-admin`.
+6. **Tâches de fond** : un processus `php artisan queue:work` supervisé et le cron `schedule:run`.
+7. **Paramétrage dans l'application** (compte administrateur) :
+   - *Établissement* : nom, sigle, ministère, secrétariat, direction, pays, devise, ville, logo (repris sur les
+     fiches de sujet et les exports PDF), adresse d'expédition des courriels ;
+   - *Organisation* : instituts, départements (règles : taille des équipes, durée de réservation du stock) et
+     leur chef, filières, classes, laboratoires et leurs responsables, année universitaire ouverte ;
+   - *Liste officielle* : import des étudiants autorisés (JSON, CSV ou Excel, modèles téléchargeables) ;
+   - *Utilisateurs* : comptes des enseignants, du CSAF, des responsables de laboratoire ;
+   - *Grilles d'évaluation* pour les entreprises marraines ;
+   - chaque chef de département fixe ensuite ses échéances.
+8. **Stock initial** (responsable de laboratoire) : catégories, modèles, emplacements, puis import des
+   composants existants (CSV/Excel) et impression des étiquettes.
+
+Les libellés de l'interface sont en français (fichiers de traduction de la SPA) ; la monnaie est le franc CFA.
 
 ## Organisation du code
 
 ```
 app/
-  Actions/Auth/        cas d'usage (un par action métier)
-  Enums/               TypeProfil, StatutCompte, ActionAudit, CodeErreur
-  Http/Controllers/Api/V1/  contrôleurs fins
-  Http/Requests/       validation (FormRequest)
-  Http/Resources/      sérialisation JSON
-  Http/Middleware/     en-têtes de sécurité, changement de mot de passe imposé
-  Services/            JournalAuditService
+  Actions/           cas d'usage métier (Auth, Comptes, Equipes, Sujets, Suivi, Laboratoire, Achats, Entreprises…)
+  Enums/             états et libellés (statuts, profils, actions d'audit, codes d'erreur)
+  Http/Controllers/Api/V1/   contrôleurs fins
+  Http/Requests/     validation (FormRequest)
+  Http/Resources/    sérialisation JSON (avec les permissions de l'utilisateur)
+  Jobs/              GenererExport (exports en file d'attente)
+  Models/            modèles Eloquent typés
+  Policies/          autorisations (projets, sujets, équipes, administration…)
+  Services/          journal d'audit, échéances, dépenses et réemploi, rapports, fiches, tableurs, code-barres
+database/migrations  schéma PostgreSQL (contraintes, index partiels, déclencheurs d'ajout seul)
+database/seeders     DemoSeeder (jeu de démonstration complet)
+docs/AVANCEMENT.md   journal de réalisation par phase
 ```
