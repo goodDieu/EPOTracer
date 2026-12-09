@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Admin\ListeOfficielleController;
 use App\Http\Controllers\Api\V1\Admin\TableauDeBordController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DemandeEntrepriseController;
+use App\Http\Controllers\Api\V1\DepartementChefController;
 use App\Http\Controllers\Api\V1\EntrepriseController;
 use App\Http\Controllers\Api\V1\EquipeController;
 use App\Http\Controllers\Api\V1\InscriptionController;
@@ -71,6 +72,17 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::patch('notifications/{notification}/lue', [NotificationController::class, 'marquerLue'])->whereUuid('notification')->name('notifications.lue');
 
         // Tableau de bord personnel.
+        Route::patch('me', [MoiController::class, 'update'])->name('me.update');
+        Route::get('departement', [DepartementChefController::class, 'show'])->name('departement.show');
+        Route::put('departement/regles', [DepartementChefController::class, 'regles'])->name('departement.regles');
+        Route::get('departement/filieres', [DepartementChefController::class, 'filieres'])->name('departement.filieres');
+        Route::post('departement/filieres', [DepartementChefController::class, 'enregistrerFiliere'])->name('departement.filieres.store');
+        Route::patch('departement/filieres/{filiere}', [DepartementChefController::class, 'enregistrerFiliere'])->whereUuid('filiere')->name('departement.filieres.update');
+        Route::delete('departement/filieres/{filiere}', [DepartementChefController::class, 'supprimerFiliere'])->whereUuid('filiere')->name('departement.filieres.destroy');
+        Route::get('departement/classes', [DepartementChefController::class, 'classes'])->name('departement.classes');
+        Route::post('departement/classes', [DepartementChefController::class, 'enregistrerClasse'])->name('departement.classes.store');
+        Route::patch('departement/classes/{classe}', [DepartementChefController::class, 'enregistrerClasse'])->whereUuid('classe')->name('departement.classes.update');
+        Route::delete('departement/classes/{classe}', [DepartementChefController::class, 'supprimerClasse'])->whereUuid('classe')->name('departement.classes.destroy');
         Route::get('me/preferences', [PreferencesController::class, 'show'])->name('me.preferences.show');
         Route::put('me/preferences', [PreferencesController::class, 'update'])->name('me.preferences.update');
         Route::get('me/sessions', [SessionsController::class, 'index'])->name('me.sessions.index');
@@ -130,6 +142,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::patch('rencontres/{rencontre}/report', [RencontreController::class, 'reporter'])->whereUuid('rencontre')->name('rencontres.reporter');
         Route::post('rencontres/{rencontre}/annuler', [RencontreController::class, 'annuler'])->whereUuid('rencontre')->name('rencontres.annuler');
         Route::post('rencontres/{rencontre}/terminer', [RencontreController::class, 'terminer'])->whereUuid('rencontre')->name('rencontres.terminer');
+        Route::delete('rencontres/{rencontre}/compte-rendu', [RencontreController::class, 'supprimerCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.supprimer');
         Route::put('rencontres/{rencontre}/compte-rendu', [RencontreController::class, 'enregistrerCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.enregistrer');
         Route::post('rencontres/{rencontre}/compte-rendu/soumettre', [RencontreController::class, 'soumettreCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.soumettre');
         Route::post('rencontres/{rencontre}/compte-rendu/examen', [RencontreController::class, 'examinerCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.examen');
@@ -151,6 +164,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('stock/categories', [StockController::class, 'categories'])->name('stock.categories');
         Route::get('stock/catalogue', [StockController::class, 'catalogue'])->name('stock.catalogue');
         Route::get('projets/{projet}/stock-disponible', [StockController::class, 'disponible'])->whereUuid('projet')->name('stock.disponible');
+        Route::get('stock/composants/identifiant/{identifiant}', [StockController::class, 'parIdentifiant'])->where('identifiant', '[A-Za-z0-9._-]{1,50}')->name('stock.composants.identifiant');
+        Route::get('projets/{projet}/materiel-similaire', [StockController::class, 'similaire'])->whereUuid('projet')->name('stock.similaire');
         Route::get('stock/composants/{composant}', [StockController::class, 'composant'])->whereUuid('composant')->name('stock.composants.show');
         Route::middleware('can:gerer-stock')->prefix('stock')->name('stock.')->group(function (): void {
             Route::get('emplacements', [StockController::class, 'emplacements'])->name('emplacements.index');

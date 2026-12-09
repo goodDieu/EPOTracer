@@ -130,6 +130,48 @@ class StockController extends Controller
         ]]);
     }
 
+    /** Lecture d'une étiquette : fiche du composant à partir de son identifiant imprimé. */
+    public function parIdentifiant(Request $request, string $identifiant): JsonResponse
+    {
+        $composant = Composant::where('identifiant', mb_strtoupper(trim($identifiant)))->orWhere('identifiant', trim($identifiant))->first();
+        abort_if($composant === null, 404, 'Aucun composant ne porte cet identifiant.');
+
+        return $this->composant($request, $composant);
+    }
+
+    /**
+     * Matériel utilisé par les projets antérieurs comparables (même type, mots clés communs ou projet repris),
+     * avec la quantité disponible dans le laboratoire du projet : une aide à l'exploration du stock (v1).
+     */
+    public function similaire(Request $request, Projet $projet): JsonResponse
+    {
+        Gate::authorize('view', $projet);
+        $projet->loadMissing('sujet');
+        $motsCles = array_values(array_filter(array_map(fn (mixed $m): string => mb_strtolower(trim((string) $m)), (array) ($projet->sujet->mots_cles ?? []))));
+        $precedents = Projet::query()->where('statut', 'CLOTURE')->where('type_projet', $projet->type_projet)->whereKeyNot($projet->id)
+            ->where(function (Builder $q) use ($projet, $motsCles): void {
+                $q->where('id', $projet->projet_source_id ?? '00000000-0000-0000-0000-000000000000');
+                foreach ($motsCles as $mot) {
+                    $q->orWhereHas('sujet', fn (Builder $s) => $s->whereRaw('lower(mots_cles::text) like ?', ['%'.addcslashes($mot, '%_\\').'%']));
+                }
+            })->pluck('id');
+        $lignes = DB::table('affectations')->join('composants', 'composants.id', '=', 'affectations.composant_id')
+            ->join('modeles_composant as modeles', 'modeles.id', '=', 'composants.modele_id')
+            ->whereIn('affectations.projet_id', $precedents)
+            ->groupBy('modeles.id', 'modeles.designation', 'modeles.reference')
+            ->select('modeles.id', 'modeles.designation', 'modeles.reference')
+            ->selectRaw('count(distinct affectations.projet_id) as projets')->selectRaw('count(*) as utilisations')
+            ->orderByDesc('projets')->orderBy('modeles.designation')->limit(50)->get();
+        $dansLabo = fn (Builder $q) => $q->where('laboratoire_id', $projet->laboratoire_id ?? '');
+
+        return response()->json(['data' => $lignes->map(fn (object $l): array => [
+            'modele_id' => $l->id, 'designation' => $l->designation, 'reference' => $l->reference,
+            'projets' => (int) $l->projets, 'utilisations' => (int) $l->utilisations,
+            'disponible' => Composant::where('modele_id', $l->id)->where('etat', EtatComposant::Disponible)->where('propriete', ProprieteComposant::Ecole)->whereHas('emplacement', $dansLabo)->count()
+                + (int) Lot::where('modele_id', $l->id)->whereHas('emplacement', $dansLabo)->sum(DB::raw('quantite_totale - quantite_reservee')),
+        ])->values()]);
+    }
+
     public function lots(Request $request): AnonymousResourceCollection
     {
         $moi = $this->moi($request);

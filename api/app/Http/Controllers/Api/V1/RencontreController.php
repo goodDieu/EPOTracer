@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Suivi\GestionRencontres;
+use App\Enums\CodeErreur;
 use App\Enums\FormeRencontre;
 use App\Enums\Satisfaction;
+use App\Enums\StatutCompteRendu;
 use App\Enums\StatutRencontre;
 use App\Enums\TypeProfil;
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RencontreResource;
 use App\Models\Projet;
@@ -92,6 +95,20 @@ class RencontreController extends Controller
         $donnees = $request->validate(['presences' => ['present', 'array'], 'presences.*' => ['boolean']]);
 
         return new RencontreResource($this->gestion->terminer($rencontre, $donnees['presences'], $this->utilisateur($request))->load(RencontreResource::relations()));
+    }
+
+    /** Abandon d'un compte rendu encore en brouillon (jamais soumis). */
+    public function supprimerCompteRendu(Request $request, Rencontre $rencontre): RencontreResource
+    {
+        abort_unless($rencontre->participants->contains('etudiant_id', $this->utilisateur($request)->id), 403);
+        $cr = $rencontre->compteRendu;
+        abort_if($cr === null, 404);
+        if ($cr->statut !== StatutCompteRendu::Brouillon || $cr->versions()->exists()) {
+            throw new ApiException('Seul un brouillon jamais soumis peut être supprimé.', CodeErreur::Conflit, 409);
+        }
+        $cr->delete();
+
+        return (new RencontreResource($rencontre->refresh()->load(RencontreResource::relations())))->additional(['message' => 'Brouillon supprimé.']);
     }
 
     public function enregistrerCompteRendu(Request $request, Rencontre $rencontre): RencontreResource

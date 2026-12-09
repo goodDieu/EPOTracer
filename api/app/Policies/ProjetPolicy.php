@@ -17,7 +17,8 @@ class ProjetPolicy
             || $utilisateur->estAdministrateur()
             || ($utilisateur->type_profil === TypeProfil::ResponsableLaboratoire && $projet->laboratoire_id !== null
                 && $utilisateur->laboratoires()->whereKey($projet->laboratoire_id)->exists())
-            || $this->entrepriseDuProjet($utilisateur, $projet);
+            || $this->entrepriseDuProjet($utilisateur, $projet)
+            || $this->baseDeConnaissances($utilisateur, $projet);
     }
 
     /** Actions de l'équipe sur son projet (chef d'équipe). */
@@ -47,6 +48,12 @@ class ProjetPolicy
         $entreprise = $utilisateur->type_profil === TypeProfil::Entreprise ? $utilisateur->representant?->entreprise_id : null;
 
         return $entreprise !== null && ($projet->entreprise_parrain_id === $entreprise || $projet->sujet->entreprise_id === $entreprise);
+    }
+
+    /** Un projet clôturé et publié se consulte par tout le département (base de connaissances, comme la v1). */
+    public function baseDeConnaissances(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $projet->publie_base_connaissances && ($utilisateur->departementId() ?? $utilisateur->departementDirigeId()) === $projet->departement_id;
     }
 
     private function membre(Utilisateur $utilisateur, Projet $projet): bool

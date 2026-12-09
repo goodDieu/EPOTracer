@@ -149,6 +149,12 @@ class SuiviController extends Controller
         Gate::authorize('view', $projet);
 
         $requete = $projet->documents()->with(DocumentResource::relations())->latest();
+        // Lecteur de la base de connaissances : les livrables de l'équipe, pas les documents internes de l'entreprise.
+        $moi = $this->utilisateur($request);
+        if (! $projet->equipe->aPourMembre($moi) && ! $projet->estEncadrePar($moi) && $moi->departementDirigeId() !== $projet->departement_id
+            && ! $moi->estAdministrateur() && $moi->type_profil !== TypeProfil::Entreprise) {
+            $requete->where('type', '!=', TypeDocument::RessourceEntreprise);
+        }
         // L'entreprise marraine ne voit que les livrables que le chef de département lui a ouverts.
         if ($this->utilisateur($request)->type_profil === TypeProfil::Entreprise) {
             $entreprise = $this->utilisateur($request)->representant->entreprise_id ?? '';

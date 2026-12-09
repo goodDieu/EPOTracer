@@ -121,6 +121,7 @@ enum ActionAudit: string
     case EvaluationProjet = 'EVALUATION_PROJET';
     case ExportRapport = 'EXPORT_RAPPORT';
     case RevocationSession = 'REVOCATION_SESSION';
+    case ModificationProfil = 'MODIFICATION_PROFIL';
     case ModificationPreferences = 'MODIFICATION_PREFERENCES';
 
     /** Nom court de l'action (filtres, exports). */
@@ -244,6 +245,7 @@ enum ActionAudit: string
             self::EvaluationProjet => 'Évaluation d\'un projet',
             self::ExportRapport => 'Export de rapport',
             self::RevocationSession => 'Session fermée',
+            self::ModificationProfil => 'Profil modifié',
             self::ModificationPreferences => 'Préférences modifiées',
         };
     }
@@ -369,6 +371,7 @@ enum ActionAudit: string
             self::EvaluationProjet => 'a évalué',
             self::ExportRapport => 'a exporté',
             self::RevocationSession => 'a fermé une session de',
+            self::ModificationProfil => 'a modifié le profil de',
             self::ModificationPreferences => 'a modifié les préférences de',
         };
     }
@@ -376,6 +379,6 @@ enum ActionAudit: string
     /** Actions dont l'acteur et l'objet sont la même personne (pas de répétition du nom). */
     public function sujetImplicite(): bool
     {
-        return in_array($this, [self::Connexion, self::Deconnexion, self::RevocationSession, self::ModificationPreferences, self::InscriptionEtudiant, self::DefinitionMotDePasseParDefaut], true);
+        return in_array($this, [self::Connexion, self::Deconnexion, self::RevocationSession, self::ModificationPreferences, self::ModificationProfil, self::InscriptionEtudiant, self::DefinitionMotDePasseParDefaut], true);
     }
 }
