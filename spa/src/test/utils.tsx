@@ -30,6 +30,7 @@ export function utilisateurDemo(surcharges: Partial<Utilisateur> = {}): Utilisat
     email_verifie: true,
     doit_changer_mot_de_passe: false,
     derniere_connexion: null,
+    chef_departement: null,
     ...surcharges,
   }
 }
@@ -43,6 +44,12 @@ type Gestionnaire = (url: string, init: RequestInit) => Reponse
 export interface AppelApi {
   url: string
   init: RequestInit
+}
+
+/** Corps JSON envoyé lors d'un appel simulé. */
+export function corpsJson(appel: AppelApi | undefined): unknown {
+  const corps = appel?.init.body
+  return typeof corps === 'string' ? (JSON.parse(corps) as unknown) : undefined
 }
 
 /** Remplace fetch par un faux serveur ; renvoie la liste des appels pour inspection. */

@@ -11,6 +11,20 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Bibliothèques dans des fichiers séparés, mis en cache indépendamment du code de l'application.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: 'formulaires', test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/ },
+            { name: 'bibliotheques', test: /node_modules[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
