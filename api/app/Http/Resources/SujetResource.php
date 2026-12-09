@@ -66,6 +66,7 @@ class SujetResource extends JsonResource
                 'commentaire' => $a->commentaire,
                 'date' => $a->updated_at->toIso8601String(),
             ])->values()),
+            'specification' => $this->specification_nom !== null ? ['nom' => $this->specification_nom] : null,
             'soumis_le' => $this->soumis_le?->toIso8601String(),
             'modifie_le' => $this->updated_at->toIso8601String(),
             'permissions' => $moi ? [
@@ -74,6 +75,7 @@ class SujetResource extends JsonResource
                 'evaluer' => Gate::forUser($moi)->allows('evaluer', $this->resource),
                 'encadrer' => Gate::forUser($moi)->allows('encadrer', $this->resource),
                 'choisir' => Gate::forUser($moi)->allows('choisir', $this->resource) && $this->statut === StatutSujet::Disponible,
+                'specification' => $this->entreprise_id !== null && $moi->representant?->entreprise_id === $this->entreprise_id,
             ] : null,
         ];
     }
