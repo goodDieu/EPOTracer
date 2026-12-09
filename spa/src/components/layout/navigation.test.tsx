@@ -43,10 +43,10 @@ describe('Menus propres à chaque acteur', () => {
 
   it('une rubrique à venir indique sa phase de livraison', async () => {
     connecteEn(utilisateurDemo({ type_profil: { code: 'CSAF', libelle: 'CSAF' } }))
-    rendreApplication('/listes-achat')
+    rendreApplication('/rapports-financiers')
 
-    expect(await screen.findByRole('heading', { name: "Listes d'achat à traiter · bientôt disponible" })).toBeInTheDocument()
-    expect(screen.getByText("Cette rubrique arrive avec la phase 6 d'EPOTracer.")).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Rapports financiers · bientôt disponible' })).toBeInTheDocument()
+    expect(screen.getByText("Cette rubrique arrive avec la phase 7 d'EPOTracer.")).toBeInTheDocument()
   })
 
   it("un écran d'administration est refusé aux autres profils", async () => {

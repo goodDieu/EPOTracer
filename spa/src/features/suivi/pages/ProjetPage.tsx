@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpenText, CalendarClock, ClipboardList, FileStack, FolderKanban, GraduationCap, History, Presentation, UsersRound } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { BookOpenText, Boxes, CalendarClock, ClipboardList, FileStack, FolderKanban, GraduationCap, History, Presentation, ShoppingCart, UsersRound } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { AchatsProjet } from '@/features/achats/components/AchatsProjet'
+import { MaterielProjet } from '@/features/laboratoire/components/MaterielProjet'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Spinner, Tabs } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
@@ -11,12 +13,13 @@ import { PassationProjet } from '../components/PassationProjet'
 import { RencontreCarte } from '../components/RencontreCarte'
 import { PlanifierSoutenanceModal, SoutenanceCarte } from '../components/Soutenances'
 
-type Onglet = 'documents' | 'rencontres' | 'passation' | 'soutenance' | 'historique'
+type Onglet = 'documents' | 'materiel' | 'achats' | 'rencontres' | 'passation' | 'soutenance' | 'historique'
 
 /** Espace d'un projet : livrables, rencontres, fiche de passation, soutenance et historique. */
 export default function ProjetPage() {
   const { id = '' } = useParams()
-  const [onglet, setOnglet] = useState<Onglet>('documents')
+  const [params] = useSearchParams()
+  const [onglet, setOnglet] = useState<Onglet>((params.get('onglet') as Onglet | null) ?? 'documents')
   const [planifier, setPlanifier] = useState(false)
   const projet = useQuery({
     queryKey: ['projet', id],
@@ -102,6 +105,8 @@ export default function ProjetPage() {
             libelle: 'Documents',
             icone: <FileStack aria-hidden className="size-4" />,
           },
+          { cle: 'materiel', libelle: 'Matériel', icone: <Boxes aria-hidden className="size-4" /> },
+          { cle: 'achats', libelle: 'Achats', icone: <ShoppingCart aria-hidden className="size-4" /> },
           {
             cle: 'rencontres',
             libelle: 'Rencontres',
@@ -138,6 +143,8 @@ export default function ProjetPage() {
             </CardBody>
           </Card>
         ) : null}
+        {onglet === 'materiel' ? <MaterielProjet projet={p} /> : null}
+        {onglet === 'achats' ? <AchatsProjet projet={p} /> : null}
         {onglet === 'rencontres' ? (
           rencontres.isPending ? (
             <Spinner label="Chargement…" />

@@ -11,8 +11,11 @@ import {
   FolderKanban,
   PackageOpen,
   Presentation,
+  PiggyBank,
   Recycle,
   ShoppingCart,
+  Truck,
+  TriangleAlert,
   UsersRound,
   Wallet,
 } from 'lucide-react'
@@ -23,7 +26,7 @@ import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil, Utilisateur } from '@/features/auth/types'
 import { equipesApi } from '@/features/equipes/api'
 import type { TableauDeBordPersonnel } from '@/features/equipes/types'
-import { formatDate, formatDateHeure } from '@/lib/format'
+import { formatDate, formatDateHeure, formatFcfa } from '@/lib/format'
 
 const AdminDashboardPage = lazy(async () => ({ default: (await import('@/features/admin/pages/AdminDashboardPage')).AdminDashboardPage }))
 
@@ -38,8 +41,24 @@ interface Carte {
 
 /** Cartes propres à chaque acteur ; les valeurs des phases suivantes restent à zéro tant qu'elles n'existent pas. */
 function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | undefined): Carte[] {
-  const reemploi: Carte = { label: 'Taux de réemploi', valeur: '—', detail: 'Calculé avec les listes d’achat (phase 6)', icone: <Recycle aria-hidden className="size-5" />, ton: 'info' }
-  const depense = (detail: string): Carte => ({ label: 'Dépense réelle', valeur: '—', detail, icone: <Wallet aria-hidden className="size-5" />, ton: 'warning' })
+  const taux = donnees?.taux_reemploi
+  const reemploi = (detail: string): Carte => ({
+    label: 'Taux de réemploi',
+    valeur: taux === null || taux === undefined ? '—' : `${String(taux).replace('.', ',')} %`,
+    detail,
+    icone: <Recycle aria-hidden className="size-5" />,
+    ton: 'info',
+  })
+  const depense = (detail: string, lien?: string): Carte => ({
+    label: 'Dépense réelle',
+    valeur: formatFcfa(donnees?.depense_reelle),
+    detail,
+    icone: <Wallet aria-hidden className="size-5" />,
+    ton: 'warning',
+    ...(lien ? { lien } : {}),
+  })
+  const metier = donnees?.cartes_metier ?? {}
+  const compte = (n: number | undefined) => (n === undefined ? '—' : String(n))
   const r = donnees?.rencontres
   const rencontres: Carte = {
     label: 'Rencontres',
@@ -77,26 +96,60 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
               lien: '/equipes',
               ton: equipe ? 'primary' : 'warning',
             },
-        reemploi,
-        depense('Vos dépenses, suivies avec les achats (phase 6)'),
+        reemploi('Composants remis qui avaient déjà servi'),
+        depense('Achats reçus et achats personnels du projet', '/listes-achat'),
         rencontres,
       ]
     }
     case 'ENSEIGNANT': {
       const cartes: Carte[] = [
         { label: 'État des projets', valeur: 'Équipes encadrées', detail: 'Avancement de chaque projet', icone: <FolderKanban aria-hidden className="size-5" />, lien: '/equipes-encadrees' },
-        reemploi,
+        reemploi(utilisateur.chef_departement ? 'Projets du département' : 'Projets encadrés'),
         rencontres,
       ]
-      if (utilisateur.chef_departement) cartes.splice(2, 0, depense('Toutes les dépenses du département (phase 6)'))
+      if (utilisateur.chef_departement) cartes.splice(2, 0, depense('Toutes les dépenses du département', '/depenses-departement'))
       return cartes
     }
     case 'CSAF':
-      return [{ label: "Listes d'achat à traiter", valeur: '—', detail: 'Phase 6', icone: <ShoppingCart aria-hidden className="size-5" /> }, depense('Budget engagé (phase 6)')]
+      return [
+        {
+          label: "Listes d'achat à traiter",
+          valeur: compte(metier.listes_a_traiter),
+          detail: `${compte(metier.listes_a_transmettre)} à transmettre au laboratoire`,
+          icone: <ShoppingCart aria-hidden className="size-5" />,
+          lien: '/listes-achat',
+        },
+        {
+          label: 'Budgets alloués',
+          valeur: formatFcfa(metier.budget_alloue),
+          detail: 'Année ouverte, toutes équipes',
+          icone: <PiggyBank aria-hidden className="size-5" />,
+          lien: '/budgets',
+          ton: 'info',
+        },
+        depense('Réceptions au prix réel (année ouverte)', '/rapports-approvisionnement'),
+      ]
     case 'RESPONSABLE_LABORATOIRE':
       return [
-        { label: 'Matériel en stock', valeur: '—', detail: 'Phase 6', icone: <Boxes aria-hidden className="size-5" /> },
-        { label: 'Prêts en cours', valeur: '—', detail: 'Phase 6', icone: <PackageOpen aria-hidden className="size-5" />, ton: 'info' },
+        { label: 'Matériel en stock', valeur: compte(metier.composants_disponibles), detail: 'Composants disponibles', icone: <Boxes aria-hidden className="size-5" />, lien: '/inventaire' },
+        { label: 'Prêts en cours', valeur: compte(metier.materiel_remis), detail: 'Composants chez les équipes', icone: <PackageOpen aria-hidden className="size-5" />, ton: 'info', lien: '/remises' },
+        {
+          label: 'Approvisionnements',
+          valeur: compte(metier.approvisionnements_en_cours),
+          detail: 'Listes transmises en cours',
+          icone: <Truck aria-hidden className="size-5" />,
+          ton: 'violet',
+          lien: '/approvisionnements',
+        },
+        {
+          label: 'Défauts à traiter',
+          valeur: compte(metier.defauts_ouverts),
+          detail: 'Signalés par les équipes',
+          icone: <TriangleAlert aria-hidden className="size-5" />,
+          ton: 'warning',
+          lien: '/inventaire?onglet=defauts',
+        },
+        reemploi('Composants réemployés du laboratoire'),
       ]
     case 'ENTREPRISE':
       return [

@@ -100,9 +100,15 @@ export async function apiRequest<T>(methode: Methode, chemin: string, corps?: un
   return donnees as T
 }
 
-/** Télécharge un fichier produit par l'API (export, modèle) sous le nom proposé par le serveur. */
-export async function telecharger(chemin: string, nomParDefaut: string): Promise<void> {
-  const reponse = await fetch(`${API_BASE}${chemin}`, { credentials: 'include', headers: entetes(false) })
+/** Télécharge un fichier produit par l'API (export, modèle) sous le nom proposé par le serveur ; POST si un corps est fourni. */
+export async function telecharger(chemin: string, nomParDefaut: string, corps?: unknown): Promise<void> {
+  if (corps !== undefined) await ensureCsrfCookie()
+  const reponse = await fetch(`${API_BASE}${chemin}`, {
+    method: corps === undefined ? 'GET' : 'POST',
+    credentials: 'include',
+    headers: entetes(corps !== undefined),
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  })
   if (!reponse.ok) {
     const donnees = await lireCorps(reponse)
     throw new ApiError(reponse.status, (donnees ?? {}) as ApiErrorBody)

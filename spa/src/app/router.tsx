@@ -103,6 +103,37 @@ export const routes: RouteObject[] = [
             element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
             children: [{ path: '/signalements', lazy: page(() => import('@/features/suivi/pages/SignalementsPage')) }],
           },
+          {
+            element: <RequireProfil profils={['ETUDIANT', 'CSAF']} />,
+            children: [{ path: '/listes-achat', lazy: page(async () => ({ default: (await import('@/features/achats/pages/CsafPages')).ListesAchatPage })) }],
+          },
+          {
+            element: <RequireProfil profils={['ETUDIANT']} />,
+            children: [{ path: '/materiel', lazy: page(async () => ({ default: (await import('@/features/achats/pages/MesAchatsPage')).MonMaterielPage })) }],
+          },
+          {
+            element: <RequireProfil profils={['CSAF']} />,
+            children: [
+              { path: '/budgets', lazy: page(async () => ({ default: (await import('@/features/achats/pages/CsafPages')).BudgetsPage })) },
+              { path: '/rapports-approvisionnement', lazy: page(async () => ({ default: (await import('@/features/achats/pages/CsafPages')).RapportsApprovisionnementPage })) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={[]} chef />,
+            children: [{ path: '/depenses-departement', lazy: page(async () => ({ default: (await import('@/features/achats/pages/CsafPages')).DepensesDepartementPage })) }],
+          },
+          {
+            element: <RequireProfil profils={['ENSEIGNANT']} />,
+            children: [{ path: '/materiel-emprunte', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).MaterielEmpruntePage })) }],
+          },
+          {
+            element: <RequireProfil profils={['RESPONSABLE_LABORATOIRE', 'ADMINISTRATEUR']} />,
+            children: [
+              { path: '/inventaire', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).InventairePage })) },
+              { path: '/approvisionnements', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).ApprovisionnementsPage })) },
+              { path: '/remises', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).RemisesPage })) },
+            ],
+          },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {

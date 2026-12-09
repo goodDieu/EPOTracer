@@ -122,6 +122,7 @@ export interface Signalement {
 }
 
 export interface ProjetDetail extends Projet {
+  aucun_achat_necessaire: boolean
   historique: {
     date: string
     auteur: string | null

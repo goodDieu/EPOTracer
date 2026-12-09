@@ -21,6 +21,7 @@ import {
   ListChecks,
   NotebookPen,
   PackageOpen,
+  PackageSearch,
   PiggyBank,
   Presentation,
   ReceiptText,
@@ -63,7 +64,8 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
             { to: '/reunions', libelle: 'Réunions et comptes rendus', icone: CalendarClock },
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation },
-            { to: '/listes-achat', libelle: "Listes d'achat", icone: ShoppingCart, phase: 6 },
+            { to: '/materiel', libelle: 'Matériel', icone: PackageSearch },
+            { to: '/listes-achat', libelle: "Listes d'achat", icone: ShoppingCart },
           ],
         },
       ]
@@ -78,6 +80,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/reunions', libelle: 'Réunions et comptes rendus', icone: CalendarClock },
             { to: '/rapports', libelle: 'Rapports à lire', icone: FileSearch },
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation },
+            { to: '/materiel-emprunte', libelle: 'Matériel emprunté', icone: PackageOpen },
             { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
           ],
         },
@@ -90,7 +93,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/validation-sujets', libelle: 'Validation des sujets', icone: ClipboardCheck },
             { to: '/echeances', libelle: 'Échéances', icone: CalendarRange },
             { to: '/signalements', libelle: 'Signalements', icone: Flag },
-            { to: '/depenses-departement', libelle: 'Dépenses du département', icone: Wallet, phase: 6 },
+            { to: '/depenses-departement', libelle: 'Dépenses du département', icone: Wallet },
             { to: '/demandes-entreprises', libelle: 'Demandes des entreprises', icone: Briefcase },
           ],
         })
@@ -118,8 +121,9 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         {
           liens: [
             tableauDeBord,
-            { to: '/listes-achat', libelle: "Listes d'achat à traiter", icone: ShoppingCart, phase: 6 },
-            { to: '/budgets', libelle: 'Budgets et dépenses', icone: PiggyBank, phase: 6 },
+            { to: '/listes-achat', libelle: "Listes d'achat à traiter", icone: ShoppingCart },
+            { to: '/budgets', libelle: 'Budgets et dépenses', icone: PiggyBank },
+            { to: '/rapports-approvisionnement', libelle: "Rapports d'approvisionnement", icone: Truck },
             { to: '/rapports-financiers', libelle: 'Rapports financiers', icone: ReceiptText, phase: 7 },
           ],
         },
@@ -129,9 +133,9 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         {
           liens: [
             tableauDeBord,
-            { to: '/inventaire', libelle: 'Inventaire', icone: Boxes, phase: 6 },
-            { to: '/prets', libelle: 'Remises et restitutions', icone: PackageOpen, phase: 6 },
-            { to: '/approvisionnements', libelle: 'Approvisionnements', icone: Truck, phase: 6 },
+            { to: '/inventaire', libelle: 'Inventaire', icone: Boxes },
+            { to: '/approvisionnements', libelle: 'Approvisionnements', icone: Truck },
+            { to: '/remises', libelle: 'Remises et restitutions', icone: PackageOpen },
           ],
         },
       ]

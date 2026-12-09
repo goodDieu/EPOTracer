@@ -21,3 +21,10 @@ export function formatDateHeure(valeur: string | null | undefined): string {
 export function pluriel(n: number, singulier: string, plurielForme = `${singulier}s`): string {
   return `${n} ${n > 1 ? plurielForme : singulier}`
 }
+
+const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
+
+/** « 12 500 FCFA » ; « — » pour une valeur absente. */
+export function formatFcfa(valeur: number | null | undefined): string {
+  return valeur === null || valeur === undefined ? '—' : `${nombre.format(valeur)} FCFA`
+}

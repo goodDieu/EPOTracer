@@ -29,3 +29,10 @@ Phase 5 — suivi de projet :
 - `v2-projet-documents-light.png`, `v2-projet-soutenance-light.png` : espace projet.
 - `v2-enseignant-examen-compte-rendu-light.png`, `v2-enseignant-reunions-light.png` : encadrante.
 - `v2-chef-echeances-light.png`, `v2-chef-soutenances-light.png`, `v2-chef-signalements-light.png`, `v2-chef-tableau-de-bord-light.png` : chef de département.
+
+Phase 6 — achats et laboratoire :
+
+- `v2-etudiant-listes-achat-light.png`, `v2-etudiant-materiel-light.png` : budget, liste d'achat, stock et réservations.
+- `v2-csaf-tableau-de-bord-light.png`, `v2-csaf-file-listes-light.png`, `v2-csaf-decision-liste-light.png`, `v2-csaf-budgets-light.png` : CSAF.
+- `v2-labo-tableau-de-bord-light.png`, `v2-labo-inventaire-light.png`, `v2-labo-catalogue-light.png`, `v2-labo-approvisionnements-light.png`, `v2-labo-bon-remise-light.png` : laboratoire.
+- `v2-chef-depenses-departement-light.png` : dépenses du département.
