@@ -113,3 +113,30 @@ du compte rendu ; chef : échéances, soutenances, signalements). 141 routes API
 **Vérifications** : API 130 tests (1 256 assertions), Pint et Larastan sans erreur ; SPA 36 tests, ESLint et build OK ;
 parcours complet vérifié dans le navigateur sans erreur console (étudiante, CSAF : validation et transmission,
 laboratoire : réception, rapport et bon de remise, chef : dépenses). 212 routes API au total.
+
+## Phase 7 — Entreprises, tableaux de bord, exports
+
+- Entreprise : cahier des charges joint à ses sujets (stockage privé, type contrôlé), projets ouverts au parrainage
+  (en réalisation ou soutenus), demande et annulation, projets parrainés avec avancement, livrables partagés.
+- Chef de département : décision motivée sur les parrainages (l'acceptation refuse les autres demandes), ouverture ou
+  retrait de l'accès de l'entreprise marraine, document par document. L'entreprise ne voit et ne télécharge que ces
+  documents ; le budget du projet lui reste fermé.
+- Grilles d'évaluation (administration) : critères, barème, poids totalisant 100 %, grille figée dès sa première
+  utilisation. Évaluation par l'entreprise après la soutenance : brouillon, puis publication (note globale pondérée
+  sur 20) notifiée à l'équipe et à l'encadrement, visible dans l'espace projet.
+- Rapports et exports : treize rapports (projets, équipes, sujets, soutenances, rencontres, budgets, listes d'achat,
+  approvisionnements, inventaire, consommables, réemploi, évaluations, comptes), chacun limité au périmètre du profil ;
+  Excel, CSV ou PDF (logo et nom de l'établissement, pagination). Au-delà de 500 lignes (`SEUIL_EXPORT_FILE`),
+  l'export part en file d'attente (`GenererExport`) et son auteur est notifié. Bouton « Exporter » sur les listes.
+- Tableaux de bord : cartes de l'entreprise (sujets, projets suivis, livrables, évaluations à faire) ; administration :
+  projets de l'année par étape, dépense réelle, réemploi, files en attente (listes, parrainages, signalements).
+- Jeu de démo : grille d'évaluation, projet antérieur parrainé par Faso Tech et évalué.
+
+**Nouvelles routes** : `sujets/{id}/cahier-des-charges`, `entreprise/projets-disponibles|projets-parraines|documents`,
+`projets/{id}/parrainage`, `demandes-parrainage` (+ annulation, décision), `documents/{id}/acces-entreprise`,
+`grilles-evaluation`, `projets/{id}/evaluations`, `projets/{id}/evaluation`, `rapports/types`, `exports`,
+`exports/{id}/telechargement`.
+
+**Vérifications** : API 133 tests, Pint et Larastan sans erreur ; SPA 38 tests, ESLint et build OK ; parcours vérifiés
+dans le navigateur sans erreur console (entreprise : projets, export PDF ; administration : tableau de bord, grilles,
+export Excel des comptes ; chef : parrainages). 232 routes API au total.

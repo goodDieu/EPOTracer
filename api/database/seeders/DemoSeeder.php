@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Achats\GestionAchats;
+use App\Actions\Entreprises\GestionEntreprises;
 use App\Actions\Laboratoire\GestionReservations;
 use App\Actions\Laboratoire\GestionStock;
 use App\Actions\Suivi\GestionRencontres;
@@ -50,6 +51,7 @@ use App\Models\Etablissement;
 use App\Models\Etudiant;
 use App\Models\EtudiantAutorise;
 use App\Models\Filiere;
+use App\Models\GrilleEvaluation;
 use App\Models\Institut;
 use App\Models\Laboratoire;
 use App\Models\Lot;
@@ -115,6 +117,36 @@ class DemoSeeder extends Seeder
         $this->sujets($departements);
         $this->suivi($departements);
         $this->achats($laboratoires);
+        $this->evaluations();
+    }
+
+    /** Grille d'évaluation, et projet antérieur parrainé par Faso Tech avec son évaluation publiée. */
+    private function evaluations(): void
+    {
+        if (GrilleEvaluation::exists()) {
+            return;
+        }
+        $admin = Utilisateur::where('email', 'admin@epotracer.local')->firstOrFail();
+        $entreprises = app(GestionEntreprises::class);
+        $grille = $entreprises->enregistrerGrille(null, 'Grille entreprise — projet tutoré', [
+            ['intitule' => 'Qualité du prototype', 'description' => 'Fonctionnement, robustesse, finition.', 'bareme' => 20, 'poids' => 40],
+            ['intitule' => 'Pertinence pour l\'entreprise', 'description' => 'Réponse au besoin exprimé.', 'bareme' => 20, 'poids' => 30],
+            ['intitule' => 'Documentation et passation', 'description' => 'Rapport, schémas, code source.', 'bareme' => 10, 'poids' => 20],
+            ['intitule' => 'Communication de l\'équipe', 'description' => null, 'bareme' => 10, 'poids' => 10],
+        ], true, $admin);
+        $station = Projet::where('titre', 'Station météo connectée à faible coût')->first();
+        $salif = Utilisateur::where('email', 'entreprise@epotracer.local')->first();
+        if ($station === null || $salif === null) {
+            return;
+        }
+        $station->forceFill(['entreprise_parrain_id' => $salif->representant?->entreprise_id])->save();
+        $criteres = $grille->criteres()->orderBy('position')->get();
+        $entreprises->evaluer($station->refresh(), $grille, [
+            ['critere_id' => $criteres[0]->id, 'note' => 15, 'commentaire' => 'Station fiable sur trois mois de mesures.'],
+            ['critere_id' => $criteres[1]->id, 'note' => 17],
+            ['critere_id' => $criteres[2]->id, 'note' => 7, 'commentaire' => 'Schéma du pluviomètre manquant.'],
+            ['critere_id' => $criteres[3]->id, 'note' => 8],
+        ], 'Projet réutilisable pour nos clients agricoles.', true, $salif);
     }
 
     /**
