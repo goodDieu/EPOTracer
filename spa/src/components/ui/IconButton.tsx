@@ -16,7 +16,7 @@ export function IconButton({ label, onClick, children, disabled }: IconButtonPro
       aria-label={label}
       title={label}
       disabled={disabled}
-      className="rounded-lg p-2 text-fg-muted hover:bg-surface-muted hover:text-fg disabled:opacity-40"
+      className="grid size-[34px] place-items-center rounded-lg border border-transparent text-fg-muted hover:border-border hover:bg-surface-muted hover:text-fg disabled:opacity-40"
     >
       {children}
     </button>

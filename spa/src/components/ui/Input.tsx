@@ -4,7 +4,7 @@ import { Field } from './Field'
 import { describedBy } from './field-utils'
 
 export const champClasses =
-  'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-fg placeholder:text-fg-muted/70 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/25 aria-invalid:border-red-500 disabled:opacity-60'
+  'h-10 w-full rounded-[10px] border border-border bg-surface px-3 text-[0.9rem] text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] focus:border-forest focus:ring-3 focus:ring-forest/15 focus:outline-none aria-invalid:border-danger aria-invalid:bg-danger-soft disabled:opacity-60'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string

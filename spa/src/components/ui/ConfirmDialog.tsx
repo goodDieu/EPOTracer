@@ -34,7 +34,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
       }
     >
       <div className="flex gap-3 text-sm text-fg">
-        {danger ? <TriangleAlert aria-hidden className="size-5 shrink-0 text-amber-600" /> : null}
+        {danger ? <TriangleAlert aria-hidden className="size-5 shrink-0 text-warning" /> : null}
         <div className="flex flex-col gap-2">{children}</div>
       </div>
     </Modal>

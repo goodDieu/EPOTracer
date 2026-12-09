@@ -37,11 +37,11 @@ export function ResetPasswordPage() {
   })
 
   return (
-    <AuthLayout title={t('reinitialiser.titre')} subtitle={t('reinitialiser.sousTitre')} icon={<KeyRound aria-hidden className="size-5 text-primary-600" />}>
+    <AuthLayout title={t('reinitialiser.titre')} subtitle={t('reinitialiser.sousTitre')} icon={<KeyRound aria-hidden className="size-5 text-forest" />}>
       {!token || !email ? (
         <div className="flex flex-col gap-4">
           <Alert tone="warning">{t('reinitialiser.lienIncomplet')}</Alert>
-          <Link to="/mot-de-passe-oublie" className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/mot-de-passe-oublie" className="text-sm font-medium text-forest hover:underline">
             {t('oublie.titre')}
           </Link>
         </div>

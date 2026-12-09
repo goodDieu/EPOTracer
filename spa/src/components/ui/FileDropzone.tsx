@@ -37,12 +37,12 @@ export function FileDropzone({ accept, label, hint, fichier, onFichier, disabled
       }}
       onDrop={deposer}
       className={cn(
-        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:outline-2 focus-within:outline-primary-600',
-        survol ? 'border-primary-600 bg-primary-50 dark:bg-primary-800/20' : 'border-border bg-surface-muted/50 hover:border-primary-500',
+        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:outline-2 focus-within:outline-[var(--focus)]',
+        survol ? 'border-forest bg-forest-soft' : 'border-border-strong bg-surface-muted hover:border-forest',
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-primary-100 text-primary-700 dark:bg-primary-800/40 dark:text-primary-200">
+      <span className="flex size-12 items-center justify-center rounded-full bg-forest-soft text-forest">
         <FileUp aria-hidden className="size-6" />
       </span>
       <span className="text-sm font-medium text-fg">{fichier ? fichier.name : label}</span>

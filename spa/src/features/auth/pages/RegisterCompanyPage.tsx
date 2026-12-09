@@ -52,10 +52,10 @@ export function RegisterCompanyPage() {
 
   if (demande.isSuccess) {
     return (
-      <AuthLayout title={t('entreprise.succesTitre')} icon={<MailCheck aria-hidden className="size-5 text-primary-600" />}>
+      <AuthLayout title={t('entreprise.succesTitre')} icon={<MailCheck aria-hidden className="size-5 text-forest" />}>
         <div className="flex flex-col gap-4">
           <Alert tone="success">{t('entreprise.succes', { email: getValues('email') })}</Alert>
-          <Link to="/connexion" className="text-center text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/connexion" className="text-center text-sm font-medium text-forest hover:underline">
             {t('oublie.retourConnexion')}
           </Link>
         </div>
@@ -64,7 +64,7 @@ export function RegisterCompanyPage() {
   }
 
   return (
-    <AuthLayout title={t('entreprise.titre')} subtitle={t('entreprise.sousTitre')} icon={<Briefcase aria-hidden className="size-5 text-primary-600" />}>
+    <AuthLayout large title={t('entreprise.titre')} subtitle={t('entreprise.sousTitre')} icon={<Briefcase aria-hidden className="size-5 text-forest" />}>
       <form
         noValidate
         className="flex flex-col gap-4"

@@ -50,10 +50,10 @@ export function Modal({ open, title, onClose, children, footer, size = 'md' }: M
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
-      className={`m-auto ${largeurs[size]} max-h-[calc(100dvh-2rem)] rounded-xl border border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-slate-950/50`}
+      className={`m-auto ${largeurs[size]} max-h-[calc(100dvh-2rem)] rounded-2xl border border-border bg-surface p-0 text-fg shadow-float backdrop:bg-[rgb(16_25_35/45%)] backdrop:backdrop-blur-[2px]`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 id={titreId} className="text-base font-semibold">
+        <h2 id={titreId} className="text-[1.1rem] font-extrabold tracking-[-0.02em]">
           {title}
         </h2>
         <button type="button" onClick={onClose} aria-label={t('fermer')} className="rounded-md p-1 text-fg-muted hover:bg-surface-muted hover:text-fg">

@@ -58,6 +58,7 @@ export function DemandesEntreprisesPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
+        eyebrow="Partenariats"
         title="Demandes des entreprises"
         description="Les entreprises qui souhaitent proposer des sujets ou suivre des projets demandent un compte partenaire."
         icon={<Briefcase aria-hidden className="size-5" />}
@@ -109,7 +110,7 @@ export function DemandesEntreprisesPage() {
                 {d.entreprise.site_web ? (
                   <div className="flex items-center gap-2">
                     <Globe aria-hidden className="size-4 text-fg-muted" />
-                    <a href={d.entreprise.site_web} target="_blank" rel="noreferrer noopener" className="text-primary-700 hover:underline dark:text-primary-200">
+                    <a href={d.entreprise.site_web} target="_blank" rel="noreferrer noopener" className="text-forest hover:underline">
                       {d.entreprise.site_web}
                     </a>
                   </div>

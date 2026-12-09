@@ -49,13 +49,14 @@ export function EtablissementPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <PageHeader
+        eyebrow="Administration"
         title="Établissement"
         description="Ces informations figurent sur les fiches de projet, les exports PDF et les e-mails envoyés."
         icon={<Landmark aria-hidden className="size-5" />}
       />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader title="Identité et en-tête officiel" icon={<Landmark aria-hidden className="size-4 text-primary-600" />} />
+          <CardHeader title="Identité et en-tête officiel" icon={<Landmark aria-hidden className="size-4 text-forest" />} />
           <CardBody>
             <form
               id="formulaire-etablissement"
@@ -102,7 +103,7 @@ export function EtablissementPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Logo" icon={<ImageUp aria-hidden className="size-4 text-primary-600" />} />
+          <CardHeader title="Logo" icon={<ImageUp aria-hidden className="size-4 text-forest" />} />
           <CardBody className="flex flex-col gap-4">
             <div className="flex justify-center">
               <img

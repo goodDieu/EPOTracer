@@ -41,7 +41,7 @@ export function ChangePasswordPage() {
   const erreurGenerale = changement.isError && !errors.current_password && !errors.password && !errors.password_confirmation
 
   return (
-    <AuthLayout title={t('changer.titre')} subtitle={t('changer.sousTitre')} icon={<ShieldCheck aria-hidden className="size-5 text-primary-600" />}>
+    <AuthLayout title={t('changer.titre')} subtitle={t('changer.sousTitre')} icon={<ShieldCheck aria-hidden className="size-5 text-forest" />}>
       <form noValidate onSubmit={soumettre} className="flex flex-col gap-4">
         {erreurGenerale ? <Alert tone="danger">{messageErreur(changement.error)}</Alert> : null}
         <PasswordInput id="current_password" autoComplete="current-password" label={t('changer.actuel')} error={errors.current_password?.message} {...register('current_password')} />

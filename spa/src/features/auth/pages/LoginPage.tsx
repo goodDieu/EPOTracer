@@ -85,7 +85,7 @@ export function LoginPage() {
         <PasswordInput id="password" autoComplete="current-password" label={t('connexion.motDePasse')} error={errors.password?.message} {...register('password')} />
 
         <div className="flex justify-end">
-          <Link to="/mot-de-passe-oublie" className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/mot-de-passe-oublie" className="text-sm font-medium text-forest hover:underline">
             {t('connexion.oublie')}
           </Link>
         </div>
@@ -98,11 +98,11 @@ export function LoginPage() {
         <p className="text-fg-muted">{t('connexion.pasDeCompte')}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Link to="/inscription" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
-            <GraduationCap aria-hidden className="size-4 text-primary-600" />
+            <GraduationCap aria-hidden className="size-4 text-forest" />
             {t('connexion.inscriptionEtudiant')}
           </Link>
           <Link to="/inscription-entreprise" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
-            <Briefcase aria-hidden className="size-4 text-primary-600" />
+            <Briefcase aria-hidden className="size-4 text-forest" />
             {t('connexion.inscriptionEntreprise')}
           </Link>
         </div>

@@ -79,7 +79,7 @@ export function ListeOfficiellePage() {
             <Pencil aria-hidden className="size-4" />
           </IconButton>
           <IconButton label={`Supprimer la ligne ${l.ine}`} onClick={() => { setASupprimer(l) }}>
-            <Trash2 aria-hidden className="size-4 text-red-600" />
+            <Trash2 aria-hidden className="size-4 text-danger" />
           </IconButton>
         </div>
       ),
@@ -89,6 +89,7 @@ export function ListeOfficiellePage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <PageHeader
+        eyebrow="Administration"
         title="Liste officielle des étudiants"
         description="Un étudiant présent dans cette liste (même INE et même e-mail) est activé dès qu'il confirme son adresse."
         icon={<ListChecks aria-hidden className="size-5" />}
@@ -116,7 +117,7 @@ export function ListeOfficiellePage() {
       </div>
 
       <Card>
-        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4 md:items-end">
           <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="INE, e-mail ou nom" label="Rechercher dans la liste" />
           <Select
             id="filtre-departement"

@@ -1,44 +1,127 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Palette sobre : vert EPO en couleur principale, neutres ardoise. */
+/*
+ * Identité visuelle EPOTracer (reprise de la v1) :
+ * vert forêt de l'EPO, bleu « encre », ocre en accent, police Manrope, fond « papier ».
+ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Manrope Variable', 'Manrope', 'Avenir Next', ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary-50: oklch(0.97 0.02 160);
-  --color-primary-100: oklch(0.94 0.04 160);
-  --color-primary-200: oklch(0.88 0.08 160);
-  --color-primary-500: oklch(0.6 0.13 160);
-  --color-primary-600: oklch(0.52 0.12 160);
-  --color-primary-700: oklch(0.45 0.1 160);
-  --color-primary-800: oklch(0.38 0.08 160);
+  /* Vert forêt : couleur principale. */
+  --color-primary-50: #e7f2ef;
+  --color-primary-100: #d3e9e2;
+  --color-primary-200: #a9d2c5;
+  --color-primary-500: #1d7461;
+  --color-primary-600: #13584b;
+  --color-primary-700: #0c4038;
+  --color-primary-800: #0a352f;
+
+  --radius-control: 0.625rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 1rem;
 }
 
 :root {
   color-scheme: light;
-  --surface: var(--color-white);
-  --surface-muted: var(--color-slate-50);
-  --border: var(--color-slate-200);
-  --text: var(--color-slate-900);
-  --text-muted: var(--color-slate-600);
+  --paper: #f4f6fa;
+  --surface: #ffffff;
+  --surface-soft: #f8f9fb;
+  --surface-strong: #edf1f5;
+  --ink: #17243b;
+  --ink-secondary: #526177;
+  --ink-muted: #667487;
+  --border: #e2e7ed;
+  --border-strong: #cbd4df;
+  --forest: #13584b;
+  --forest-deep: #0c4038;
+  --forest-soft: #e7f2ef;
+  --accent: #a97931;
+  --info: #42638f;
+  --blue-soft: #eaf0fc;
+  --amber-soft: #fff3dc;
+  --violet: #705da9;
+  --violet-soft: #f1edfc;
+  --success: #32745e;
+  --success-soft: #e9f5ee;
+  --warning: #8d6320;
+  --warning-soft: #fff4dc;
+  --danger: #a1473e;
+  --danger-soft: #fff0ed;
+  --neutral-soft: #eff2f5;
+  --on-primary: #ffffff;
+  --focus: #1d7461;
+  --shadow-card: 0 4px 18px rgb(21 34 56 / 5%), 0 1px 3px rgb(21 34 56 / 4%);
+  --shadow-card-hover: 0 9px 24px rgb(21 34 56 / 8%);
+  --shadow-float: 0 25px 80px rgb(23 35 56 / 18%);
 }
 
 :root.dark {
   color-scheme: dark;
-  --surface: var(--color-slate-900);
-  --surface-muted: var(--color-slate-950);
-  --border: var(--color-slate-800);
-  --text: var(--color-slate-100);
-  --text-muted: var(--color-slate-400);
+  --paper: #101923;
+  --surface: #17232e;
+  --surface-soft: #1b2935;
+  --surface-strong: #243542;
+  --ink: #edf3f5;
+  --ink-secondary: #becbd2;
+  --ink-muted: #a7b5be;
+  --border: #344650;
+  --border-strong: #50636d;
+  --forest: #58ae91;
+  --forest-deep: #d2f2e4;
+  --forest-soft: #1d3836;
+  --accent: #e3bd78;
+  --info: #a9c5f5;
+  --blue-soft: #202f48;
+  --amber-soft: #42371e;
+  --violet: #c3b4ff;
+  --violet-soft: #332c4b;
+  --success: #97d8b6;
+  --success-soft: #203c32;
+  --warning: #f0c77d;
+  --warning-soft: #41371f;
+  --danger: #f2a59a;
+  --danger-soft: #452b2b;
+  --neutral-soft: #2a3943;
+  --on-primary: #101923;
+  --focus: #83d2b2;
+  --shadow-card: 0 4px 18px rgb(0 0 0 / 12%);
+  --shadow-card-hover: 0 9px 24px rgb(0 0 0 / 22%);
+  --shadow-float: 0 25px 80px rgb(0 0 0 / 45%);
 }
 
 @theme inline {
+  --color-paper: var(--paper);
   --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
+  --color-surface-muted: var(--surface-soft);
+  --color-surface-strong: var(--surface-strong);
   --color-border: var(--border);
-  --color-fg: var(--text);
-  --color-fg-muted: var(--text-muted);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--ink);
+  --color-fg-muted: var(--ink-secondary);
+  --color-fg-subtle: var(--ink-muted);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-forest-soft: var(--forest-soft);
+  --color-accent: var(--accent);
+  --color-info: var(--info);
+  --color-blue-soft: var(--blue-soft);
+  --color-amber-soft: var(--amber-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-on-primary: var(--on-primary);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-float: var(--shadow-float);
 }
 
 @layer base {
@@ -49,12 +132,59 @@
   }
 
   body {
-    @apply bg-surface-muted text-fg antialiased;
+    @apply bg-paper text-sm text-fg antialiased;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    color: #fff;
+    background: var(--focus);
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-primary-600;
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
+
+  :is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+/* Formulaires des pages d'accès : champs pleins, plus hauts (comme la v1).
+   Hors couche pour l'emporter sur les classes utilitaires des champs. */
+.zone-acces :is(input:not([type='checkbox']), select) {
+  height: 3rem;
+  border-color: var(--blue-soft);
+  background-color: var(--blue-soft);
+  font-size: 0.95rem;
+}
+
+.zone-acces :is(input, select):focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgb(25 116 96 / 12%);
+}
+
+.dark .zone-acces :is(input:not([type='checkbox']), select) {
+  border-color: var(--border-strong);
+  background-color: var(--surface-soft);
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.apparition {
+  animation: apparition 0.32s ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {

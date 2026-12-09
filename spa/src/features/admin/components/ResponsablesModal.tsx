@@ -54,7 +54,7 @@ function Contenu({ laboratoire, onClose }: { laboratoire: Laboratoire; onClose: 
           <label key={p.id} className="flex items-center gap-2 text-sm text-fg">
             <input
               type="checkbox"
-              className="size-4 accent-primary-600"
+              className="size-4 accent-[var(--forest)]"
               checked={choisis.includes(p.id)}
               onChange={(e) => {
                 setChoisis(e.target.checked ? [...choisis, p.id] : choisis.filter((id) => id !== p.id))

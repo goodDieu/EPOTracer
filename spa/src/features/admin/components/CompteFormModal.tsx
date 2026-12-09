@@ -235,7 +235,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
               <label key={l.id} className="flex items-center gap-2 text-sm text-fg">
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary-600"
+                  className="size-4 accent-[var(--forest)]"
                   checked={laboratoiresChoisis.includes(l.id)}
                   onChange={(e) => {
                     setValue('laboratoire_ids', e.target.checked ? [...laboratoiresChoisis, l.id] : laboratoiresChoisis.filter((id) => id !== l.id))

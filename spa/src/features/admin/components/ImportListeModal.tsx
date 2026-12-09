@@ -197,7 +197,7 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
                 onClick={() => {
                   setFiltre(f)
                 }}
-                className={cn('rounded-full px-3 py-1', filtre === f ? 'bg-primary-600 text-white' : 'bg-surface-muted text-fg')}
+                className={cn('rounded-full px-3 py-1', filtre === f ? 'bg-forest text-on-primary' : 'bg-surface-muted text-fg')}
               >
                 {f === 'problemes' ? 'Lignes à vérifier' : 'Toutes les lignes'}
               </button>
@@ -231,7 +231,7 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
                       <td className="px-3 py-2">{l.email || '—'}</td>
                       <td className="px-3 py-2">{[l.departement, l.classe].filter(Boolean).join(' · ') || '—'}</td>
                       <td className="px-3 py-2">
-                        <div className="flex flex-col gap-0.5">
+                        <div className="flex flex-col items-start gap-0.5">
                           <Badge tone={STATUTS[l.statut].ton}>{STATUTS[l.statut].libelle}</Badge>
                           {l.message ? <span className="text-xs text-fg-muted">{l.message}</span> : null}
                         </div>

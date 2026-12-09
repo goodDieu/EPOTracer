@@ -63,7 +63,7 @@ export function AdminDashboardPage() {
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card>
-          <CardHeader title="En attente d'activation" icon={<UserCheck aria-hidden className="size-4 text-amber-600" />} />
+          <CardHeader title="En attente d'activation" icon={<UserCheck aria-hidden className="size-4 text-warning" />} />
           <CardBody className="p-0">
             {t.en_attente.length === 0 ? (
               <EmptyState icon={<UserCheck aria-hidden className="size-6" />} title="Aucun compte en attente" />
@@ -85,9 +85,9 @@ export function AdminDashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader
             title="Activité récente"
-            icon={<Activity aria-hidden className="size-4 text-primary-600" />}
+            icon={<Activity aria-hidden className="size-4 text-forest" />}
             action={
-              <Link to="/journal-audit" className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+              <Link to="/journal-audit" className="text-sm font-medium text-forest hover:underline">
                 Tout le journal
               </Link>
             }
@@ -108,7 +108,7 @@ export function AdminDashboardPage() {
       </section>
 
       <Card>
-        <CardHeader title="Prochaines échéances" icon={<CalendarClock aria-hidden className="size-4 text-primary-600" />} />
+        <CardHeader title="Prochaines échéances" icon={<CalendarClock aria-hidden className="size-4 text-forest" />} />
         <CardBody>
           <EmptyState
             icon={<CalendarClock aria-hidden className="size-6" />}

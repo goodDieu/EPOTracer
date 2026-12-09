@@ -38,7 +38,7 @@ describe('Menus propres à chaque acteur', () => {
     expect(await screen.findByText('Département Génie Informatique')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Demandes des entreprises/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Validation des sujets/ })).toBeInTheDocument()
-    expect(screen.getByText('Chef de département')).toBeInTheDocument()
+    expect(screen.getAllByText('Chef de département').length).toBeGreaterThan(0)
   })
 
   it('une rubrique à venir indique sa phase de livraison', async () => {

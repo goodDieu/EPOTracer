@@ -13,7 +13,7 @@ export function Pagination({ meta, onPage }: PaginationProps) {
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-      <p className="text-xs text-fg-muted">
+      <p className="text-[0.8rem] text-fg-subtle">
         Page {meta.current_page} sur {meta.last_page} · {meta.total} éléments
       </p>
       <div className="flex gap-2">
@@ -23,7 +23,7 @@ export function Pagination({ meta, onPage }: PaginationProps) {
           onClick={() => {
             onPage(meta.current_page - 1)
           }}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-fg disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-[0.8rem] font-bold text-fg-muted hover:bg-surface-muted disabled:opacity-40"
         >
           <ChevronLeft aria-hidden className="size-4" />
           Précédente
@@ -34,7 +34,7 @@ export function Pagination({ meta, onPage }: PaginationProps) {
           onClick={() => {
             onPage(meta.current_page + 1)
           }}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-fg disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-surface px-2.5 text-[0.8rem] font-bold text-fg-muted hover:bg-surface-muted disabled:opacity-40"
         >
           Suivante
           <ChevronRight aria-hidden className="size-4" />

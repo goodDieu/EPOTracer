@@ -13,16 +13,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantes: Record<Variante, string> = {
-  primary: 'bg-primary-600 text-white hover:bg-primary-700 disabled:bg-primary-600/60',
-  secondary: 'border border-border bg-surface text-fg hover:bg-surface-muted',
-  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-  danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/60',
+  primary: 'border-forest bg-forest text-on-primary shadow-[0_2px_4px_rgb(15_80_66/12%)] hover:border-forest-deep hover:bg-forest-deep',
+  secondary: 'border-border bg-surface text-fg-muted hover:border-border-strong hover:bg-surface-muted hover:text-fg',
+  ghost: 'border-transparent text-fg-muted hover:bg-surface-muted hover:text-fg',
+  danger: 'border-danger bg-danger text-white hover:brightness-95 dark:text-paper',
 }
 
 const tailles: Record<Taille, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-11 px-5 text-base gap-2',
+  sm: 'min-h-[34px] px-2.5 text-[0.82rem] gap-1.5',
+  md: 'min-h-10 px-3.5 text-[0.9rem] gap-2',
+  lg: 'min-h-12 px-5 text-[0.95rem] gap-2',
 }
 
 export function Button({ variant = 'primary', size = 'md', loading = false, icon, className, children, disabled, type = 'button', ...props }: ButtonProps) {
@@ -32,7 +32,7 @@ export function Button({ variant = 'primary', size = 'md', loading = false, icon
       disabled={disabled ?? loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center rounded-lg border font-bold transition-[background,border-color,color] duration-150 disabled:cursor-not-allowed disabled:opacity-60',
         variantes[variant],
         tailles[size],
         className,

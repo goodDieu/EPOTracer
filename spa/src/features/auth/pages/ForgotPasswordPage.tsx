@@ -20,11 +20,11 @@ export function ForgotPasswordPage() {
   } = useForm<ForgotValues>({ resolver: zodResolver(forgotSchema), defaultValues: { email: '' } })
 
   return (
-    <AuthLayout title={t('oublie.titre')} subtitle={t('oublie.sousTitre')} icon={<KeyRound aria-hidden className="size-5 text-primary-600" />}>
+    <AuthLayout title={t('oublie.titre')} subtitle={t('oublie.sousTitre')} icon={<KeyRound aria-hidden className="size-5 text-forest" />}>
       {demande.isSuccess ? (
         <div className="flex flex-col gap-4">
           <Alert tone="success">{t('oublie.envoye')}</Alert>
-          <Link to="/connexion" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/connexion" className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:underline">
             <ArrowLeft aria-hidden className="size-4" />
             {t('oublie.retourConnexion')}
           </Link>

@@ -26,7 +26,7 @@ describe('Parcours d’authentification', () => {
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
     expect(await screen.findByRole('heading', { name: 'Bonjour, Aminata' })).toBeInTheDocument()
-    expect(screen.getByText('Aminata Sawadogo')).toBeInTheDocument()
+    expect(screen.getAllByText('Aminata Sawadogo').length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toContain(utilisateurDemo().id)
 
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' })

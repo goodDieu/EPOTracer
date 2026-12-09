@@ -21,7 +21,7 @@ export function ProfilPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <PageHeader title="Mon profil" icon={<UserRound aria-hidden className="size-5" />} />
+      <PageHeader eyebrow="Compte" title="Mon profil" icon={<UserRound aria-hidden className="size-5" />} />
       <Card>
         <CardBody className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -50,7 +50,7 @@ function ChangerMotDePasse() {
 
   return (
     <Card>
-      <CardHeader title="Changer mon mot de passe" icon={<ShieldCheck aria-hidden className="size-4 text-primary-600" />} />
+      <CardHeader title="Changer mon mot de passe" icon={<ShieldCheck aria-hidden className="size-4 text-forest" />} />
       <CardBody>
         <form
           noValidate
@@ -107,7 +107,7 @@ function MotDePasseParDefaut() {
 
   return (
     <Card>
-      <CardHeader title="Mot de passe par défaut des nouveaux comptes" icon={<KeyRound aria-hidden className="size-4 text-primary-600" />} />
+      <CardHeader title="Mot de passe par défaut des nouveaux comptes" icon={<KeyRound aria-hidden className="size-4 text-forest" />} />
       <CardBody className="flex flex-col gap-4">
         <p className="text-sm text-fg-muted">
           Ce mot de passe provisoire est attribué aux comptes que vous créez : vous n'avez plus à en saisir un à chaque fois. Communiquez-le de vive voix ou par un

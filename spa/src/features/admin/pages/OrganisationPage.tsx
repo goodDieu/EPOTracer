@@ -30,6 +30,7 @@ export function OrganisationPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <PageHeader
+        eyebrow="Administration"
         title="Organisation"
         description="Structure de l'établissement : départements et leurs chefs, filières, classes, années universitaires et laboratoires."
         icon={<GraduationCap aria-hidden className="size-5" />}
@@ -97,7 +98,7 @@ function Departements() {
         ]}
         actions={(d) => (
           <IconButton label={`Désigner le chef du département ${d.nom}`} onClick={() => { setChef(d) }}>
-            <Crown aria-hidden className="size-4 text-amber-600" />
+            <Crown aria-hidden className="size-4 text-warning" />
           </IconButton>
         )}
       />
@@ -234,11 +235,11 @@ function Annees() {
       actions={(a) =>
         a.statut.code === 'PREPARATION' ? (
           <IconButton label={`Ouvrir l'année ${a.libelle} (l'année en cours sera clôturée)`} onClick={() => { transition.mutate({ annee: a, action: 'ouvrir' }) }}>
-            <CalendarCheck aria-hidden className="size-4 text-emerald-600" />
+            <CalendarCheck aria-hidden className="size-4 text-success" />
           </IconButton>
         ) : a.statut.code === 'OUVERTE' ? (
           <IconButton label={`Clôturer l'année ${a.libelle}`} onClick={() => { transition.mutate({ annee: a, action: 'cloturer' }) }}>
-            <CalendarX aria-hidden className="size-4 text-amber-600" />
+            <CalendarX aria-hidden className="size-4 text-warning" />
           </IconButton>
         ) : null
       }

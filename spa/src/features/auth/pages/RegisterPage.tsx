@@ -43,10 +43,10 @@ export function RegisterPage() {
 
   if (inscription.isSuccess) {
     return (
-      <AuthLayout title={t('inscription.succesTitre')} icon={<MailCheck aria-hidden className="size-5 text-primary-600" />}>
+      <AuthLayout title={t('inscription.succesTitre')} icon={<MailCheck aria-hidden className="size-5 text-forest" />}>
         <div className="flex flex-col gap-4">
           <Alert tone="success">{t('inscription.succes', { email: getValues('email') })}</Alert>
-          <Link to="/connexion" className="text-center text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/connexion" className="text-center text-sm font-medium text-forest hover:underline">
             {t('oublie.retourConnexion')}
           </Link>
         </div>
@@ -55,7 +55,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title={t('inscription.titre')} subtitle={t('inscription.sousTitre')} icon={<UserPlus aria-hidden className="size-5 text-primary-600" />}>
+    <AuthLayout large title={t('inscription.titre')} subtitle={t('inscription.sousTitre')} icon={<UserPlus aria-hidden className="size-5 text-forest" />}>
       <form
         noValidate
         className="flex flex-col gap-4"

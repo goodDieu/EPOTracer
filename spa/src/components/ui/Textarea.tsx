@@ -19,7 +19,7 @@ export function Textarea({ id, label, error, hint, className, rows = 3, ...props
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         className={cn(
-          'w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted/70 focus:border-primary-600 focus:ring-2 focus:ring-primary-600/25 focus:outline-none aria-invalid:border-red-500',
+          'w-full rounded-[10px] border border-border bg-surface px-3 py-2 text-[0.9rem] text-fg placeholder:text-fg-subtle focus:border-forest focus:ring-3 focus:ring-forest/15 focus:outline-none aria-invalid:border-danger',
           className,
         )}
         {...props}

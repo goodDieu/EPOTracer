@@ -11,9 +11,9 @@ interface Toast {
 }
 
 const icones: Record<ToastTone, ReactNode> = {
-  success: <CircleCheck aria-hidden className="size-5 text-emerald-600" />,
-  error: <CircleAlert aria-hidden className="size-5 text-red-600" />,
-  info: <Info aria-hidden className="size-5 text-sky-600" />,
+  success: <CircleCheck aria-hidden className="size-5 text-success" />,
+  error: <CircleAlert aria-hidden className="size-5 text-danger" />,
+  info: <Info aria-hidden className="size-5 text-info" />,
 }
 
 let compteur = 0
@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === 'error' ? 'alert' : 'status'}
-            className={cn('pointer-events-auto flex items-start gap-3 rounded-lg border border-border bg-surface p-3 text-sm text-fg shadow-lg')}
+            className={cn('apparition pointer-events-auto flex items-start gap-3 rounded-xl border border-border bg-surface p-3 text-[0.86rem] font-medium text-fg shadow-float')}
           >
             {icones[toast.tone]}
             <p className="flex-1">{toast.message}</p>

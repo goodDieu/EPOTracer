@@ -71,7 +71,7 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="text-sm font-semibold text-fg">Notifications</p>
             {nonLues ? (
-              <button type="button" onClick={() => { toutLire.mutate() }} className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:underline dark:text-primary-200">
+              <button type="button" onClick={() => { toutLire.mutate() }} className="inline-flex items-center gap-1 text-xs font-medium text-forest hover:underline">
                 <CheckCheck aria-hidden className="size-3.5" />
                 Tout marquer comme lu
               </button>
@@ -90,9 +90,9 @@ export function NotificationBell() {
                       setOuvert(false)
                       if (n.lien) void navigate(n.lien)
                     }}
-                    className={cn('flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-muted', !n.lue && 'bg-primary-50/60 dark:bg-primary-800/15')}
+                    className={cn('flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-muted', !n.lue && 'bg-forest-soft/60')}
                   >
-                    <Icone aria-hidden className={cn('mt-0.5 size-5 shrink-0', n.categorie === 'action' ? 'text-amber-600' : 'text-primary-600')} />
+                    <Icone aria-hidden className={cn('mt-0.5 size-5 shrink-0', n.categorie === 'action' ? 'text-warning' : 'text-forest')} />
                     <span className="flex flex-col gap-0.5">
                       <span className="text-sm font-medium text-fg">{n.titre}</span>
                       <span className="text-xs text-fg-muted">{n.message}</span>
@@ -108,7 +108,7 @@ export function NotificationBell() {
             onClick={() => {
               setOuvert(false)
             }}
-            className="block border-t border-border px-4 py-2.5 text-center text-sm font-medium text-primary-700 hover:bg-surface-muted dark:text-primary-200"
+            className="block border-t border-border px-4 py-2.5 text-center text-sm font-medium text-forest hover:bg-surface-muted"
           >
             Voir toutes les notifications
           </Link>

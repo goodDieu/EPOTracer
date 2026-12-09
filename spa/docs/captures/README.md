@@ -1,0 +1,16 @@
+# Captures d'écran — identité visuelle
+
+Captures prises le 9 décembre 2026 avec le jeu de démonstration (compte administrateur), en 1366 × 820.
+
+| Écran | Clair | Sombre |
+| --- | --- | --- |
+| Connexion | `v2-connexion-light.png` | `v2-connexion-dark.png` |
+| Tableau de bord administrateur | `v2-tableau-de-bord-light.png` | `v2-tableau-de-bord-dark.png` |
+| Utilisateurs | `v2-utilisateurs-light.png` | `v2-utilisateurs-dark.png` |
+| Liste officielle | `v2-liste-officielle-light.png` | `v2-liste-officielle-dark.png` |
+| Aperçu d'import | `v2-import-apercu-light.png` | `v2-import-apercu-dark.png` |
+| Journal d'audit | `v2-journal-audit-light.png` | `v2-journal-audit-dark.png` |
+| Organisation | `v2-organisation-light.png` | `v2-organisation-dark.png` |
+
+`v2-connexion-mobile.png` : connexion sur téléphone (390 px).
+`v1-reference-connexion-light.png` : page de connexion de la v1, pour comparaison.

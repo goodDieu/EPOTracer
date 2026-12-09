@@ -13,7 +13,7 @@ export function NotFoundPage() {
         title={t('introuvable.titre')}
         description={t('introuvable.description')}
         action={
-          <Link to="/" className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+          <Link to="/" className="text-sm font-medium text-forest hover:underline">
             {t('introuvable.action')}
           </Link>
         }

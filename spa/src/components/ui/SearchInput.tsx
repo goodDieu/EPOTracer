@@ -41,7 +41,7 @@ export function SearchInput({ value, onChange, placeholder, label, delai = 300 }
         onChange={(e) => {
           setSaisie(e.target.value)
         }}
-        className="h-10 w-full rounded-lg border border-border bg-surface pr-9 pl-9 text-sm text-fg placeholder:text-fg-muted/70 focus:border-primary-600 focus:ring-2 focus:ring-primary-600/25 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-lg border border-border bg-surface pr-9 pl-9 text-[0.86rem] text-fg placeholder:text-fg-subtle focus:border-forest focus:ring-3 focus:ring-forest/15 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {saisie ? (
         <button

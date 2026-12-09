@@ -32,7 +32,7 @@ export function NotificationsPage() {
       <label className="flex items-center gap-2 text-sm text-fg">
         <input
           type="checkbox"
-          className="size-4 accent-primary-600"
+          className="size-4 accent-[var(--forest)]"
           checked={nonLues}
           onChange={(e) => {
             setNonLues(e.target.checked)
@@ -53,8 +53,8 @@ export function NotificationsPage() {
             {liste.data.data.map((n) => {
               const Icone = ICONES_NOTIFICATION[n.icone] ?? Bell
               return (
-                <li key={n.id} className={cn('flex gap-3 px-4 py-4', !n.lue && 'bg-primary-50/60 dark:bg-primary-800/15')}>
-                  <Icone aria-hidden className={cn('mt-0.5 size-5 shrink-0', n.categorie === 'action' ? 'text-amber-600' : 'text-primary-600')} />
+                <li key={n.id} className={cn('flex gap-3 px-4 py-4', !n.lue && 'bg-forest-soft/60')}>
+                  <Icone aria-hidden className={cn('mt-0.5 size-5 shrink-0', n.categorie === 'action' ? 'text-warning' : 'text-forest')} />
                   <div className="flex flex-1 flex-col gap-1">
                     <p className="text-sm font-medium text-fg">{n.titre}</p>
                     <p className="text-sm text-fg-muted">{n.message}</p>
@@ -63,7 +63,7 @@ export function NotificationsPage() {
                       {n.lien ? (
                         <button
                           type="button"
-                          className="font-medium text-primary-700 hover:underline dark:text-primary-200"
+                          className="font-medium text-forest hover:underline"
                           onClick={() => {
                             if (!n.lue) lire.mutate(n.id)
                             if (n.lien) void navigate(n.lien)

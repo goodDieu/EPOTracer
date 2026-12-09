@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/cn'
-import { Card } from './Card'
 
 interface StatCardProps {
   label: string
@@ -9,30 +9,38 @@ interface StatCardProps {
   detail?: ReactNode
   icone: ReactNode
   lien?: string
-  ton?: 'primary' | 'warning' | 'info' | 'danger'
+  ton?: 'primary' | 'warning' | 'info' | 'danger' | 'violet'
 }
 
 const tons = {
-  primary: 'bg-primary-50 text-primary-700 dark:bg-primary-800/30 dark:text-primary-200',
-  warning: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  info: 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300',
-  danger: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+  primary: 'bg-forest-soft text-forest',
+  warning: 'bg-amber-soft text-warning',
+  info: 'bg-blue-soft text-info',
+  danger: 'bg-danger-soft text-danger',
+  violet: 'bg-violet-soft text-violet',
 }
 
+/** Carte d'indicateur (reprise de la v1) : icône teintée, grande valeur, libellé et détail. */
 export function StatCard({ label, valeur, detail, icone, lien, ton = 'primary' }: StatCardProps) {
   const contenu = (
-    <Card className={cn('flex h-full items-start gap-4 p-5', lien && 'transition-shadow hover:shadow-md')}>
-      <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl', tons[ton])}>{icone}</span>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-sm font-medium text-fg-muted">{label}</p>
-        <p className="text-2xl font-semibold text-fg">{valeur}</p>
-        {detail ? <p className="text-xs text-fg-muted">{detail}</p> : null}
+    <div
+      className={cn(
+        'flex h-full min-h-[129px] min-w-0 flex-col rounded-xl border border-border bg-surface px-4 pt-3.5 pb-4 shadow-card transition-[transform,box-shadow] duration-200',
+        lien && 'group-hover:-translate-y-0.5 group-hover:shadow-card-hover',
+      )}
+    >
+      <div className="flex items-start justify-between">
+        <span className={cn('grid size-9 place-items-center rounded-[9px]', tons[ton])}>{icone}</span>
+        {lien ? <ArrowUpRight aria-hidden className="size-4 text-fg-subtle" /> : null}
       </div>
-    </Card>
+      <p className="mt-auto pt-3 text-[1.45rem] leading-tight font-extrabold tracking-[-0.03em] text-fg">{valeur}</p>
+      <p className="mt-1 text-[0.85rem] font-bold text-fg-muted">{label}</p>
+      {detail ? <p className="mt-0.5 text-xs text-fg-subtle">{detail}</p> : null}
+    </div>
   )
 
   return lien ? (
-    <Link to={lien} className="block rounded-xl">
+    <Link to={lien} className="group block rounded-xl">
       {contenu}
     </Link>
   ) : (

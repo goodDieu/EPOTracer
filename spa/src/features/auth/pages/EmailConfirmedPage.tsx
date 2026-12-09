@@ -26,7 +26,7 @@ export function EmailConfirmedPage() {
   const lienConnexion = (
     <Link
       to="/connexion"
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-600 px-5 text-base font-medium text-white hover:bg-primary-700"
+      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-base font-bold text-on-primary hover:bg-forest-deep"
     >
       <LogIn aria-hidden className="size-4" />
       {t('emailConfirme.allerConnexion')}
@@ -35,7 +35,7 @@ export function EmailConfirmedPage() {
 
   if (etat === 'actif') {
     return (
-      <AuthLayout title={t('emailConfirme.titreActif')} icon={<CircleCheckBig aria-hidden className="size-5 text-emerald-600" />}>
+      <AuthLayout title={t('emailConfirme.titreActif')} icon={<CircleCheckBig aria-hidden className="size-5 text-success" />}>
         <div className="flex flex-col gap-4">
           <Alert tone="success">{t('emailConfirme.texteActif')}</Alert>
           {lienConnexion}
@@ -46,7 +46,7 @@ export function EmailConfirmedPage() {
 
   if (etat === 'attente') {
     return (
-      <AuthLayout title={t('emailConfirme.titreAttente')} icon={<Hourglass aria-hidden className="size-5 text-amber-600" />}>
+      <AuthLayout title={t('emailConfirme.titreAttente')} icon={<Hourglass aria-hidden className="size-5 text-warning" />}>
         <div className="flex flex-col gap-4">
           <Alert tone="info">{t('emailConfirme.texteAttente')}</Alert>
           {lienConnexion}
@@ -56,7 +56,7 @@ export function EmailConfirmedPage() {
   }
 
   return (
-    <AuthLayout title={t('emailConfirme.titreInvalide')} subtitle={t('emailConfirme.texteInvalide')} icon={<LinkIcon aria-hidden className="size-5 text-red-600" />}>
+    <AuthLayout title={t('emailConfirme.titreInvalide')} subtitle={t('emailConfirme.texteInvalide')} icon={<LinkIcon aria-hidden className="size-5 text-danger" />}>
       {renvoi.isSuccess ? (
         <Alert tone="success">{t('emailConfirme.renvoye')}</Alert>
       ) : (

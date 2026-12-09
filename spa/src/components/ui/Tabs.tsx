@@ -17,7 +17,11 @@ interface TabsProps<K extends string> {
 /** Onglets accessibles (rôle tablist, flèches gauche/droite). */
 export function Tabs<K extends string>({ onglets, actif, onChange, label }: TabsProps<K>) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {onglets.map((o, index) => (
         <button
           key={o.cle}
@@ -35,8 +39,8 @@ export function Tabs<K extends string>({ onglets, actif, onChange, label }: Tabs
             if (suivant) onChange(suivant.cle)
           }}
           className={cn(
-            '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
-            o.cle === actif ? 'border-primary-600 text-primary-700 dark:text-primary-200' : 'border-transparent text-fg-muted hover:text-fg',
+            'flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-[0.84rem] font-bold transition-colors',
+            o.cle === actif ? 'bg-surface text-forest shadow-card' : 'text-fg-muted hover:text-fg',
           )}
         >
           {o.icone}

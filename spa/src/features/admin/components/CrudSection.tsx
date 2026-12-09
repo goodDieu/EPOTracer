@@ -99,7 +99,7 @@ export function CrudSection<T extends { id: string }>(props: CrudSectionProps<T>
           </IconButton>
           {suppressible?.(e) ?? true ? (
             <IconButton label={`Supprimer ${libelle(e)}`} onClick={() => { setASupprimer(e) }}>
-              <Trash2 aria-hidden className="size-4 text-red-600" />
+              <Trash2 aria-hidden className="size-4 text-danger" />
             </IconButton>
           ) : null}
         </div>

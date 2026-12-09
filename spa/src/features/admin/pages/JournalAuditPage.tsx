@@ -53,6 +53,7 @@ export function JournalAuditPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
+        eyebrow="Administration"
         title="Journal d'audit"
         description="Toutes les actions sensibles, dans l'ordre. Aucune entrée ne peut être modifiée ni supprimée."
         icon={<ScrollText aria-hidden className="size-5" />}
@@ -69,7 +70,7 @@ export function JournalAuditPage() {
       />
 
       <Card>
-        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-2 md:items-end lg:grid-cols-5">
           <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Personne, objet ou IP" label="Rechercher dans le journal" />
           <Select
             id="filtre-action"
@@ -135,7 +136,7 @@ function Entree({ entree }: { entree: EntreeJournal }) {
             onClick={() => {
               setOuvert(!ouvert)
             }}
-            className="inline-flex items-center gap-1 font-medium text-primary-700 hover:underline dark:text-primary-200"
+            className="inline-flex items-center gap-1 font-medium text-forest hover:underline"
           >
             <ChevronDown aria-hidden className={`size-3.5 transition-transform ${ouvert ? 'rotate-180' : ''}`} />
             {ouvert ? 'Masquer le détail' : 'Voir le détail'}

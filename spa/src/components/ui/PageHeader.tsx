@@ -5,21 +5,23 @@ interface PageHeaderProps {
   description?: string
   icon?: ReactNode
   actions?: ReactNode
+  /** Petit libellé au-dessus du titre (rubrique). */
+  eyebrow?: string
 }
 
-export function PageHeader({ title, description, icon, actions }: PageHeaderProps) {
+/** En-tête de page (style « module » de la v1). */
+export function PageHeader({ title, description, icon, actions, eyebrow }: PageHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex items-start gap-3">
-        {icon ? (
-          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-800/30 dark:text-primary-200">
-            {icon}
-          </span>
-        ) : null}
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-fg sm:text-2xl">{title}</h1>
-          {description ? <p className="text-sm text-fg-muted">{description}</p> : null}
+      <div className="flex flex-col">
+        {eyebrow ? <p className="mb-2.5 text-xs font-extrabold tracking-[0.09em] text-fg-subtle uppercase">{eyebrow}</p> : null}
+        <div className="flex items-center gap-2.5">
+          {icon ? (
+            <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-forest shadow-card">{icon}</span>
+          ) : null}
+          <h1 className="text-[1.45rem] leading-tight font-extrabold tracking-[-0.04em] text-fg">{title}</h1>
         </div>
+        {description ? <p className={`mt-2 max-w-3xl text-[0.86rem] text-fg-muted ${icon ? 'sm:ml-11' : ''}`}>{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>

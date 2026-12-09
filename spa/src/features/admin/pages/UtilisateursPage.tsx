@@ -122,7 +122,7 @@ export function UtilisateursPage() {
           <div className="flex justify-end gap-1">
             {c.statut.code !== 'ACTIF' && !estMoi ? (
               <IconButton label={`Activer le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'activer', compte: c }) }}>
-                <UserCheck aria-hidden className="size-4 text-emerald-600" />
+                <UserCheck aria-hidden className="size-4 text-success" />
               </IconButton>
             ) : null}
             {c.invitation_en_cours ? (
@@ -135,12 +135,12 @@ export function UtilisateursPage() {
             </IconButton>
             {c.statut.code === 'ACTIF' && !estMoi ? (
               <IconButton label={`Désactiver le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'desactiver', compte: c }) }}>
-                <UserX aria-hidden className="size-4 text-amber-600" />
+                <UserX aria-hidden className="size-4 text-warning" />
               </IconButton>
             ) : null}
             {!estMoi ? (
               <IconButton label={`Supprimer le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'supprimer', compte: c }) }}>
-                <Trash2 aria-hidden className="size-4 text-red-600" />
+                <Trash2 aria-hidden className="size-4 text-danger" />
               </IconButton>
             ) : null}
           </div>
@@ -152,6 +152,7 @@ export function UtilisateursPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
       <PageHeader
+        eyebrow="Administration"
         title="Utilisateurs"
         description="Créez les comptes, activez les inscriptions en attente et suivez les invitations."
         icon={<UserCog aria-hidden className="size-5" />}
@@ -178,7 +179,7 @@ export function UtilisateursPage() {
       ) : null}
 
       <Card>
-        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4 md:items-end">
           <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Nom, e-mail ou INE" label="Rechercher un utilisateur" />
           <Select id="filtre-profil" label="Profil" placeholder="Tous les profils" options={PROFILS} value={filtres.profil} onChange={(e) => { changer('profil', e.target.value) }} />
           <Select id="filtre-statut" label="Statut" placeholder="Tous les statuts" options={STATUTS} value={filtres.statut} onChange={(e) => { changer('statut', e.target.value) }} />
