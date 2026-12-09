@@ -16,7 +16,7 @@ final class LibellesAudit
         'statut' => 'Statut', 'nom' => 'Nom', 'prenom' => 'Prénom', 'email' => 'E-mail', 'telephone' => 'Téléphone',
         'type_profil' => 'Profil', 'code' => 'Code', 'description' => 'Description', 'sigle' => 'Sigle',
         'ministere' => 'Ministère', 'direction' => 'Direction', 'pays' => 'Pays', 'devise' => 'Devise', 'ville' => 'Ville',
-        'email_expediteur' => 'E-mail d\'expédition', 'nom_expediteur' => 'Nom d\'expédition', 'logo' => 'Logo',
+        'email_expediteur' => 'E-mail de réponse', 'nom_expediteur' => 'Nom de l\'expéditeur', 'logo' => 'Logo',
         'libelle' => 'Libellé', 'date_debut' => 'Date de début', 'date_fin' => 'Date de fin', 'chef' => 'Chef de département',
         'responsables' => 'Responsables', 'ine' => 'INE', 'departement_id' => 'Département', 'classe_id' => 'Classe',
         'institut_id' => 'Institut', 'filiere_id' => 'Filière', 'duree_reservation_jours' => 'Durée de réservation (jours)',

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AchatController;
 use App\Http\Controllers\Api\V1\Admin\AnneeAcademiqueController;
 use App\Http\Controllers\Api\V1\Admin\ClasseController;
 use App\Http\Controllers\Api\V1\Admin\CompteController;
+use App\Http\Controllers\Api\V1\Admin\CourrielController;
 use App\Http\Controllers\Api\V1\Admin\DepartementController;
 use App\Http\Controllers\Api\V1\Admin\EtablissementController;
 use App\Http\Controllers\Api\V1\Admin\FiliereController;
@@ -289,6 +290,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
             Route::put('etablissement', [EtablissementController::class, 'update'])->name('etablissement.update');
             Route::post('etablissement/logo', [EtablissementController::class, 'televerserLogo'])->name('etablissement.logo');
+            Route::get('courriel', [CourrielController::class, 'show'])->name('courriel.show');
+            Route::post('courriel/test', [CourrielController::class, 'tester'])->middleware('throttle:5,10')->name('courriel.test');
 
             Route::apiResource('instituts', InstitutController::class)->except('show');
             Route::apiResource('departements', DepartementController::class)->except('show');

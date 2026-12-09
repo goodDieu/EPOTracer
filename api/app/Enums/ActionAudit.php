@@ -123,6 +123,7 @@ enum ActionAudit: string
     case RevocationSession = 'REVOCATION_SESSION';
     case ModificationProfil = 'MODIFICATION_PROFIL';
     case ModificationPreferences = 'MODIFICATION_PREFERENCES';
+    case TestCourriel = 'TEST_COURRIEL';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -247,6 +248,7 @@ enum ActionAudit: string
             self::RevocationSession => 'Session fermée',
             self::ModificationProfil => 'Profil modifié',
             self::ModificationPreferences => 'Préférences modifiées',
+            self::TestCourriel => 'Test d\'envoi d\'e-mail',
         };
     }
 
@@ -373,6 +375,7 @@ enum ActionAudit: string
             self::RevocationSession => 'a fermé une session de',
             self::ModificationProfil => 'a modifié le profil de',
             self::ModificationPreferences => 'a modifié les préférences de',
+            self::TestCourriel => 'a testé l\'envoi d\'e-mail',
         };
     }
 
