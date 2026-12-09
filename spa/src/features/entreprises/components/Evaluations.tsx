@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, Save, Send } from 'lucide-react'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Input, Modal, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Input, Modal, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
 import { entreprisesApi } from '../api'
@@ -108,7 +108,9 @@ export function EvaluationModal({ projet, onClose }: { projet: { id: string; tit
       }
     >
       {grilles.isPending || existante.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage compact label="Chargement…" />
+      ) : existante.isError ? (
+        <ErreurRequete compact erreur={existante.error} onRessayer={() => void existante.refetch()} />
       ) : !grilles.data?.length ? (
         <Alert tone="info">Aucune grille d'évaluation n'est encore publiée par l'administration.</Alert>
       ) : (

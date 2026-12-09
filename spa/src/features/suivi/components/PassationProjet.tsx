@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, BookUp, ClipboardList, Save } from 'lucide-react'
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
 import { projetApi } from '../api'
@@ -37,7 +37,8 @@ export function PassationProjet({ projet }: { projet: ProjetDetail }) {
     },
   })
 
-  if (fiche.isPending) return <Spinner label="Chargement…" />
+  if (fiche.isPending) return <ChargementPage compact label="Chargement…" />
+  if (fiche.isError) return <ErreurRequete compact erreur={fiche.error} onRessayer={() => void fiche.refetch()} />
   const f = fiche.data ?? null
   const ouverte = STATUTS_PASSATION.includes(projet.statut.code)
   const peutPublier = (projet.permissions.piloter || projet.permissions.encadrer) && projet.statut.code === 'SOUTENU' && f?.statut.code === 'CONFIRMEE'

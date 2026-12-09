@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MailPlus, Pencil, Trash2, UserCheck, UserCog, UserPlus, UserX } from 'lucide-react'
-import { Badge, Button, Card, ConfirmDialog, IconButton, DataTable, PageHeader, Pagination, SearchInput, Select, useToast, type Colonne } from '@/components/ui'
+import { Badge, Bandeau, Button, Card, ConfirmDialog, IconButton, DataTable, PageHeader, Pagination, SearchInput, Select, useToast, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { formatDateCourte } from '@/lib/format'
@@ -184,18 +184,17 @@ export function UtilisateursPage() {
       />
 
       {enAttente > 0 && filtres.statut !== 'EN_ATTENTE_ACTIVATION' ? (
-        <button
-          type="button"
+        <Bandeau
+          ton="warning"
           onClick={() => {
             changer('statut', 'EN_ATTENTE_ACTIVATION')
           }}
-          className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+          icone={<UserCheck aria-hidden className="size-5 shrink-0" />}
         >
-          <UserCheck aria-hidden className="size-5 shrink-0" />
           <span>
             <strong>{enAttente}</strong> compte{enAttente > 1 ? 's attendent' : ' attend'} votre activation. Afficher la file d'attente.
           </span>
-        </button>
+        </Bandeau>
       ) : null}
 
       <Card>

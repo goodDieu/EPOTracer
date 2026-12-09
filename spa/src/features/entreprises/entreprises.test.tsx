@@ -66,7 +66,23 @@ describe('Espace entreprise', () => {
       if (url.endsWith('/me')) return { status: 200, body: { data: representant } }
       if (url.includes('/rapports/types')) return { status: 200, body: { data: [{ code: 'projets', libelle: 'Projets', description: 'Projets parrainés.' }] } }
       if (url.endsWith('/exports') && init.method === 'POST') {
-        return { status: 202, body: { message: 'Export volumineux (900 lignes) : vous serez prévenu dès qu’il sera prêt.', data: { id: 'e-1', type: { code: 'projets', libelle: 'Projets' }, format: 'xlsx', statut: { code: 'EN_ATTENTE', libelle: 'En préparation' }, nom: null, lignes: null, erreur: null, date: '2026-12-09T10:00:00Z', termine_le: null } } }
+        return {
+          status: 202,
+          body: {
+            message: 'Export volumineux (900 lignes) : vous serez prévenu dès qu’il sera prêt.',
+            data: {
+              id: 'e-1',
+              type: { code: 'projets', libelle: 'Projets' },
+              format: 'xlsx',
+              statut: { code: 'EN_ATTENTE', libelle: 'En préparation' },
+              nom: null,
+              lignes: null,
+              erreur: null,
+              date: '2026-12-09T10:00:00Z',
+              termine_le: null,
+            },
+          },
+        }
       }
       return { status: 200, body: { data: [] } }
     })

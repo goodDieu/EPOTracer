@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpenText, FileStack, CheckCircle2, ClipboardCheck, FileDown, FileText, GraduationCap, Hand, History, MessageSquareText, Pencil, Send, Trash2, UserMinus, XCircle } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, FileDropzone, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, FileDropzone, Modal, PageHeader, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { entreprisesApi } from '@/features/entreprises/api'
@@ -19,8 +19,8 @@ export function SujetDetailPage() {
   const { id = '' } = useParams()
   const sujet = useQuery({ queryKey: ['sujets', id], queryFn: () => sujetsApi.lire(id) })
 
-  if (sujet.isPending) return <Spinner label="Chargement du sujet…" />
-  if (!sujet.data) return <Alert tone="danger">{messageErreur(sujet.error)}</Alert>
+  if (sujet.isPending) return <ChargementPage label="Chargement du sujet…" />
+  if (sujet.isError) return <ErreurRequete erreur={sujet.error} onRessayer={() => void sujet.refetch()} />
 
   return <Detail sujet={sujet.data} />
 }

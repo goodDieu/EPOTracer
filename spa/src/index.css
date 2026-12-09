@@ -142,6 +142,35 @@
     background: var(--focus);
   }
 
+  /* Tout élément cliquable montre la main ; un élément désactivé l'interdiction. */
+  :is(
+    button,
+    a[href],
+    summary,
+    label[for],
+    select,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option'],
+    [role='switch'],
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    [type='color']
+  ):not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :is(button, input, select, textarea, a, [role='button'], [role='tab'], [role='menuitem']):is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  /* Densité compacte (préférence) : toutes les tailles en rem se resserrent. */
+  html[data-densite='compacte'] {
+    font-size: 15px;
+  }
+
   :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 3px;

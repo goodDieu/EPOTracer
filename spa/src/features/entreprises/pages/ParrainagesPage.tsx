@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Handshake, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Spinner, Tabs, useToast } from '@/components/ui'
+import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Tabs, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
 import { formatDateHeure } from '@/lib/format'
@@ -45,8 +45,10 @@ export default function ParrainagesPage() {
         ]}
       />
       {demandes.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !demandes.data?.length ? (
+        <ChargementPage label="Chargement…" />
+      ) : demandes.isError ? (
+        <ErreurRequete erreur={demandes.error} onRessayer={() => void demandes.refetch()} />
+      ) : !demandes.data.length ? (
         <Card>
           <EmptyState icon={<Handshake aria-hidden className="size-6" />} title={statut ? 'Aucune demande en attente' : 'Aucune demande'} />
         </Card>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Briefcase, CircleCheck, CircleX, Globe, Mail } from 'lucide-react'
-import { Badge, Button, Card, ConfirmDialog, EmptyState, Modal, PageHeader, Pagination, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Badge, Button, Card, ConfirmDialog, EmptyState, Modal, PageHeader, Pagination, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { api, requete } from '@/lib/api'
 import { formatDate } from '@/lib/format'
@@ -81,8 +81,10 @@ export function DemandesEntreprisesPage() {
       </div>
 
       {liste.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !liste.data?.data.length ? (
+        <ChargementPage label="Chargement…" />
+      ) : liste.isError ? (
+        <ErreurRequete erreur={liste.error} onRessayer={() => void liste.refetch()} />
+      ) : !liste.data.data.length ? (
         <Card>
           <EmptyState icon={<Briefcase aria-hidden className="size-7" />} title="Aucune demande" description="Les nouvelles demandes vous sont aussi signalées par une notification." />
         </Card>

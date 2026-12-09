@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Utilisateur } from '@/features/auth/types'
 import { rendreApplication, simulerApi, utilisateurDemo } from '@/test/utils'
@@ -38,7 +39,29 @@ describe('Menus propres à chaque acteur', () => {
     expect(await screen.findByText('Département Génie Informatique')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Demandes des entreprises/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Validation des sujets/ })).toBeInTheDocument()
-    expect(screen.getAllByText('Chef de département').length).toBeGreaterThan(0)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Menu du compte de Issouf Kaboré' }))
+    const menu = screen.getByRole('menu', { name: 'Compte' })
+    expect(within(menu).getByText('Chef de département')).toBeInTheDocument()
+    expect(within(menu).getByRole('menuitem', { name: /Sécurité et sessions/ })).toBeInTheDocument()
+    expect(within(menu).getByRole('menuitem', { name: /Préférences/ })).toBeInTheDocument()
+    expect(within(menu).getByRole('menuitem', { name: /Se déconnecter/ })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /Se déconnecter/ })).toHaveLength(0)
+  })
+
+  it('la rubrique active est signalée dans le menu et le fil d’Ariane', async () => {
+    connecteEn(utilisateurDemo({ type_profil: { code: 'CSAF', libelle: 'CSAF' } }))
+    rendreApplication('/budgets')
+    const lien = await screen.findByRole('link', { name: 'Budgets et dépenses' })
+    expect(lien).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('navigation', { name: "Fil d'Ariane" })).toHaveTextContent('Budgets et dépenses')
+  })
+
+  it('une adresse inconnue affiche la page introuvable illustrée', async () => {
+    connecteEn(utilisateurDemo())
+    rendreApplication('/nexiste-pas')
+    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    const section = screen.getByRole('heading', { name: 'Page introuvable' }).closest('section') as HTMLElement
+    expect(within(section).getByRole('link', { name: /Tableau de bord/ })).toBeInTheDocument()
   })
 
   it('chaque profil accède à ses rapports et exports', async () => {

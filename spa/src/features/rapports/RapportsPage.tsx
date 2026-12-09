@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Download, FileBarChart, Loader } from 'lucide-react'
-import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Spinner, useToast } from '@/components/ui'
+import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
 import { rapportsApi } from './api'
@@ -26,10 +26,12 @@ export default function RapportsPage() {
         icon={<FileBarChart aria-hidden className="size-5" />}
       />
       {types.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : types.isError ? (
+        <ErreurRequete erreur={types.error} onRessayer={() => void types.refetch()} />
       ) : (
         <section aria-label="Rapports disponibles" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {(types.data ?? []).map((t) => (
+          {types.data.map((t) => (
             <Card key={t.code}>
               <CardBody>
                 <div className="flex h-full flex-col gap-3">

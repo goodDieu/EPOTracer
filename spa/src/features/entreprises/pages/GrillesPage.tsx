@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, IconButton, Input, Modal, PageHeader, Spinner, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, IconButton, Input, Modal, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { entreprisesApi } from '../api'
 import type { Grille } from '../types'
@@ -35,8 +35,10 @@ export default function GrillesPage() {
         }
       />
       {grilles.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !grilles.data?.length ? (
+        <ChargementPage label="Chargement…" />
+      ) : grilles.isError ? (
+        <ErreurRequete erreur={grilles.error} onRessayer={() => void grilles.refetch()} />
+      ) : !grilles.data.length ? (
         <Card>
           <EmptyState icon={<ClipboardList aria-hidden className="size-6" />} title="Aucune grille" />
         </Card>

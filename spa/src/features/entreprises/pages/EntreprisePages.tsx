@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, Download, FileStack, FolderKanban, Handshake, Send, X } from 'lucide-react'
-import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Pagination, SearchInput, Spinner, Tabs, useToast } from '@/components/ui'
+import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Pagination, SearchInput, Tabs, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { ExportMenu } from '@/features/rapports/ExportMenu'
 import { documentsApi } from '@/features/suivi/api'
@@ -47,7 +47,9 @@ export function ProjetsDisponiblesPage() {
         label="Rechercher un projet"
       />
       {projets.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : projets.isError ? (
+        <ErreurRequete erreur={projets.error} onRessayer={() => void projets.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<Handshake aria-hidden className="size-6" />} title="Aucun projet ouvert au parrainage" />
@@ -162,8 +164,10 @@ export function ProjetsSuivisPage() {
       />
       {onglet === 'parraines' ? (
         parraines.isPending ? (
-          <Spinner label="Chargement…" />
-        ) : !parraines.data?.length ? (
+          <ChargementPage label="Chargement…" />
+        ) : parraines.isError ? (
+          <ErreurRequete erreur={parraines.error} onRessayer={() => void parraines.refetch()} />
+        ) : !parraines.data.length ? (
           <Card>
             <EmptyState icon={<FolderKanban aria-hidden className="size-6" />} title="Aucun projet parrainé" description="Proposez un parrainage depuis « Projets à parrainer »." />
           </Card>
@@ -217,8 +221,10 @@ export function ProjetsSuivisPage() {
           </div>
         )
       ) : demandes.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !demandes.data?.length ? (
+        <ChargementPage label="Chargement…" />
+      ) : demandes.isError ? (
+        <ErreurRequete erreur={demandes.error} onRessayer={() => void demandes.refetch()} />
+      ) : !demandes.data.length ? (
         <Card>
           <EmptyState icon={<Handshake aria-hidden className="size-6" />} title="Aucune demande" />
         </Card>
@@ -281,7 +287,9 @@ export function DocumentsPartagesPage() {
         icon={<FileStack aria-hidden className="size-5" />}
       />
       {documents.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : documents.isError ? (
+        <ErreurRequete erreur={documents.error} onRessayer={() => void documents.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<FileStack aria-hidden className="size-6" />} title="Aucun document partagé" />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardCheck, ClipboardList, MapPin, Plus, TriangleAlert, Wrench } from 'lucide-react'
-import { Alert, Badge, Button, Card, CardBody, DataTable, EmptyState, Input, Modal, Select, Spinner, Tabs, Textarea, type Colonne } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, DataTable, EmptyState, Input, Modal, Select, Tabs, Textarea, type Colonne, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
 import { laboApi, stockApi } from '../../api'
@@ -148,8 +148,10 @@ export function OngletInventaires() {
         </Button>
       </div>
       {inventaires.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !inventaires.data?.length ? (
+        <ChargementPage compact label="Chargement…" />
+      ) : inventaires.isError ? (
+        <ErreurRequete compact erreur={inventaires.error} onRessayer={() => void inventaires.refetch()} />
+      ) : !inventaires.data.length ? (
         <Card>
           <EmptyState
             icon={<ClipboardList aria-hidden className="size-6" />}
@@ -243,7 +245,9 @@ function ComptageModal({ inventaire, onClose }: { inventaire: Inventaire; onClos
           ]}
         />
         {detail.isPending ? (
-          <Spinner label="Chargement…" />
+          <ChargementPage compact label="Chargement…" />
+        ) : detail.isError ? (
+          <ErreurRequete compact erreur={detail.error} onRessayer={() => void detail.refetch()} />
         ) : (
           <div className="max-h-[55vh] overflow-y-auto">
             <table className="w-full text-left text-sm">
@@ -316,8 +320,10 @@ export function OngletDefauts() {
         ]}
       />
       {defauts.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !defauts.data?.length ? (
+        <ChargementPage compact label="Chargement…" />
+      ) : defauts.isError ? (
+        <ErreurRequete compact erreur={defauts.error} onRessayer={() => void defauts.refetch()} />
+      ) : !defauts.data.length ? (
         <Card>
           <EmptyState icon={<TriangleAlert aria-hidden className="size-6" />} title={statut === 'OUVERT' ? 'Aucun défaut à traiter' : 'Aucun défaut traité'} />
         </Card>

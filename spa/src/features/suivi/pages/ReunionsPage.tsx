@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarClock, CalendarPlus, History } from 'lucide-react'
-import { Button, Card, EmptyState, PageHeader, Pagination, Spinner, Tabs } from '@/components/ui'
+import { Button, Card, EmptyState, PageHeader, Pagination, Tabs, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { projetsApi } from '@/features/sujets/api'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
@@ -84,7 +84,9 @@ export default function ReunionsPage() {
         ]}
       />
       {rencontres.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : rencontres.isError ? (
+        <ErreurRequete erreur={rencontres.error} onRessayer={() => void rencontres.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState

@@ -23,13 +23,7 @@ export function Select({ id, label, options, placeholder, error, hint, className
   return (
     <Field id={id} label={label} error={error} hint={hint}>
       <div className="relative">
-        <select
-          id={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, error, hint)}
-          className={cn(champClasses, 'appearance-none pr-10', className)}
-          {...props}
-        >
+        <select id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, error, hint)} className={cn(champClasses, 'appearance-none pr-10', className)} {...props}>
           {placeholder ? <option value="">{placeholder}</option> : null}
           {options.map((o) => (
             <option key={o.value} value={o.value}>

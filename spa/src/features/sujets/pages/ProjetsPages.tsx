@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { Flag, FolderKanban, GraduationCap, History, RotateCcw, UsersRound } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Button, Card, EmptyState, PageHeader, Pagination, SearchInput, Spinner, useToast } from '@/components/ui'
+import { Badge, Button, Card, EmptyState, PageHeader, Pagination, SearchInput, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { projetApi } from '@/features/suivi/api'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
 import { useUtilisateur } from '@/features/auth/hooks'
@@ -78,7 +78,9 @@ export function EquipesEncadreesPage() {
         label="Rechercher un projet encadré"
       />
       {projets.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : projets.isError ? (
+        <ErreurRequete erreur={projets.error} onRessayer={() => void projets.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState
@@ -142,7 +144,9 @@ export function ProjetsAnterieursPage() {
         label="Rechercher un projet antérieur"
       />
       {projets.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : projets.isError ? (
+        <ErreurRequete erreur={projets.error} onRessayer={() => void projets.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState

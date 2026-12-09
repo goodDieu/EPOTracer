@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, Handshake, FileText, MessageSquareText, Trash2, Upload } from 'lucide-react'
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, FileDropzone, Modal, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, FileDropzone, Modal, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
 import { entreprisesApi } from '@/features/entreprises/api'
@@ -58,8 +58,10 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartage
         </div>
       ) : null}
       {documents.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !documents.data?.length ? (
+        <ChargementPage compact label="Chargement…" />
+      ) : documents.isError ? (
+        <ErreurRequete compact erreur={documents.error} onRessayer={() => void documents.refetch()} />
+      ) : !documents.data.length ? (
         <EmptyState icon={<FileText aria-hidden className="size-6" />} title="Aucun document déposé" description="Rapports, présentations, schémas et code source du projet." />
       ) : (
         <ul className="flex flex-col divide-y divide-border">

@@ -2,7 +2,28 @@ import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Boxes, BookMarked, ClipboardList, FileCheck2, Layers, MapPin, PackageCheck, PackageOpen, RotateCcw, Truck, TriangleAlert, Undo2 } from 'lucide-react'
 import { Link } from 'react-router'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, DataTable, EmptyState, Input, Modal, PageHeader, Pagination, Select, Spinner, Tabs, Textarea, useToast, type Colonne } from '@/components/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  DataTable,
+  EmptyState,
+  Input,
+  Modal,
+  PageHeader,
+  Pagination,
+  Select,
+  Spinner,
+  Tabs,
+  Textarea,
+  useToast,
+  type Colonne,
+  ChargementPage,
+  ErreurRequete,
+} from '@/components/ui'
 import { TON_APPRO } from '@/features/achats/statut'
 import type { LigneTransmission, Transmission } from '@/features/achats/types'
 import { messageErreur } from '@/features/auth/errors'
@@ -86,7 +107,9 @@ export function ApprovisionnementsPage() {
         ]}
       />
       {transmissions.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : transmissions.isError ? (
+        <ErreurRequete erreur={transmissions.error} onRessayer={() => void transmissions.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<Truck aria-hidden className="size-6" />} title={etat === 'en_cours' ? 'Aucun approvisionnement en cours' : 'Aucun rapport remis'} />
@@ -509,7 +532,9 @@ function RestitutionModal({ projet, onClose }: { projet: ProjetATraiter; onClose
           Inspectez chaque composant : bon état → réintégré ; conservé dans le prototype ; endommagé, manquant ou consommé → au rebut ; achat personnel → rendu à son propriétaire.
         </p>
         {materiel.isPending ? (
-          <Spinner label="Chargement…" />
+          <ChargementPage label="Chargement…" />
+        ) : materiel.isError ? (
+          <ErreurRequete erreur={materiel.error} onRessayer={() => void materiel.refetch()} />
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {enCours.map((a) => {

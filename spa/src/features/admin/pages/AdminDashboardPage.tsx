@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Activity, Building2, CalendarClock, FolderKanban, Inbox, ListChecks, MailWarning, UserCheck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard } from '@/components/ui'
+import { Badge, Bandeau, Card, CardBody, CardHeader, EmptyState, StatCard, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatDateHeure, formatFcfa } from '@/lib/format'
 import { adminApi } from '../api'
 
@@ -9,8 +9,8 @@ import { adminApi } from '../api'
 export function AdminDashboardPage() {
   const tableau = useQuery({ queryKey: ['admin', 'tableau-de-bord'], queryFn: () => adminApi.tableauDeBord() })
 
-  if (tableau.isPending) return <Spinner label="Chargement du tableau de bord…" />
-  if (!tableau.data) return null
+  if (tableau.isPending) return <ChargementPage compact label="Chargement du tableau de bord…" />
+  if (tableau.isError) return <ErreurRequete compact erreur={tableau.error} onRessayer={() => void tableau.refetch()} />
   const t = tableau.data
   const enAttente = t.comptes.par_statut.find((s) => s.code === 'EN_ATTENTE_ACTIVATION')?.total ?? 0
   const taux = t.liste_officielle.total ? Math.round((t.liste_officielle.inscrits / t.liste_officielle.total) * 100) : 0
@@ -96,13 +96,9 @@ export function AdminDashboardPage() {
       </section>
 
       {t.comptes.invitations_expirees > 0 ? (
-        <Link
-          to="/utilisateurs"
-          className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
-        >
-          <MailWarning aria-hidden className="size-5 shrink-0" />
+        <Bandeau ton="danger" to="/utilisateurs" icone={<MailWarning aria-hidden className="size-5 shrink-0" />}>
           {t.comptes.invitations_expirees} invitation{t.comptes.invitations_expirees > 1 ? 's ont' : ' a'} expiré sans connexion. Renvoyez-les depuis « Utilisateurs ».
-        </Link>
+        </Bandeau>
       ) : null}
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">

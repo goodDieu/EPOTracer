@@ -1,7 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
-import { ComingSoonPage } from '@/components/layout/ComingSoonPage'
-import { NotFoundPage } from '@/components/layout/NotFoundPage'
+import { PageErreur } from '@/components/layout/PageErreur'
+import { ErreurApplication } from '@/components/layout/ErreurApplication'
 import { RequireProfil } from '@/features/auth/components/RequireProfil'
 import { RedirectIfAuthenticated, RequireAuth } from '@/features/auth/components/RequireAuth'
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
@@ -28,6 +28,9 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: '/reinitialiser-mot-de-passe', element: <ResetPasswordPage /> },
+  { path: '/session-expiree', element: <PageErreur type="session" pleinEcran /> },
+  { path: '/maintenance', element: <PageErreur type="maintenance" pleinEcran /> },
+  { path: '/hors-ligne', element: <PageErreur type="hors-ligne" pleinEcran /> },
   { path: '/email-confirme', element: <EmailConfirmedPage /> },
   {
     element: <RequireAuth />,
@@ -151,6 +154,8 @@ export const routes: RouteObject[] = [
             children: [{ path: '/grilles-evaluation', lazy: page(() => import('@/features/entreprises/pages/GrillesPage')) }],
           },
           { path: '/exports', lazy: page(() => import('@/features/rapports/RapportsPage')) },
+          { path: '/securite', lazy: page(() => import('@/features/compte/SecuritePage')) },
+          { path: '/preferences', lazy: page(() => import('@/features/compte/PreferencesPage')) },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {
@@ -172,12 +177,12 @@ export const routes: RouteObject[] = [
               },
             ],
           },
-          { path: '/:rubrique', element: <ComingSoonPage /> },
+          { path: '*', element: <PageErreur type="introuvable" /> },
         ],
       },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
+  { path: '*', element: <PageErreur type="introuvable" pleinEcran /> },
 ]
 
-export const creerRouter = () => createBrowserRouter(routes)
+export const creerRouter = () => createBrowserRouter([{ errorElement: <ErreurApplication />, children: routes }])

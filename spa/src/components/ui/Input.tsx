@@ -19,13 +19,7 @@ export function Input({ id, label, error, hint, icon, className, ...props }: Inp
     <Field id={id} label={label} error={error} hint={hint}>
       <div className="relative">
         {icon ? <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-fg-muted">{icon}</span> : null}
-        <input
-          id={id}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, error, hint)}
-          className={cn(champClasses, icon ? 'pl-10' : undefined, className)}
-          {...props}
-        />
+        <input id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, error, hint)} className={cn(champClasses, icon ? 'pl-10' : undefined, className)} {...props} />
       </div>
     </Field>
   )

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { BookOpenText, Plus } from 'lucide-react'
 import { Link } from 'react-router'
-import { Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Spinner } from '@/components/ui'
+import { Card, EmptyState, PageHeader, Pagination, SearchInput, Select, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { sujetsApi, type Portee } from '../api'
 import { SujetCarte } from '../components/SujetCarte'
@@ -86,7 +86,9 @@ export function ListeSujetsPage({ portee, eyebrow, titre, description, creation,
         ) : null}
       </div>
       {liste.isPending ? (
-        <Spinner label="Chargement des sujets…" />
+        <ChargementPage label="Chargement des sujets…" />
+      ) : liste.isError ? (
+        <ErreurRequete erreur={liste.error} onRessayer={() => void liste.refetch()} />
       ) : sujets.length === 0 ? (
         <Card>
           <EmptyState icon={<BookOpenText aria-hidden className="size-6" />} title="Aucun sujet" description={vide} />

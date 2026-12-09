@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Presentation } from 'lucide-react'
-import { Button, Card, EmptyState, PageHeader, Pagination, Spinner } from '@/components/ui'
+import { Button, Card, EmptyState, PageHeader, Pagination, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { projetsApi } from '@/features/sujets/api'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
@@ -59,7 +59,9 @@ export default function SoutenancesPage() {
         }
       />
       {soutenances.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : soutenances.isError ? (
+        <ErreurRequete erreur={soutenances.error} onRessayer={() => void soutenances.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<Presentation aria-hidden className="size-6" />} title="Aucune soutenance planifiée" />

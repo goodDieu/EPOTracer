@@ -5,8 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { EvaluationsProjet } from '@/features/entreprises/components/Evaluations'
 import { AchatsProjet } from '@/features/achats/components/AchatsProjet'
 import { MaterielProjet } from '@/features/laboratoire/components/MaterielProjet'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Spinner, Tabs } from '@/components/ui'
-import { messageErreur } from '@/features/auth/errors'
+import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Tabs, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatDateHeure } from '@/lib/format'
 import { projetApi, rencontresApi, soutenancesApi } from '../api'
 import { DocumentsProjet } from '../components/DocumentsProjet'
@@ -37,8 +36,8 @@ export default function ProjetPage() {
     enabled: onglet === 'soutenance',
   })
 
-  if (projet.isPending) return <Spinner label="Chargement du projet…" />
-  if (projet.isError) return <Alert tone="danger">{messageErreur(projet.error)}</Alert>
+  if (projet.isPending) return <ChargementPage label="Chargement du projet…" />
+  if (projet.isError) return <ErreurRequete erreur={projet.error} onRessayer={() => void projet.refetch()} />
   const p = projet.data
   const soutenancesProjet = (soutenances.data?.data ?? []).filter((s) => s.projet.id === p.id)
   const rencontresProjet = (rencontres.data?.data ?? []).filter((r) => r.projet.id === p.id)
@@ -148,7 +147,9 @@ export default function ProjetPage() {
         {onglet === 'achats' ? <AchatsProjet projet={p} /> : null}
         {onglet === 'rencontres' ? (
           rencontres.isPending ? (
-            <Spinner label="Chargement…" />
+            <ChargementPage label="Chargement…" />
+          ) : rencontres.isError ? (
+            <ErreurRequete erreur={rencontres.error} onRessayer={() => void rencontres.refetch()} />
           ) : rencontresProjet.length ? (
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {rencontresProjet.map((r) => (
@@ -189,7 +190,9 @@ export default function ProjetPage() {
               </div>
             ) : null}
             {soutenances.isPending ? (
-              <Spinner label="Chargement…" />
+              <ChargementPage label="Chargement…" />
+            ) : soutenances.isError ? (
+              <ErreurRequete erreur={soutenances.error} onRessayer={() => void soutenances.refetch()} />
             ) : soutenancesProjet.length ? (
               soutenancesProjet.map((s) => <SoutenanceCarte key={s.id} soutenance={s} gerer={p.permissions.diriger} />)
             ) : (

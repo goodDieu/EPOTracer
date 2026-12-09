@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyRound, ShieldCheck, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, PageHeader, PasswordInput, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, Input, PageHeader, PasswordInput, useToast } from '@/components/ui'
 import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
-import { useChangePassword, useUtilisateur } from '@/features/auth/hooks'
+import { ME_KEY, useChangePassword, useUtilisateur } from '@/features/auth/hooks'
+import { compteApi } from '@/features/compte/api'
 import { changeSchema, nouveauMotDePasseSchema, type ChangeValues } from '@/features/auth/schemas'
 import { api } from '@/lib/api'
 import { formatDateHeure } from '@/lib/format'
@@ -15,7 +16,7 @@ const defautSchema = z
   .refine((d) => d.password === d.password_confirmation, { path: ['password_confirmation'], error: 'Les deux mots de passe ne correspondent pas.' })
 type DefautValeurs = z.infer<typeof defautSchema>
 
-/** Profil : identité, changement de mot de passe et, pour l'admin, mot de passe par défaut. */
+/** Profil : identité modifiable (nom, prénom, téléphone) et, pour l'admin, mot de passe par défaut. */
 export function ProfilPage() {
   const utilisateur = useUtilisateur()
 
@@ -34,13 +35,13 @@ export function ProfilPage() {
           </div>
         </CardBody>
       </Card>
-      <ChangerMotDePasse />
+      <IdentiteForm />
       {utilisateur.type_profil.code === 'ADMINISTRATEUR' ? <MotDePasseParDefaut /> : null}
     </div>
   )
 }
 
-function ChangerMotDePasse() {
+export function ChangerMotDePasse() {
   const toast = useToast()
   const changement = useChangePassword()
   const {
@@ -144,6 +145,70 @@ function MotDePasseParDefaut() {
           <div className="flex justify-end sm:col-span-3">
             <Button type="submit" loading={enregistrement.isPending} icon={<KeyRound aria-hidden className="size-4" />}>
               {etat.data?.defini ? 'Remplacer' : 'Définir'}
+            </Button>
+          </div>
+        </form>
+      </CardBody>
+    </Card>
+  )
+}
+
+const identiteSchema = z.object({
+  prenom: z.string().trim().min(1, 'Saisissez votre prénom.').max(100),
+  nom: z.string().trim().min(1, 'Saisissez votre nom.').max(100),
+  telephone: z
+    .string()
+    .trim()
+    .max(30)
+    .regex(/^$|^[+0-9 ().-]{6,30}$/, 'Numéro invalide (chiffres, espaces et « + »).'),
+})
+type IdentiteValeurs = z.infer<typeof identiteSchema>
+
+function IdentiteForm() {
+  const utilisateur = useUtilisateur()
+  const toast = useToast()
+  const client = useQueryClient()
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isDirty },
+  } = useForm<IdentiteValeurs>({
+    resolver: zodResolver(identiteSchema),
+    defaultValues: { prenom: utilisateur.prenom, nom: utilisateur.nom, telephone: utilisateur.telephone ?? '' },
+  })
+  const enregistrement = useMutation({
+    mutationFn: (v: IdentiteValeurs) => compteApi.modifierProfil({ ...v, telephone: v.telephone || null }),
+    onSuccess: (r) => {
+      toast.show('Profil mis à jour.', 'success')
+      client.setQueryData(ME_KEY, r.data)
+    },
+    onError: (e) => {
+      appliquerErreursChamps(e, setError, ['prenom', 'nom', 'telephone'])
+    },
+  })
+  return (
+    <Card>
+      <CardHeader title="Mes informations" description="L'adresse électronique est gérée par l'administration." icon={<UserRound aria-hidden className="size-4 text-forest" />} />
+      <CardBody>
+        <form
+          noValidate
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          onSubmit={handleSubmit((v) => {
+            enregistrement.mutate(v)
+          })}
+        >
+          {enregistrement.isError && !Object.keys(errors).length ? (
+            <div className="sm:col-span-2">
+              <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert>
+            </div>
+          ) : null}
+          <Input id="profil-prenom" label="Prénom" placeholder="ex. Aminata" autoComplete="given-name" error={errors.prenom?.message} {...register('prenom')} />
+          <Input id="profil-nom" label="Nom" placeholder="ex. Sawadogo" autoComplete="family-name" error={errors.nom?.message} {...register('nom')} />
+          <Input id="profil-telephone" type="tel" label="Téléphone" placeholder="ex. +226 70 12 34 56" autoComplete="tel" error={errors.telephone?.message} {...register('telephone')} />
+          <div className="flex items-end justify-end sm:col-span-2">
+            <Button type="submit" disabled={!isDirty} loading={enregistrement.isPending}>
+              Enregistrer
             </Button>
           </div>
         </form>

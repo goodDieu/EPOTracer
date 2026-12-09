@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard } from '@/components/ui'
+import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil, Utilisateur } from '@/features/auth/types'
 import { equipesApi } from '@/features/equipes/api'
@@ -233,8 +233,10 @@ export function DashboardPage() {
                 <CardHeader title={t('cartes.activiteRecente')} description="Vos dernières actions et celles qui vous concernent." icon={<Activity aria-hidden className="size-4 text-forest" />} />
                 <CardBody>
                   {personnel.isPending ? (
-                    <Spinner label="Chargement…" />
-                  ) : personnel.data?.activite_recente.length ? (
+                    <ChargementPage compact label="Chargement…" />
+                  ) : personnel.isError ? (
+                    <ErreurRequete compact erreur={personnel.error} onRessayer={() => void personnel.refetch()} />
+                  ) : personnel.data.activite_recente.length ? (
                     <ol className="flex flex-col divide-y divide-border">
                       {personnel.data.activite_recente.map((a) => (
                         <li key={a.id} className="flex flex-col gap-0.5 py-2.5 text-[0.86rem] sm:flex-row sm:justify-between sm:gap-4">
@@ -254,8 +256,10 @@ export function DashboardPage() {
                 <CardHeader title={t('cartes.prochainesEcheances')} description="Dépôts, réunions et soutenances à venir." icon={<CalendarClock aria-hidden className="size-4 text-forest" />} />
                 <CardBody>
                   {personnel.isPending ? (
-                    <Spinner label="Chargement…" />
-                  ) : personnel.data?.prochaines_echeances.length ? (
+                    <ChargementPage compact label="Chargement…" />
+                  ) : personnel.isError ? (
+                    <ErreurRequete compact erreur={personnel.error} onRessayer={() => void personnel.refetch()} />
+                  ) : personnel.data.prochaines_echeances.length ? (
                     <ol className="flex flex-col divide-y divide-border">
                       {personnel.data.prochaines_echeances.map((e) => {
                         const Icone = ICONES_ECHEANCE[e.type]

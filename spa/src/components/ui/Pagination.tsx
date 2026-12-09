@@ -8,7 +8,11 @@ interface PaginationProps {
 
 export function Pagination({ meta, onPage }: PaginationProps) {
   if (meta.last_page <= 1) {
-    return <p className="px-4 py-3 text-xs text-fg-muted">{meta.total} élément{meta.total > 1 ? 's' : ''}</p>
+    return (
+      <p className="px-4 py-3 text-xs text-fg-muted">
+        {meta.total} élément{meta.total > 1 ? 's' : ''}
+      </p>
+    )
   }
 
   return (

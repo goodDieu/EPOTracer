@@ -1,12 +1,6 @@
 import { cn } from '@/lib/cn'
 
-const TEINTES = [
-  'bg-forest-soft text-forest',
-  'bg-blue-soft text-info',
-  'bg-amber-soft text-warning',
-  'bg-violet-soft text-violet',
-  'bg-success-soft text-success',
-]
+const TEINTES = ['bg-forest-soft text-forest', 'bg-blue-soft text-info', 'bg-amber-soft text-warning', 'bg-violet-soft text-violet', 'bg-success-soft text-success']
 
 /** Initiales sur fond teinté, couleur stable pour une même personne. */
 export function Avatar({ prenom, nom, taille = 'md', className }: { prenom: string; nom: string; taille?: 'sm' | 'md' | 'lg'; className?: string }) {

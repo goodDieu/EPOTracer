@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { FileSearch, FileText } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Card, CardBody, EmptyState, PageHeader, Pagination, Spinner, Tabs } from '@/components/ui'
+import { Badge, Card, CardBody, EmptyState, PageHeader, Pagination, Tabs, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatDateHeure } from '@/lib/format'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { documentsApi } from '../api'
@@ -41,7 +41,9 @@ export default function RapportsPage() {
         ]}
       />
       {rapports.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : rapports.isError ? (
+        <ErreurRequete erreur={rapports.error} onRessayer={() => void rapports.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<FileText aria-hidden className="size-6" />} title={statut === 'a_lire' ? 'Aucun rapport en attente de lecture' : 'Aucun rapport déposé'} />

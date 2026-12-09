@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { PiggyBank } from 'lucide-react'
-import { Alert, Spinner } from '@/components/ui'
+import { Alert, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatFcfa } from '@/lib/format'
 import { achatsApi } from '../api'
 
 /** Budget de l'équipe : alloué, engagé (listes validées), dépensé et restant. */
 export function BudgetCarte({ projetId }: { projetId: string }) {
   const budget = useQuery({ queryKey: ['budget', projetId], queryFn: () => achatsApi.budgetProjet(projetId) })
-  if (budget.isPending) return <Spinner label="Chargement du budget…" />
+  if (budget.isPending) return <ChargementPage compact label="Chargement du budget…" />
+  if (budget.isError) return <ErreurRequete compact erreur={budget.error} onRessayer={() => void budget.refetch()} />
   const b = budget.data
-  if (!b) return null
   const indicateurs: [string, string][] = [
     ['Budget alloué', formatFcfa(b.budget)],
     ['Engagé (validé)', formatFcfa(b.engage)],

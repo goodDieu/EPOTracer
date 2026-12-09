@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Flag } from 'lucide-react'
 import { Link } from 'react-router'
-import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Spinner, Tabs, useToast } from '@/components/ui'
+import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Tabs, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatDateHeure } from '@/lib/format'
 import { signalementsApi } from '../api'
 import { MotifModal } from '../components/MotifModal'
@@ -45,8 +45,10 @@ export default function SignalementsPage() {
         ]}
       />
       {signalements.isPending ? (
-        <Spinner label="Chargement…" />
-      ) : !signalements.data?.length ? (
+        <ChargementPage label="Chargement…" />
+      ) : signalements.isError ? (
+        <ErreurRequete erreur={signalements.error} onRessayer={() => void signalements.refetch()} />
+      ) : !signalements.data.length ? (
         <Card>
           <EmptyState icon={<Flag aria-hidden className="size-6" />} title={statut === 'OUVERT' ? 'Aucun signalement ouvert' : 'Aucun signalement traité'} />
         </Card>

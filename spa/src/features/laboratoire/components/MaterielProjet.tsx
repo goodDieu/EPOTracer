@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Boxes, FlaskConical, PackageCheck, PackageSearch, PackageX, Search, TriangleAlert } from 'lucide-react'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Input, SearchInput, Select, Spinner, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Input, SearchInput, Select, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
 import { formatDate, formatDateHeure } from '@/lib/format'
@@ -41,7 +41,8 @@ export function MaterielProjet({ projet }: { projet: ProjetMateriel }) {
   const exploration = EXPLORATION.includes(projet.statut.code)
   const bonsProjet = (bons.data?.data ?? []).filter((b) => b.projet.id === projet.id)
 
-  if (materiel.isPending) return <Spinner label="Chargement du matériel…" />
+  if (materiel.isPending) return <ChargementPage compact label="Chargement du matériel…" />
+  if (materiel.isError) return <ErreurRequete compact erreur={materiel.error} onRessayer={() => void materiel.refetch()} />
 
   return (
     <div className="flex flex-col gap-5">
@@ -292,7 +293,9 @@ function ExplorationStock({ projetId }: { projetId: string }) {
           <SearchInput value={q} onChange={setQ} placeholder="Désignation ou référence" label="Rechercher dans le stock" />
         </div>
         {stock.isPending ? (
-          <Spinner label="Chargement…" />
+          <ChargementPage compact label="Chargement…" />
+        ) : stock.isError ? (
+          <ErreurRequete compact erreur={stock.error} onRessayer={() => void stock.refetch()} />
         ) : composants.length + lots.length === 0 ? (
           <EmptyState icon={<Boxes aria-hidden className="size-6" />} title="Rien de disponible pour cette recherche" />
         ) : (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImageUp, Landmark, Mail, Save } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { Alert, Button, Card, CardBody, CardHeader, FileDropzone, Input, PageHeader, Spinner, useToast } from '@/components/ui'
+import { Alert, Button, Card, CardBody, CardHeader, FileDropzone, Input, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
 import { adminApi } from '../api'
 import type { Etablissement } from '../types'
@@ -50,7 +50,8 @@ export function EtablissementPage() {
     },
   })
 
-  if (etablissement.isPending) return <Spinner label="Chargement…" />
+  if (etablissement.isPending) return <ChargementPage label="Chargement…" />
+  if (etablissement.isError) return <ErreurRequete erreur={etablissement.error} onRessayer={() => void etablissement.refetch()} />
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -124,11 +125,7 @@ export function EtablissementPage() {
           <CardHeader title="Logo" icon={<ImageUp aria-hidden className="size-4 text-forest" />} />
           <CardBody className="flex flex-col gap-4">
             <div className="flex justify-center">
-              <img
-                src={etablissement.data?.logo_url ?? '/logo_epo.jpeg'}
-                alt={`Logo actuel de ${etablissement.data?.nom ?? "l'établissement"}`}
-                className="size-28 rounded-2xl border border-border object-contain"
-              />
+              <img src={etablissement.data.logo_url ?? '/logo_epo.jpeg'} alt={`Logo actuel de ${etablissement.data.nom}`} className="size-28 rounded-2xl border border-border object-contain" />
             </div>
             <FileDropzone accept="image/png,image/jpeg,image/webp" label="Choisir un nouveau logo" hint="PNG, JPEG ou WebP · 2 Mo au plus" fichier={logo} onFichier={setLogo} />
             {envoiLogo.isError ? <Alert tone="danger">{messageErreur(envoiLogo.error)}</Alert> : null}
@@ -142,7 +139,7 @@ export function EtablissementPage() {
             >
               Mettre à jour le logo
             </Button>
-            {etablissement.data?.annee_ouverte ? (
+            {etablissement.data.annee_ouverte ? (
               <p className="text-center text-xs text-fg-muted">Année universitaire ouverte : {etablissement.data.annee_ouverte}</p>
             ) : (
               <Alert tone="warning">Aucune année universitaire n'est ouverte. Ouvrez-en une dans « Organisation ».</Alert>

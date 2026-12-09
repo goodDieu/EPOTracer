@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FilePlus2, ShoppingCart } from 'lucide-react'
-import { Alert, Button, EmptyState, Spinner, useToast } from '@/components/ui'
+import { Alert, Button, EmptyState, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { achatsApi } from '../api'
 import { BudgetCarte } from './BudgetCarte'
@@ -49,7 +49,9 @@ export function AchatsProjet({ projet }: { projet: { id: string; statut: { code:
         </div>
       ) : null}
       {listes.isPending ? (
-        <Spinner label="Chargement des listes…" />
+        <ChargementPage compact label="Chargement des listes…" />
+      ) : listes.isError ? (
+        <ErreurRequete compact erreur={listes.error} onRessayer={() => void listes.refetch()} />
       ) : toutes.length === 0 ? (
         <EmptyState
           icon={<ShoppingCart aria-hidden className="size-6" />}

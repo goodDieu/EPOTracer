@@ -31,13 +31,7 @@ export function DataTable<T>({ colonnes, lignes, cleLigne, chargement, vide, leg
   }
 
   if (!lignes || lignes.length === 0) {
-    return (
-      <EmptyState
-        icon={vide?.icone ?? <Inbox aria-hidden className="size-7" />}
-        title={vide?.titre ?? 'Aucun élément'}
-        {...(vide?.description ? { description: vide.description } : {})}
-      />
-    )
+    return <EmptyState icon={vide?.icone ?? <Inbox aria-hidden className="size-7" />} title={vide?.titre ?? 'Aucun élément'} {...(vide?.description ? { description: vide.description } : {})} />
   }
 
   return (

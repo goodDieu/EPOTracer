@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { PiggyBank, ReceiptText, ShoppingCart, Wallet } from 'lucide-react'
-import { Badge, Card, CardBody, DataTable, EmptyState, PageHeader, Pagination, SearchInput, Spinner, Tabs, type Colonne } from '@/components/ui'
+import { Badge, Card, CardBody, DataTable, EmptyState, PageHeader, Pagination, SearchInput, Tabs, type Colonne, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { formatDateHeure, formatFcfa } from '@/lib/format'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
@@ -170,7 +170,9 @@ export function RapportsApprovisionnementPage() {
         actions={<ExportMenu type="approvisionnements" />}
       />
       {rapports.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : rapports.isError ? (
+        <ErreurRequete erreur={rapports.error} onRessayer={() => void rapports.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<ReceiptText aria-hidden className="size-6" />} title="Aucun rapport remis" />

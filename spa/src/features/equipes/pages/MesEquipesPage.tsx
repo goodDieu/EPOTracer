@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Mail, Plus, UsersRound, X } from 'lucide-react'
-import { Button, Card, ConfirmDialog, EmptyState, PageHeader, Spinner, useToast } from '@/components/ui'
+import { Button, Card, ConfirmDialog, EmptyState, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateCourte } from '@/lib/format'
 import { equipesApi } from '../api'
@@ -148,7 +148,9 @@ export function MesEquipesPage() {
       ) : null}
 
       {equipes.isPending ? (
-        <Spinner label="Chargement des équipes…" />
+        <ChargementPage label="Chargement des équipes…" />
+      ) : equipes.isError ? (
+        <ErreurRequete erreur={equipes.error} onRessayer={() => void equipes.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState

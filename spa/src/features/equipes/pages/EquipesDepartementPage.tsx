@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { UsersRound } from 'lucide-react'
-import { Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Spinner } from '@/components/ui'
+import { Card, EmptyState, PageHeader, Pagination, SearchInput, Select, ChargementPage, ErreurRequete } from '@/components/ui'
 import { enOptions, useClassesOptions, useDepartementsOptions } from '@/features/admin/hooks'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { equipesApi } from '../api'
@@ -75,7 +75,9 @@ export function EquipesDepartementPage() {
         />
       </div>
       {equipes.isPending ? (
-        <Spinner label="Chargement…" />
+        <ChargementPage label="Chargement…" />
+      ) : equipes.isError ? (
+        <ErreurRequete erreur={equipes.error} onRessayer={() => void equipes.refetch()} />
       ) : liste.length === 0 ? (
         <Card>
           <EmptyState icon={<UsersRound aria-hidden className="size-6" />} title="Aucune équipe" description="Aucune équipe ne correspond à ces critères pour l'année ouverte." />

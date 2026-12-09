@@ -9,6 +9,9 @@
 
 export const API_BASE = '/api/v1'
 
+/** Marqueur posé quand une session ouverte expire (affichage de la page « Session expirée »). */
+export const SESSION_EXPIREE = 'epotracer.session-expiree'
+
 export interface ApiErrorBody {
   message?: string
   code?: string
