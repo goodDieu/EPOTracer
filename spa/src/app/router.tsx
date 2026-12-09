@@ -100,7 +100,10 @@ export const routes: RouteObject[] = [
           },
           {
             element: <RequireProfil profils={[]} chef />,
-            children: [{ path: '/echeances', lazy: page(() => import('@/features/suivi/pages/EcheancesPage')) }],
+            children: [
+              { path: '/echeances', lazy: page(() => import('@/features/suivi/pages/EcheancesPage')) },
+              { path: '/departement', lazy: page(() => import('@/features/departement/DepartementPage')) },
+            ],
           },
           {
             element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,

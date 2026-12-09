@@ -20,6 +20,9 @@ export const TYPES_DOCUMENT = options({
   AUTRE: 'Autre document',
 })
 
+/** Type réservé aux documents déposés par l'entreprise (non proposé à l'équipe). */
+export const LIBELLE_RESSOURCE_ENTREPRISE = "Document de l'entreprise"
+
 export const ETATS_PROTOTYPE = options({
   FONCTIONNEL: 'Fonctionnel',
   PARTIEL: 'Partiellement fonctionnel',

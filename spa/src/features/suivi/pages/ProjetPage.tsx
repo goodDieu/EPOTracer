@@ -6,6 +6,7 @@ import { EvaluationsProjet } from '@/features/entreprises/components/Evaluations
 import { AchatsProjet } from '@/features/achats/components/AchatsProjet'
 import { MaterielProjet } from '@/features/laboratoire/components/MaterielProjet'
 import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Tabs, ChargementPage, ErreurRequete } from '@/components/ui'
+import { useUtilisateur } from '@/features/auth/hooks'
 import { formatDateHeure } from '@/lib/format'
 import { projetApi, rencontresApi, soutenancesApi } from '../api'
 import { DocumentsProjet } from '../components/DocumentsProjet'
@@ -19,6 +20,7 @@ type Onglet = 'documents' | 'materiel' | 'achats' | 'rencontres' | 'passation' |
 export default function ProjetPage() {
   const { id = '' } = useParams()
   const [params] = useSearchParams()
+  const estEntreprise = useUtilisateur().type_profil.code === 'ENTREPRISE'
   const [onglet, setOnglet] = useState<Onglet>((params.get('onglet') as Onglet | null) ?? 'documents')
   const [planifier, setPlanifier] = useState(false)
   const projet = useQuery({
@@ -139,7 +141,13 @@ export default function ProjetPage() {
               icon={<FileStack aria-hidden className="size-4 text-forest" />}
             />
             <CardBody>
-              <DocumentsProjet projetId={p.id} peutDeposer={p.permissions.contribuer} peutAviser={p.permissions.encadrer} peutPartager={p.permissions.diriger && p.entreprise !== null} />
+              <DocumentsProjet
+                projetId={p.id}
+                peutDeposer={p.permissions.contribuer || (estEntreprise && !['CLOTURE'].includes(p.statut.code))}
+                peutAviser={p.permissions.encadrer}
+                peutPartager={p.permissions.diriger && p.entreprise !== null}
+                entreprise={estEntreprise}
+              />
             </CardBody>
           </Card>
         ) : null}

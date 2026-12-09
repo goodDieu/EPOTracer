@@ -10,7 +10,19 @@ import { ACCEPT_DOCUMENTS, formatTaille, TAILLE_MAX_MO, TYPES_DOCUMENT } from '.
 import type { DocumentProjet } from '../types'
 
 /** Livrables du projet : dépôt par l'équipe, téléchargement protégé, avis des encadrants sur les rapports. */
-export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartager = false }: { projetId: string; peutDeposer: boolean; peutAviser: boolean; peutPartager?: boolean }) {
+export function DocumentsProjet({
+  projetId,
+  peutDeposer,
+  peutAviser,
+  peutPartager = false,
+  entreprise = false,
+}: {
+  projetId: string
+  peutDeposer: boolean
+  peutAviser: boolean
+  peutPartager?: boolean
+  entreprise?: boolean
+}) {
   const documents = useQuery({
     queryKey: ['documents', projetId],
     queryFn: () => documentsApi.lister(projetId),
@@ -53,7 +65,7 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartage
               setDepot(true)
             }}
           >
-            Déposer un document
+            {entreprise ? 'Partager un document avec l’équipe' : 'Déposer un document'}
           </Button>
         </div>
       ) : null}
@@ -140,6 +152,7 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartage
       )}
       {depot ? (
         <DepotModal
+          entreprise={entreprise}
           projetId={projetId}
           onClose={() => {
             setDepot(false)
@@ -175,14 +188,14 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartage
   )
 }
 
-function DepotModal({ projetId, onClose }: { projetId: string; onClose: () => void }) {
+function DepotModal({ projetId, onClose, entreprise = false }: { projetId: string; onClose: () => void; entreprise?: boolean }) {
   const [type, setType] = useState('RAPPORT')
   const [fichier, setFichier] = useState<File | null>(null)
   const toast = useToast()
   const client = useQueryClient()
   const tropGros = fichier !== null && fichier.size > TAILLE_MAX_MO * 1024 * 1024
   const depot = useMutation({
-    mutationFn: (f: File) => documentsApi.deposer(projetId, type, f),
+    mutationFn: (f: File) => (entreprise ? entreprisesApi.deposerRessource(projetId, f) : documentsApi.deposer(projetId, type, f)),
     onSuccess: (r) => {
       toast.show(r.message, 'success')
       void client.invalidateQueries({ queryKey: ['documents', projetId] })
@@ -216,15 +229,19 @@ function DepotModal({ projetId, onClose }: { projetId: string; onClose: () => vo
       <div className="flex flex-col gap-4">
         {depot.isError ? <Alert tone="danger">{messageErreur(depot.error)}</Alert> : null}
         {tropGros ? <Alert tone="danger">{`Le fichier dépasse ${TAILLE_MAX_MO} Mo.`}</Alert> : null}
-        <Select
-          id="document-type"
-          label="Type de document"
-          options={TYPES_DOCUMENT}
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value)
-          }}
-        />
+        {entreprise ? (
+          <p className="text-sm text-fg-muted">Spécifications, jeux de données, guides… Le document sera visible par l'équipe et son encadrement, qui seront prévenus.</p>
+        ) : (
+          <Select
+            id="document-type"
+            label="Type de document"
+            options={TYPES_DOCUMENT}
+            value={type}
+            onChange={(e) => {
+              setType(e.target.value)
+            }}
+          />
+        )}
         <FileDropzone
           accept={ACCEPT_DOCUMENTS}
           label="Glissez le fichier ici ou cliquez pour le choisir"

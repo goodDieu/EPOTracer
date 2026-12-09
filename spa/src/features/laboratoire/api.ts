@@ -1,7 +1,22 @@
 import { api, apiRequest, requete, telecharger } from '@/lib/api'
 import type { Option, Page } from '@/lib/types'
 import type { Transmission } from '@/features/achats/types'
-import type { BonRemise, Categorie, Composant, Defaut, Emplacement, Inventaire, LigneInventaire, Lot, MaterielEmprunte, MaterielProjet, Modele, ProjetATraiter, Reservation } from './types'
+import type {
+  FicheComposant,
+  BonRemise,
+  Categorie,
+  Composant,
+  Defaut,
+  Emplacement,
+  Inventaire,
+  LigneInventaire,
+  Lot,
+  MaterielEmprunte,
+  MaterielProjet,
+  Modele,
+  ProjetATraiter,
+  Reservation,
+} from './types'
 
 interface Donnee<T> {
   data: T
@@ -39,6 +54,14 @@ export const stockApi = {
   entreeLot: (v: { modele_id: string; emplacement_id: string; quantite: number; motif?: string }) => api.post<Message>('/stock/lots', v),
   ajusterLot: (id: string, delta: number, motif: string) => api.post<Message>(`/stock/lots/${id}/ajustement`, { delta, motif }),
   signalerDefaut: (composantId: string, description: string) => api.post<Message>(`/stock/composants/${composantId}/defauts`, { description }),
+  similaire: async (projetId: string) =>
+    (
+      await api.get<Donnee<{ modele_id: string; designation: string; reference: string | null; projets: number; utilisations: number; disponible: number }[]>>(
+        `/projets/${projetId}/materiel-similaire`,
+      )
+    ).data,
+  parIdentifiant: async (identifiant: string) => (await api.get<Donnee<FicheComposant>>(`/stock/composants/identifiant/${encodeURIComponent(identifiant.trim())}`)).data,
+  fiche: async (id: string) => (await api.get<Donnee<FicheComposant>>(`/stock/composants/${id}`)).data,
   disponible: async (projetId: string, q = '') =>
     await api.get<{ data: { composants: Composant[]; lots: Lot[] }; meta: { laboratoire: string | null } }>(`/projets/${projetId}/stock-disponible${requete({ q })}`),
 }

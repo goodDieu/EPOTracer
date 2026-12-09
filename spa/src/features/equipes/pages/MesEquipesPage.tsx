@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Mail, Plus, UsersRound, X } from 'lucide-react'
-import { Button, Card, ConfirmDialog, EmptyState, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
+import { Alert, Button, Card, ConfirmDialog, EmptyState, PageHeader, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateCourte } from '@/lib/format'
 import { equipesApi } from '../api'
@@ -18,7 +18,9 @@ export function MesEquipesPage() {
   const [aInviter, setAInviter] = useState<Equipe | null>(null)
   const [aConfirmer, setAConfirmer] = useState<ActionEquipe | null>(null)
 
-  const equipes = useQuery({ queryKey: ['equipes', 'miennes'], queryFn: () => equipesApi.mesEquipes() })
+  const donnees = useQuery({ queryKey: ['equipes', 'miennes'], queryFn: () => equipesApi.mesEquipesEtCreation() })
+  const equipes = { ...donnees, data: donnees.data?.equipes }
+  const creation = donnees.data?.creation
   const invitations = useQuery({ queryKey: ['equipes', 'invitations'], queryFn: () => equipesApi.invitations() })
 
   const rafraichir = () => {
@@ -88,7 +90,7 @@ export function MesEquipesPage() {
         description="Formez votre équipe avec les camarades de votre classe. Le chef d'équipe invite, retire et peut transmettre son rôle."
         icon={<UsersRound aria-hidden className="size-5" />}
         actions={
-          liste.length === 0 ? (
+          creation?.possible ? (
             <Button
               icon={<Plus aria-hidden className="size-4" />}
               onClick={() => {
@@ -156,25 +158,41 @@ export function MesEquipesPage() {
           <EmptyState
             icon={<UsersRound aria-hidden className="size-6" />}
             title="Vous n'avez pas encore d'équipe"
-            description={recues.length ? 'Acceptez une invitation ci-dessus ou créez votre propre équipe.' : 'Créez votre équipe puis invitez vos camarades, ou attendez leur invitation.'}
+            description={
+              creation?.possible
+                ? recues.length
+                  ? 'Acceptez une invitation ci-dessus ou créez votre propre équipe.'
+                  : 'Créez votre équipe puis invitez vos camarades, ou attendez leur invitation.'
+                : (creation?.raison ?? '')
+            }
             action={
-              <Button
-                icon={<Plus aria-hidden className="size-4" />}
-                onClick={() => {
-                  setFormulaire({ ouvert: true, equipe: null })
-                }}
-              >
-                Créer une équipe
-              </Button>
+              creation?.possible ? (
+                <Button
+                  icon={<Plus aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setFormulaire({ ouvert: true, equipe: null })
+                  }}
+                >
+                  Créer une équipe
+                </Button>
+              ) : undefined
             }
           />
         </Card>
       ) : (
-        <div className={grilleEquipes(liste.length)}>
-          {liste.map((e) => (
-            <EquipeCard key={e.id} equipe={e} large={liste.length === 1} onAction={agir} />
-          ))}
-        </div>
+        <>
+          {creation && !creation.possible && liste.every((e) => e.annee !== creation.annee) ? <Alert tone="info">{creation.raison}</Alert> : null}
+          {creation?.possible ? (
+            <Alert tone="info" title={`Nouvelle année ${creation.annee ?? ''}`}>
+              Vos équipes précédentes appartiennent à une année clôturée : vous pouvez former une nouvelle équipe pour cette année avec le bouton « Créer une équipe ».
+            </Alert>
+          ) : null}
+          <div className={grilleEquipes(liste.length)}>
+            {liste.map((e) => (
+              <EquipeCard key={e.id} equipe={e} large={liste.length === 1} onAction={agir} lectureSeule={creation !== undefined && e.annee !== creation.annee} />
+            ))}
+          </div>
+        </>
       )}
 
       <EquipeFormModal

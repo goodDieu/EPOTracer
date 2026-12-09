@@ -161,3 +161,7 @@ export interface MaterielEmprunte {
   projet: { id: string; titre: string; equipe: string }
   remis_le: string
 }
+
+export interface FicheComposant extends Composant {
+  historique: { projet: string; equipe: string; remis_le: string; restitue_le: string | null; statut: string }[]
+}

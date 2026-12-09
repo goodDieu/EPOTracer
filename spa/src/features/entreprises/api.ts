@@ -23,6 +23,11 @@ export const entreprisesApi = {
   evaluations: async (projetId: string) => (await api.get<{ data: EvaluationProjet[] }>(`/projets/${projetId}/evaluations`)).data,
   evaluer: (projetId: string, v: { grille_id: string; notes: { critere_id: string; note: number; commentaire?: string }[]; commentaire: string; publier: boolean }) =>
     api.put<Message & { data: { note_globale: number | null } }>(`/projets/${projetId}/evaluation`, v),
+  deposerRessource: (projetId: string, fichier: File) => {
+    const corps = new FormData()
+    corps.append('fichier', fichier)
+    return api.post<Message>(`/projets/${projetId}/ressources-entreprise`, corps)
+  },
   deposerSpecification: (sujetId: string, fichier: File) => {
     const corps = new FormData()
     corps.append('fichier', fichier)

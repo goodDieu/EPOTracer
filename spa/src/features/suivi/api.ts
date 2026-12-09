@@ -47,6 +47,7 @@ export const rencontresApi = {
   annuler: (id: string, motif: string) => api.post<Donnee<Rencontre>>(`/rencontres/${id}/annuler`, { motif }),
   terminer: (id: string, presences: Record<string, boolean>) => api.post<Donnee<Rencontre>>(`/rencontres/${id}/terminer`, { presences }),
   enregistrerCompteRendu: (id: string, v: ValeursCompteRendu) => api.put<Donnee<Rencontre>>(`/rencontres/${id}/compte-rendu`, v),
+  supprimerCompteRendu: (id: string) => api.delete<Donnee<Rencontre> & { message: string }>(`/rencontres/${id}/compte-rendu`),
   soumettreCompteRendu: (id: string) => api.post<Donnee<Rencontre>>(`/rencontres/${id}/compte-rendu/soumettre`),
   examinerCompteRendu: (id: string, decision: 'APPROUVE' | 'MODIFICATION_DEMANDEE', commentaire: string) =>
     api.post<Donnee<Rencontre>>(`/rencontres/${id}/compte-rendu/examen`, {

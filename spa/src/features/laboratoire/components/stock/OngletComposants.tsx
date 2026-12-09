@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRightLeft, Boxes, FileDown, FileUp, PackagePlus, PackageX, Printer, Wrench } from 'lucide-react'
-import { Alert, Badge, Button, Card, DataTable, FileDropzone, Input, Modal, Pagination, SearchInput, Select, type Colonne } from '@/components/ui'
+import { ArrowRightLeft, ScanLine, Boxes, FileDown, FileUp, PackagePlus, PackageX, Printer, Wrench } from 'lucide-react'
+import { Alert, Badge, Button, Card, ChargementPage, DataTable, FileDropzone, Input, Modal, Pagination, SearchInput, Select, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
+import { formatDateHeure } from '@/lib/format'
 import { stockApi } from '../../api'
 import { ORIGINES, TON_ETAT } from '../../statut'
 import type { Composant } from '../../types'
@@ -27,6 +28,8 @@ export function OngletComposants() {
   const [page, setPage] = useState(1)
   const [selection, setSelection] = useState<string[]>([])
   const [action, setAction] = useState<Action>(null)
+  const [fiche, setFiche] = useState<{ id?: string; identifiant?: string } | null>(null)
+  const [etiquette, setEtiquette] = useState('')
   const [impression, setImpression] = useState(false)
   const composants = useQuery({ queryKey: ['stock', 'composants', q, etat, page], queryFn: () => stockApi.composants({ q, etat, page }), placeholderData: keepPreviousData })
   const mutation = useStockMutation(() => {
@@ -59,7 +62,15 @@ export function OngletComposants() {
         <span className="flex flex-col">
           <strong className="text-fg">{c.modele.designation}</strong>
           <span className="text-xs text-fg-subtle">
-            {c.identifiant}
+            <button
+              type="button"
+              className="font-bold text-forest hover:underline"
+              onClick={() => {
+                setFiche({ id: c.id })
+              }}
+            >
+              {c.identifiant}
+            </button>
             {c.modele.reference ? ` · ${c.modele.reference}` : ''}
           </span>
         </span>
@@ -136,6 +147,28 @@ export function OngletComposants() {
             }}
           />
         </div>
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (etiquette.trim()) setFiche({ identifiant: etiquette.trim() })
+          }}
+        >
+          <div className="w-48">
+            <Input
+              id="lecture-etiquette"
+              label="Lire une étiquette"
+              placeholder="ex. EPO-26-7FK2QA"
+              value={etiquette}
+              onChange={(e) => {
+                setEtiquette(e.target.value)
+              }}
+            />
+          </div>
+          <Button type="submit" variant="secondary" icon={<ScanLine aria-hidden className="size-4" />}>
+            Ouvrir
+          </Button>
+        </form>
         <Button
           variant="secondary"
           icon={<FileUp aria-hidden className="size-4" />}
@@ -193,6 +226,14 @@ export function OngletComposants() {
       </Card>
       {composants.data && composants.data.meta.last_page > 1 ? <Pagination meta={composants.data.meta} onPage={setPage} /> : null}
 
+      {fiche ? (
+        <FicheComposantModal
+          cible={fiche}
+          onClose={() => {
+            setFiche(null)
+          }}
+        />
+      ) : null}
       {action?.type === 'ajout' ? (
         <AjoutComposants
           onClose={() => {
@@ -415,6 +456,63 @@ function Deplacement({ composant, onClose }: { composant: Composant; onClose: ()
           setDestination(e.target.value)
         }}
       />
+    </Modal>
+  )
+}
+
+/** Fiche d'un composant (ouverte depuis la liste ou la lecture d'une étiquette) avec son historique d'affectations. */
+function FicheComposantModal({ cible, onClose }: { cible: { id?: string; identifiant?: string }; onClose: () => void }) {
+  const fiche = useQuery({
+    queryKey: ['stock', 'fiche', cible.id ?? cible.identifiant],
+    queryFn: () => (cible.id ? stockApi.fiche(cible.id) : stockApi.parIdentifiant(cible.identifiant ?? '')),
+    retry: false,
+  })
+  return (
+    <Modal open size="lg" title={fiche.data ? `${fiche.data.modele.designation} · ${fiche.data.identifiant}` : 'Fiche du composant'} onClose={onClose}>
+      {fiche.isPending ? (
+        <ChargementPage compact />
+      ) : fiche.isError ? (
+        <Alert tone="danger">{messageErreur(fiche.error)}</Alert>
+      ) : (
+        <div className="flex flex-col gap-4 text-sm">
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {(
+              [
+                ['État', fiche.data.etat.libelle],
+                ['Emplacement', fiche.data.emplacement ? `${fiche.data.emplacement.laboratoire} · ${fiche.data.emplacement.nom}` : '—'],
+                ['Catégorie', fiche.data.modele.categorie],
+                ['Origine', `${fiche.data.origine.libelle} · ${fiche.data.propriete.libelle}`],
+                ['Acquisition', fiche.data.date_acquisition ?? '—'],
+                ['Étiquette imprimée', `${fiche.data.impressions_etiquette} fois`],
+              ] as const
+            ).map(([t, v]) => (
+              <div key={t}>
+                <dt className="text-xs font-bold text-info">{t}</dt>
+                <dd className="text-fg">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <h3 className="mb-2 font-extrabold text-fg">Historique des affectations</h3>
+            {fiche.data.historique.length ? (
+              <ul className="flex flex-col divide-y divide-border rounded-xl border border-border">
+                {fiche.data.historique.map((h, i) => (
+                  <li key={i} className="flex flex-wrap justify-between gap-2 px-3 py-2">
+                    <span>
+                      <strong className="text-fg">{h.projet}</strong> <span className="text-fg-subtle">· équipe {h.equipe}</span>
+                    </span>
+                    <span className="text-xs text-fg-subtle">
+                      {formatDateHeure(h.remis_le)} → {h.restitue_le ? formatDateHeure(h.restitue_le) : 'en cours'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-fg-muted">Jamais remis à un projet.</p>
+            )}
+          </div>
+        </div>
+      )}
     </Modal>
   )
 }

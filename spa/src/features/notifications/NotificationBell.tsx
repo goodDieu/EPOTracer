@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useUtilisateur } from '@/features/auth/hooks'
 import { Bell, BellRing, Briefcase, CheckCheck, CircleCheck, Crown, UserCheck, UserMinus, UsersRound, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
@@ -52,6 +53,7 @@ export function NotificationBell() {
   }, [ouvert])
 
   const nonLues = compteur.data ?? 0
+  useSignalSonore(nonLues, useUtilisateur().preferences?.son_notifications ?? false)
   const libelle = nonLues ? `Notifications : ${nonLues} non lue${nonLues > 1 ? 's' : ''}` : 'Notifications'
 
   return (
@@ -130,4 +132,27 @@ export function NotificationBell() {
       ) : null}
     </div>
   )
+}
+
+/** Petit signal sonore quand le nombre de notifications non lues augmente (préférence de l'utilisateur). */
+function useSignalSonore(nonLues: number, actif: boolean) {
+  const precedent = useRef(nonLues)
+  useEffect(() => {
+    const hausse = nonLues > precedent.current
+    precedent.current = nonLues
+    if (!actif || !hausse || typeof window.AudioContext !== 'function') return
+    try {
+      const contexte = new window.AudioContext()
+      const oscillateur = contexte.createOscillator()
+      const volume = contexte.createGain()
+      oscillateur.frequency.value = 880
+      volume.gain.setValueAtTime(0.06, contexte.currentTime)
+      volume.gain.exponentialRampToValueAtTime(0.0001, contexte.currentTime + 0.35)
+      oscillateur.connect(volume).connect(contexte.destination)
+      oscillateur.start()
+      oscillateur.stop(contexte.currentTime + 0.35)
+    } catch {
+      // Son bloqué par le navigateur : la cloche suffit.
+    }
+  }, [nonLues, actif])
 }

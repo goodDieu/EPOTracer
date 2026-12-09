@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, Download, FileStack, FolderKanban, Handshake, Send, X } from 'lucide-react'
+import { Link } from 'react-router'
 import { Badge, Button, Card, CardBody, EmptyState, PageHeader, Pagination, SearchInput, Tabs, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { ExportMenu } from '@/features/rapports/ExportMenu'
@@ -176,9 +177,11 @@ export function ProjetsSuivisPage() {
             {parraines.data.map((p) => (
               <article key={p.id} aria-label={`Projet ${p.titre}`} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-card">
                 <div>
-                  <h2 className="font-extrabold text-fg">{p.titre}</h2>
+                  <Link to={`/projets/${p.id}`} className="font-extrabold text-fg hover:text-forest hover:underline">
+                    {p.titre}
+                  </Link>
                   <p className="text-xs text-fg-subtle">
-                    Équipe {p.equipe} · {p.departement} · encadré par {p.encadrants.join(', ') || '—'}
+                    {p.relation} · équipe {p.equipe} · {p.departement} · encadré par {p.encadrants.join(', ') || '—'}
                   </p>
                 </div>
                 <div className="flex items-center justify-between text-xs">
@@ -197,6 +200,9 @@ export function ProjetsSuivisPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <Badge icon={<FileStack aria-hidden className="size-3.5" />}>{p.livrables} livrable(s) partagé(s)</Badge>
+                  <Link to={`/projets/${p.id}`} className="text-xs font-bold text-forest hover:underline">
+                    {p.mes_documents ? `${p.mes_documents} document(s) de l'entreprise` : 'Partager un document avec l’équipe'}
+                  </Link>
                   {p.evaluation ? (
                     <Badge tone={p.evaluation.statut === 'Publiée' ? 'success' : 'neutral'}>
                       Évaluation : {p.evaluation.statut}

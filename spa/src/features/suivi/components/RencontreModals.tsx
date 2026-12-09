@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarPlus, CheckCheck, FileCheck2, Save, Send, Undo2 } from 'lucide-react'
+import { CalendarPlus, Trash2, CheckCheck, FileCheck2, Save, Send, Undo2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Alert, Button, Input, Modal, Select, Textarea, useToast } from '@/components/ui'
@@ -297,6 +297,16 @@ export function CompteRenduModal({ rencontre, onClose }: { rencontre: Rencontre;
       enregistrement.mutate({ valeurs, soumettre })
     })
 
+  const abandon = useMutation({
+    mutationFn: () => rencontresApi.supprimerCompteRendu(rencontre.id),
+    onSuccess: (r) => {
+      toast.show(r.message, 'success')
+      rafraichir()
+      onClose()
+    },
+  })
+  const brouillonSupprimable = cr?.statut.code === 'BROUILLON' && cr.versions.length === 0
+
   return (
     <Modal
       open
@@ -305,6 +315,19 @@ export function CompteRenduModal({ rencontre, onClose }: { rencontre: Rencontre;
       onClose={onClose}
       footer={
         <>
+          {brouillonSupprimable ? (
+            <Button
+              variant="ghost"
+              className="mr-auto"
+              loading={abandon.isPending}
+              icon={<Trash2 aria-hidden className="size-4" />}
+              onClick={() => {
+                abandon.mutate()
+              }}
+            >
+              Supprimer le brouillon
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={() => void envoyer(false)()} loading={enregistrement.isPending && !enregistrement.variables.soumettre} icon={<Save aria-hidden className="size-4" />}>
             Enregistrer le brouillon
           </Button>

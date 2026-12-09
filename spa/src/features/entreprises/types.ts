@@ -35,6 +35,8 @@ export interface ProjetParraine {
   livrables: number
   evaluation: { statut: string; note: number | null } | null
   evaluable: boolean
+  relation: string
+  mes_documents: number
 }
 
 export interface Grille {

@@ -93,6 +93,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         groupes.push({
           titre: `Département ${utilisateur.chef_departement.departement}`,
           liens: [
+            { to: '/departement', libelle: 'Filières, classes et règles', icone: Building2 },
             { to: '/equipes-departement', libelle: 'Équipes du département', icone: UsersRound },
             { to: '/validation-sujets', libelle: 'Validation des sujets', icone: ClipboardCheck },
             { to: '/echeances', libelle: 'Échéances', icone: CalendarRange },

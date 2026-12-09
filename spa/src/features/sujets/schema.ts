@@ -16,7 +16,8 @@ export const ficheCompleteSchema = z.object({
 
 export type ErreursFiche = Partial<Record<keyof z.infer<typeof ficheCompleteSchema> | 'departement_id' | 'filiere_id', string>>
 
-export function erreursFiche(valeurs: unknown): ErreursFiche {
+/** Les sujets proposés par une entreprise n'exigent pas de bibliographie. */
+export function erreursFiche(valeurs: unknown, { bibliographieFacultative = false }: { bibliographieFacultative?: boolean } = {}): ErreursFiche {
   const resultat = ficheCompleteSchema.safeParse(valeurs)
   if (resultat.success) return {}
   const erreurs: ErreursFiche = {}
@@ -24,5 +25,6 @@ export function erreursFiche(valeurs: unknown): ErreursFiche {
     const cle = probleme.path[0] as keyof ErreursFiche | undefined
     if (cle && !erreurs[cle]) erreurs[cle] = probleme.message
   }
+  if (bibliographieFacultative) delete erreurs.bibliographies
   return erreurs
 }

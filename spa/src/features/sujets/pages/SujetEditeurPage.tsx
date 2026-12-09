@@ -104,7 +104,8 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
   const brouillon = !sujet || sujet.statut.code === 'BROUILLON'
   const estEtudiant = moi.type_profil.code === 'ETUDIANT'
   const estEntreprise = moi.type_profil.code === 'ENTREPRISE'
-  const erreurs = useMemo(() => erreursFiche(valeurs), [valeurs])
+  const bibliographieFacultative = estEntreprise || sujet?.origine.code === 'ENTREPRISE'
+  const erreurs = useMemo(() => erreursFiche(valeurs, { bibliographieFacultative }), [valeurs, bibliographieFacultative])
   const complete = Object.keys(erreurs).length === 0 && (!estEntreprise || Boolean(valeurs.departement_id))
 
   const sauvegarde = useMutation({
@@ -353,8 +354,9 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                 </div>
               </div>
               <ListeDynamique
-                label="Bibliographies"
-                aide="Une référence par élément, numérotée automatiquement. Format : « Auteurs. Titre, Éditeur, année » ou « Site web : nom – URL ». Au moins deux."
+                label={bibliographieFacultative ? 'Bibliographies (facultatif)' : 'Bibliographies'}
+                minimum={bibliographieFacultative ? 0 : 2}
+                aide={`Une référence par élément, numérotée automatiquement. Format : « Auteurs. Titre, Éditeur, année » ou « Site web : nom – URL ».${bibliographieFacultative ? '' : ' Au moins deux.'}`}
                 placeholder="Messenger, R. Photovoltaic Systems Engineering, CRC Press, 2010."
                 numerotation="crochets"
                 multiligne

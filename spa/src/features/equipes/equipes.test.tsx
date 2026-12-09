@@ -88,7 +88,14 @@ describe('Espace « Mes équipes »', () => {
     const user = userEvent.setup()
     let acceptee = false
     const appels = simulerApi((url) => {
-      if (url.endsWith('/equipes')) return { status: 200, body: { data: acceptee ? [equipe({ je_suis_chef: false })] : [] } }
+      if (url.endsWith('/equipes'))
+        return {
+          status: 200,
+          body: {
+            data: acceptee ? [equipe({ je_suis_chef: false })] : [],
+            meta: { creation: { possible: !acceptee, raison: acceptee ? 'Vous faites déjà partie d’une équipe pour l’année 2025-2026.' : null, annee: '2025-2026' } },
+          },
+        }
       if (url.endsWith('/invitations'))
         return {
           status: 200,
@@ -130,7 +137,11 @@ describe('Espace « Mes équipes »', () => {
         creee = true
         return { status: 201, body: { message: 'Équipe « Les Bâtisseurs » créée. Vous en êtes le chef.', data: equipe() } }
       }
-      if (url.endsWith('/equipes')) return { status: 200, body: { data: creee ? [equipe({ membres: equipe().membres.slice(0, 1), invitations: [] })] : [] } }
+      if (url.endsWith('/equipes'))
+        return {
+          status: 200,
+          body: { data: creee ? [equipe({ membres: equipe().membres.slice(0, 1), invitations: [] })] : [], meta: { creation: { possible: !creee, raison: null, annee: '2025-2026' } } },
+        }
       if (url.endsWith('/equipes/eq-1/invitations')) return { status: 200, body: { message: 'Invitation envoyée à Awa Traoré.', data: equipe() } }
       if (url.endsWith('/invitations')) return { status: 200, body: { data: [] } }
       if (url.includes('/equipes/eq-1/invitables')) return { status: 200, body: { data: [{ id: 'u-awa', libelle: 'Awa Traoré' }] } }
@@ -156,7 +167,8 @@ describe('Espace « Mes équipes »', () => {
   it('une action sensible demande confirmation', async () => {
     const user = userEvent.setup()
     const appels = simulerApi((url) => {
-      if (url.endsWith('/equipes')) return { status: 200, body: { data: [equipe()] } }
+      if (url.endsWith('/equipes'))
+        return { status: 200, body: { data: [equipe()], meta: { creation: { possible: false, raison: 'Vous faites déjà partie d’une équipe pour l’année 2025-2026.', annee: '2025-2026' } } } }
       if (url.endsWith('/invitations')) return { status: 200, body: { data: [] } }
       return { status: 404, body: {} }
     })
@@ -168,5 +180,17 @@ describe('Espace « Mes équipes »', () => {
     await waitFor(() => {
       expect(appels.some((a) => a.url.includes('/membres/'))).toBe(false)
     })
+  })
+
+  it("une équipe d'une année clôturée n'empêche pas d'en créer une nouvelle", async () => {
+    simulerApi((url) => {
+      if (url.endsWith('/equipes')) return { status: 200, body: { data: [equipe({ annee: '2024-2025' })], meta: { creation: { possible: true, raison: null, annee: '2025-2026' } } } }
+      if (url.endsWith('/invitations')) return { status: 200, body: { data: [] } }
+      return { status: 404, body: {} }
+    })
+    rendreComposant(<MesEquipesPage />)
+    expect(await screen.findByRole('button', { name: 'Créer une équipe' })).toBeInTheDocument()
+    expect(screen.getByText(/appartiennent à une année clôturée/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: "Retirer Fatimata Kaboré de l'équipe" })).not.toBeInTheDocument()
   })
 })

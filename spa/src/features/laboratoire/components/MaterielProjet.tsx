@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Boxes, FlaskConical, PackageCheck, PackageSearch, PackageX, Search, TriangleAlert } from 'lucide-react'
+import { Boxes, History, FlaskConical, PackageCheck, PackageSearch, PackageX, Search, TriangleAlert } from 'lucide-react'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Input, SearchInput, Select, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
@@ -280,81 +280,119 @@ function ExplorationStock({ projetId }: { projetId: string }) {
   })
   const composants = stock.data?.data.composants ?? []
   const lots = stock.data?.data.lots ?? []
+  const similaire = useQuery({ queryKey: ['stock-disponible', projetId, 'similaire'], queryFn: () => stockApi.similaire(projetId) })
 
   return (
-    <Card>
-      <CardHeader
-        title={`Stock disponible${stock.data?.meta.laboratoire ? ` · ${stock.data.meta.laboratoire}` : ''}`}
-        description="Réservez ce dont l'équipe a besoin avant d'envisager un achat."
-        icon={<Search aria-hidden className="size-4 text-forest" />}
-      />
-      <CardBody>
-        <div className="mb-4">
-          <SearchInput value={q} onChange={setQ} placeholder="Désignation ou référence" label="Rechercher dans le stock" />
-        </div>
-        {stock.isPending ? (
-          <ChargementPage compact label="Chargement…" />
-        ) : stock.isError ? (
-          <ErreurRequete compact erreur={stock.error} onRessayer={() => void stock.refetch()} />
-        ) : composants.length + lots.length === 0 ? (
-          <EmptyState icon={<Boxes aria-hidden className="size-6" />} title="Rien de disponible pour cette recherche" />
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {lots.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-end gap-3 py-2.5 text-sm">
-                <span className="min-w-0 flex-1">
-                  <strong className="text-fg">{l.modele.designation}</strong>
-                  <span className="block text-xs text-fg-subtle">
-                    Lot · {l.quantite_disponible} disponible(s) · {l.emplacement.nom}
+    <>
+      {similaire.data?.length ? (
+        <Card>
+          <CardHeader
+            title="Utilisé par des projets comparables"
+            description="Matériel remis aux projets antérieurs proches du vôtre (mots clés, projet repris) : une piste avant d'acheter."
+            icon={<History aria-hidden className="size-4 text-forest" />}
+          />
+          <CardBody>
+            <ul className="flex flex-col divide-y divide-border">
+              {similaire.data.map((m) => (
+                <li key={m.modele_id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <strong className="text-fg">{m.designation}</strong>
+                    <span className="block text-xs text-fg-subtle">
+                      {m.reference ? `${m.reference} · ` : ''}utilisé par {m.projets} projet(s)
+                    </span>
                   </span>
-                </span>
-                <div className="w-24">
-                  <Input
-                    placeholder="ex. 10"
-                    id={`qte-${l.id}`}
-                    type="number"
-                    min={1}
-                    max={l.quantite_disponible}
-                    label="Quantité"
-                    value={quantites[l.id] ?? '1'}
-                    onChange={(e) => {
-                      setQuantites((x) => ({ ...x, [l.id]: e.target.value }))
+                  <Badge tone={m.disponible > 0 ? 'success' : 'neutral'}>{m.disponible > 0 ? `${m.disponible} disponible(s)` : 'Indisponible au laboratoire'}</Badge>
+                  {m.disponible > 0 ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setQ(m.designation)
+                      }}
+                    >
+                      Voir dans le stock
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      ) : null}
+      <Card>
+        <CardHeader
+          title={`Stock disponible${stock.data?.meta.laboratoire ? ` · ${stock.data.meta.laboratoire}` : ''}`}
+          description="Réservez ce dont l'équipe a besoin avant d'envisager un achat."
+          icon={<Search aria-hidden className="size-4 text-forest" />}
+        />
+        <CardBody>
+          <div className="mb-4">
+            <SearchInput value={q} onChange={setQ} placeholder="Désignation ou référence" label="Rechercher dans le stock" />
+          </div>
+          {stock.isPending ? (
+            <ChargementPage compact label="Chargement…" />
+          ) : stock.isError ? (
+            <ErreurRequete compact erreur={stock.error} onRessayer={() => void stock.refetch()} />
+          ) : composants.length + lots.length === 0 ? (
+            <EmptyState icon={<Boxes aria-hidden className="size-6" />} title="Rien de disponible pour cette recherche" />
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {lots.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-end gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <strong className="text-fg">{l.modele.designation}</strong>
+                    <span className="block text-xs text-fg-subtle">
+                      Lot · {l.quantite_disponible} disponible(s) · {l.emplacement.nom}
+                    </span>
+                  </span>
+                  <div className="w-24">
+                    <Input
+                      placeholder="ex. 10"
+                      id={`qte-${l.id}`}
+                      type="number"
+                      min={1}
+                      max={l.quantite_disponible}
+                      label="Quantité"
+                      value={quantites[l.id] ?? '1'}
+                      onChange={(e) => {
+                        setQuantites((x) => ({ ...x, [l.id]: e.target.value }))
+                      }}
+                    />
+                  </div>
+                  <Button
+                    size="sm"
+                    loading={reservation.isPending}
+                    onClick={() => {
+                      reservation.mutate({ lot_id: l.id, quantite: Number(quantites[l.id] ?? '1') })
                     }}
-                  />
-                </div>
-                <Button
-                  size="sm"
-                  loading={reservation.isPending}
-                  onClick={() => {
-                    reservation.mutate({ lot_id: l.id, quantite: Number(quantites[l.id] ?? '1') })
-                  }}
-                >
-                  Réserver
-                </Button>
-              </li>
-            ))}
-            {composants.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
-                <span className="min-w-0 flex-1">
-                  <strong className="text-fg">{c.modele.designation}</strong>
-                  <span className="block text-xs text-fg-subtle">
-                    {c.identifiant} · {c.emplacement?.nom}
+                  >
+                    Réserver
+                  </Button>
+                </li>
+              ))}
+              {composants.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <strong className="text-fg">{c.modele.designation}</strong>
+                    <span className="block text-xs text-fg-subtle">
+                      {c.identifiant} · {c.emplacement?.nom}
+                    </span>
                   </span>
-                </span>
-                <Button
-                  size="sm"
-                  loading={reservation.isPending}
-                  onClick={() => {
-                    reservation.mutate({ composant_id: c.id, quantite: 1 })
-                  }}
-                >
-                  Réserver
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
+                  <Button
+                    size="sm"
+                    loading={reservation.isPending}
+                    onClick={() => {
+                      reservation.mutate({ composant_id: c.id, quantite: 1 })
+                    }}
+                  >
+                    Réserver
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
+    </>
   )
 }

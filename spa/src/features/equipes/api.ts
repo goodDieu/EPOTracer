@@ -11,6 +11,11 @@ interface AvecMessage<T> extends Donnee<T> {
 
 export const equipesApi = {
   mesEquipes: async () => (await api.get<Donnee<Equipe[]>>('/equipes')).data,
+  /** Équipes de l'étudiant et possibilité d'en créer une (règles de gestion évaluées par l'API). */
+  mesEquipesEtCreation: async () => {
+    const r = await api.get<Donnee<Equipe[]> & { meta: { creation: { possible: boolean; raison: string | null; annee: string | null } } }>('/equipes')
+    return { equipes: r.data, creation: r.meta.creation }
+  },
   creer: (nom: string, type_projet: string) => api.post<AvecMessage<Equipe>>('/equipes', { nom, type_projet }),
   renommer: async (id: string, nom: string) => (await api.patch<Donnee<Equipe>>(`/equipes/${id}`, { nom })).data,
   dissoudre: (id: string) => api.delete<null>(`/equipes/${id}`),
