@@ -55,6 +55,20 @@ class JournalAuditResource extends JsonResource
             };
         }
 
+        // Actions d'équipe qui concernent une personne précise : on la nomme dans la phrase.
+        $personne = $entree->apres['invite'] ?? $entree->avant['invite'] ?? $entree->avant['membre'] ?? null;
+        if (is_string($personne) && $entree->sujet_libelle !== null) {
+            $phrase = match ($entree->action->value) {
+                'INVITATION_EQUIPE' => "a invité {$personne} dans",
+                'ANNULATION_INVITATION' => "a annulé l'invitation de {$personne} dans",
+                'RETRAIT_MEMBRE' => "a retiré {$personne} de",
+                default => null,
+            };
+            if ($phrase !== null) {
+                return "{$acteur} {$phrase} {$entree->sujet_libelle}";
+            }
+        }
+
         if ($entree->action->sujetImplicite() || $entree->sujet_libelle === null) {
             return "{$acteur} {$entree->action->verbe()}";
         }

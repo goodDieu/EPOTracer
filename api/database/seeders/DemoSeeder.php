@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ActionAudit;
 use App\Enums\RoleEquipe;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutCompte;
@@ -31,6 +32,7 @@ use App\Models\RepresentantEntreprise;
 use App\Models\Utilisateur;
 use App\Notifications\InscriptionEnAttente;
 use App\Notifications\InvitationEquipeRecue;
+use App\Services\JournalAuditService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -114,9 +116,15 @@ class DemoSeeder extends Seeder
                 'type_projet' => $type,
                 'statut' => StatutEquipe::Active,
             ]);
+            $journal = app(JournalAuditService::class);
+            $journal->enregistrer(ActionAudit::CreationEquipe, $chef, $equipe, apres: ['nom' => $nom, 'type_projet' => $type->value]);
             foreach ($membres as $index => $email) {
                 $compte = $comptes->get($email);
                 if ($compte !== null) {
+                    if ($index > 0) {
+                        $journal->enregistrer(ActionAudit::InvitationEquipe, $chef, $equipe, apres: ['invite' => $compte->nom_complet]);
+                        $journal->enregistrer(ActionAudit::AcceptationInvitation, $compte, $equipe);
+                    }
                     MembreEquipe::create([
                         'equipe_id' => $equipe->id, 'etudiant_id' => $compte->id, 'annee_id' => $annee->id,
                         'statut' => StatutMembre::Acceptee, 'role' => $index === 0 ? RoleEquipe::Chef : RoleEquipe::Membre,
@@ -131,6 +139,7 @@ class DemoSeeder extends Seeder
                         'statut' => StatutMembre::EnAttente, 'invite_par_id' => $chef->id,
                     ]);
                     $compte->notify(new InvitationEquipeRecue($equipe, $chef));
+                    $journal->enregistrer(ActionAudit::InvitationEquipe, $chef, $equipe, apres: ['invite' => $compte->nom_complet]);
                 }
             }
         }

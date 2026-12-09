@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutMembre;
 use App\Enums\TypeProfil;
+use App\Http\Resources\Admin\JournalAuditResource;
 use App\Models\AnneeAcademique;
 use App\Models\ChefDepartement;
 use App\Models\Classe;
@@ -12,6 +13,7 @@ use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\Equipe;
 use App\Models\Etudiant;
+use App\Models\JournalAudit;
 use App\Models\MembreEquipe;
 use App\Models\RegleDepartement;
 use App\Models\Utilisateur;
@@ -121,6 +123,10 @@ class EquipesTest extends TestCase
         $this->postJson("/api/v1/equipes/{$equipe}/invitations", ['etudiant_id' => $fatimata->id])->assertStatus(409);
         $this->getJson("/api/v1/equipes/{$equipe}/invitables")->assertOk()->assertJsonCount(0, 'data');
         Notification::assertSentTo($fatimata, InvitationEquipeRecue::class);
+        $this->assertSame(
+            'Étudiant · Amadou Ouedraogo a invité Fatimata Kaboré dans Équipe · Les Bâtisseurs',
+            JournalAuditResource::phrase(JournalAudit::where('action', 'INVITATION_EQUIPE')->firstOrFail()),
+        );
 
         $this->changerDeSession($fatimata);
         $invitation = $this->getJson('/api/v1/invitations')->assertOk()
