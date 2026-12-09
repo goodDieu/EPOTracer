@@ -37,7 +37,7 @@ export function AppShell() {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [replie, setReplie] = useState(lireRepli)
   const groupes = navigationPour(utilisateur)
-  const rubrique = pathname === '/' ? 'Tableau de bord' : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname])
+  const rubrique = pathname === '/' ? 'Tableau de bord' : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname] ?? (pathname.startsWith('/sujets/') ? 'Fiche de sujet' : undefined))
   const espace = utilisateur.chef_departement ? 'Chef de département' : utilisateur.type_profil.libelle
 
   const etablissement = useQuery({
@@ -233,7 +233,7 @@ export function AppShell() {
   )
 }
 
-const TITRES: Record<string, string> = { '/profil': 'Mon profil', '/notifications': 'Notifications' }
+const TITRES: Record<string, string> = { '/profil': 'Mon profil', '/notifications': 'Notifications', '/sujets/nouveau': 'Nouvelle fiche de projet' }
 
 function MenuCompte({ initiales, nom, espace, onDeconnexion }: { initiales: string; nom: string; espace: string; onDeconnexion: () => void }) {
   const [ouvert, setOuvert] = useState(false)

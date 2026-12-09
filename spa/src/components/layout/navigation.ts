@@ -56,9 +56,9 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
           liens: [
             tableauDeBord,
             { to: '/equipes', libelle: 'Mes équipes', icone: UsersRound },
-            { to: '/sujets', libelle: 'Sujets du département', icone: BookOpenText, phase: 4 },
-            { to: '/idees', libelle: 'Mes idées', icone: Lightbulb, phase: 4 },
-            { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History, phase: 5 },
+            { to: '/sujets', libelle: 'Sujets du département', icone: BookOpenText },
+            { to: '/idees', libelle: 'Mes idées', icone: Lightbulb },
+            { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
             { to: '/reunions', libelle: 'Réunions et comptes rendus', icone: CalendarClock, phase: 5 },
             { to: '/listes-achat', libelle: "Listes d'achat", icone: ShoppingCart, phase: 6 },
           ],
@@ -69,11 +69,11 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         {
           liens: [
             tableauDeBord,
-            { to: '/mes-sujets', libelle: 'Mes sujets', icone: NotebookPen, phase: 4 },
-            { to: '/sujets-departement', libelle: 'Sujets du département', icone: Library, phase: 4 },
-            { to: '/equipes-encadrees', libelle: 'Équipes encadrées', icone: GraduationCap, phase: 4 },
+            { to: '/mes-sujets', libelle: 'Mes sujets', icone: NotebookPen },
+            { to: '/sujets-departement', libelle: 'Sujets du département', icone: Library },
+            { to: '/equipes-encadrees', libelle: 'Équipes encadrées', icone: GraduationCap },
             { to: '/reunions', libelle: 'Réunions et comptes rendus', icone: CalendarClock, phase: 5 },
-            { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History, phase: 5 },
+            { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
           ],
         },
       ]
@@ -82,7 +82,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
           titre: `Département ${utilisateur.chef_departement.departement}`,
           liens: [
             { to: '/equipes-departement', libelle: 'Équipes du département', icone: UsersRound },
-            { to: '/validation-sujets', libelle: 'Validation des sujets', icone: ClipboardCheck, phase: 4 },
+            { to: '/validation-sujets', libelle: 'Validation des sujets', icone: ClipboardCheck },
             { to: '/echeances', libelle: 'Échéances', icone: CalendarRange, phase: 5 },
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation, phase: 5 },
             { to: '/depenses-departement', libelle: 'Dépenses du département', icone: Wallet, phase: 6 },
@@ -134,7 +134,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
         {
           liens: [
             tableauDeBord,
-            { to: '/propositions', libelle: 'Propositions de sujets', icone: HandCoins, phase: 7 },
+            { to: '/propositions', libelle: 'Propositions de sujets', icone: HandCoins },
             { to: '/projets-suivis', libelle: 'Projets suivis', icone: FolderKanban, phase: 7 },
             { to: '/documents-partages', libelle: 'Documents partagés', icone: FileStack, phase: 7 },
           ],

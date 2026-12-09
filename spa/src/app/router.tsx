@@ -50,6 +50,39 @@ export const routes: RouteObject[] = [
               },
             ],
           },
+          {
+            path: '/sujets/nouveau',
+            lazy: page(async () => ({ default: (await import('@/features/sujets/pages/SujetEditeurPage')).SujetEditeurPage })),
+          },
+          {
+            path: '/sujets/:id/modifier',
+            lazy: page(async () => ({ default: (await import('@/features/sujets/pages/SujetEditeurPage')).SujetEditeurPage })),
+          },
+          { path: '/sujets/:id', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/SujetDetailPage')).SujetDetailPage })) },
+          { path: '/projets-anterieurs', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ProjetsPages')).ProjetsAnterieursPage })) },
+          {
+            element: <RequireProfil profils={['ETUDIANT']} />,
+            children: [
+              { path: '/sujets', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).CataloguePage })) },
+              { path: '/idees', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).MesIdeesPage })) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={['ENSEIGNANT']} />,
+            children: [
+              { path: '/mes-sujets', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).MesSujetsPage })) },
+              { path: '/sujets-departement', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).SujetsDepartementPage })) },
+              { path: '/equipes-encadrees', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ProjetsPages')).EquipesEncadreesPage })) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={[]} chef />,
+            children: [{ path: '/validation-sujets', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).ValidationSujetsPage })) }],
+          },
+          {
+            element: <RequireProfil profils={['ENTREPRISE']} />,
+            children: [{ path: '/propositions', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ListeSujetsPage')).PropositionsEntreprisePage })) }],
+          },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {

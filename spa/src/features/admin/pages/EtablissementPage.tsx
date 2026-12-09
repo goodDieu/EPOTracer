@@ -8,7 +8,7 @@ import { adminApi } from '../api'
 import type { Etablissement } from '../types'
 
 type Champs = Omit<Etablissement, 'logo_url' | 'annee_ouverte'>
-const CHAMPS = ['nom', 'sigle', 'ministere', 'direction', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'] as const
+const CHAMPS = ['nom', 'sigle', 'ministere', 'secretariat', 'direction', 'direction_adjointe', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'] as const
 
 /** Réglages propres à l'établissement : rien n'est codé en dur, tout se règle ici. */
 export function EtablissementPage() {
@@ -80,7 +80,13 @@ export function EtablissementPage() {
                 <Input id="ministere" label="Ministère de tutelle" hint="Première ligne de l'en-tête des fiches." error={errors.ministere?.message} {...register('ministere')} />
               </div>
               <div className="sm:col-span-2">
-                <Input id="direction" label="Direction" error={errors.direction?.message} {...register('direction')} />
+                <Input id="secretariat" label="Secrétariat" placeholder="Secrétariat Général" error={errors.secretariat?.message} {...register('secretariat')} />
+              </div>
+              <div className="sm:col-span-2">
+                <Input id="direction" label="Direction" placeholder="Direction Générale" error={errors.direction?.message} {...register('direction')} />
+              </div>
+              <div className="sm:col-span-2">
+                <Input id="direction_adjointe" label="Direction adjointe" hint="Dernière ligne avant l'institut sur la fiche de projet." error={errors.direction_adjointe?.message} {...register('direction_adjointe')} />
               </div>
               <Input id="pays" label="Pays" error={errors.pays?.message} {...register('pays')} />
               <Input id="devise" label="Devise nationale" placeholder="Unité - Progrès - Justice" error={errors.devise?.message} {...register('devise')} />

@@ -56,7 +56,9 @@ export interface Etablissement {
   nom: string
   sigle: string | null
   ministere: string | null
+  secretariat: string | null
   direction: string | null
+  direction_adjointe: string | null
   pays: string
   devise: string | null
   ville: string | null
