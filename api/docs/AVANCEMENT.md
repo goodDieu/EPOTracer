@@ -75,3 +75,41 @@ chef : file de validation). 112 routes API au total.
 **Vérifications** : API 126 tests, Pint et Larastan sans erreur ; SPA 34 tests, ESLint et build OK ; parcours vérifiés
 dans le navigateur sans erreur console (étudiante : tableau de bord, réunions, espace projet ; encadrante : examen
 du compte rendu ; chef : échéances, soutenances, signalements). 141 routes API au total.
+
+## Phase 6 — Achats et laboratoire
+
+- Catalogue : catégories hiérarchiques (sans cycle), modèles suivis à l'unité ou par lot, prix indicatif ; emplacements
+  par laboratoire ; composants (identifiant unique, origine, propriété école ou étudiant), lots de consommables et
+  mouvements de stock ; import CSV/XLSX tout-ou-rien ; étiquettes PDF avec code-barres Code 128.
+- Exploration du stock par l'équipe : réservations (durée fixée par le département, expiration planifiée toutes les
+  heures via `reservations:expirer`), annulation motivée par le laboratoire, fin d'exploration ou « aucun achat
+  nécessaire ». Le chef de département rattache le projet à un laboratoire.
+- Listes d'achat : prix unitaire obligatoire, total de ligne et total de liste ; liste principale puis complémentaires ;
+  soumission au CSAF dans le respect de l'échéance.
+- CSAF : budget de chaque équipe (historique motivé, jamais sous les montants engagés), amendement tracé (avant/après),
+  décision ligne par ligne (quantité accordée, refus motivé) avec contrôle du budget restant, rejet motivé, transmission
+  au laboratoire, rapports d'approvisionnement.
+- Laboratoire : commande, réception au prix réel (le matériel entre en stock et est réservé au projet acheteur) ou
+  indisponibilité, rapport ; bon de remise des réservations, vérification ligne par ligne, alternatives, achats
+  personnels de l'étudiant, accusé de réception de chaque membre, confirmation par le chef d'équipe ; restitution
+  composant par composant (réintégré, prototype conservé, rebut, rendu au propriétaire) après la passation confirmée ;
+  la publication exige la restitution.
+- Inventaires physiques : « non compté » distinct de « 0 », clôture impossible tant qu'une ligne reste à compter,
+  régularisation des écarts ; ajustements de lot motivés ; défauts signalés par les étudiants et traités.
+- Matériel emprunté des équipes encadrées (enseignant) ; dépenses du département (chef).
+- Concurrence : verrous de ligne (`lockForUpdate`) et verrous consultatifs PostgreSQL sur le stock, les lots, le budget
+  et l'inventaire ; contraintes (réservation sur composant XOR lot, une affectation en cours par composant, un bon en
+  préparation et un inventaire en cours au plus).
+- Tableau de bord : dépense réelle (étudiant : son projet ; chef : tout le département ; CSAF : l'établissement) et taux
+  de réemploi alimentés ; cartes du CSAF (listes à traiter, budgets) et du laboratoire (stock, prêts, défauts).
+- Jeu de démo : stock du LEE, composants déjà utilisés par le projet antérieur (réemploi), budgets, réservations et
+  liste d'achat soumise de Solaire Connect.
+
+**Nouvelles routes** : `stock/*` (catalogue, catégories, modèles, composants, import, étiquettes, lots), `inventaires`,
+`defauts`, `approvisionnements`, `lignes-approvisionnement/{id}`, `reservations`, `projets/{id}/reservations|fin-exploration|aucun-achat|laboratoire|materiel|stock-disponible|listes-achat|budget|remise|restitution`,
+`listes-achat/*`, `lignes-achat/{id}`, `budgets`, `equipes/{id}/budget`, `departement/depenses`,
+`rapports-approvisionnement`, `remises/*`, `lignes-remise/{id}/*`, `alternatives/{id}/reponse`, `materiel-emprunte`.
+
+**Vérifications** : API 130 tests (1 256 assertions), Pint et Larastan sans erreur ; SPA 36 tests, ESLint et build OK ;
+parcours complet vérifié dans le navigateur sans erreur console (étudiante, CSAF : validation et transmission,
+laboratoire : réception, rapport et bon de remise, chef : dépenses). 212 routes API au total.

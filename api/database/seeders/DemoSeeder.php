@@ -2,14 +2,22 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Achats\GestionAchats;
+use App\Actions\Laboratoire\GestionReservations;
+use App\Actions\Laboratoire\GestionStock;
 use App\Actions\Suivi\GestionRencontres;
 use App\Actions\Suivi\GestionSuivi;
 use App\Actions\Sujets\GestionSujets;
 use App\Enums\ActionAudit;
+use App\Enums\EtatComposant;
 use App\Enums\ModeAffectation;
+use App\Enums\ModeSuivi;
 use App\Enums\NatureEcheance;
+use App\Enums\OrigineComposant;
+use App\Enums\ProprieteComposant;
 use App\Enums\RoleEncadrement;
 use App\Enums\RoleEquipe;
+use App\Enums\StatutAffectation;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutCompte;
 use App\Enums\StatutDemandeEntreprise;
@@ -18,16 +26,22 @@ use App\Enums\StatutMembre;
 use App\Enums\StatutProjet;
 use App\Enums\StatutSujet;
 use App\Enums\TypeDocument;
+use App\Enums\TypeEmplacement;
+use App\Enums\TypeListe;
 use App\Enums\TypeProfil;
 use App\Enums\TypeProjet;
 use App\Models\Administrateur;
+use App\Models\Affectation;
 use App\Models\AnneeAcademique;
+use App\Models\CategorieComposant;
 use App\Models\ChefDepartement;
 use App\Models\Classe;
+use App\Models\Composant;
 use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
 use App\Models\Document;
 use App\Models\Echeance;
+use App\Models\Emplacement;
 use App\Models\Encadrement;
 use App\Models\Enseignant;
 use App\Models\Entreprise;
@@ -38,7 +52,9 @@ use App\Models\EtudiantAutorise;
 use App\Models\Filiere;
 use App\Models\Institut;
 use App\Models\Laboratoire;
+use App\Models\Lot;
 use App\Models\MembreEquipe;
+use App\Models\ModeleComposant;
 use App\Models\Projet;
 use App\Models\RegleDepartement;
 use App\Models\RepresentantEntreprise;
@@ -98,6 +114,87 @@ class DemoSeeder extends Seeder
         $this->equipes($departements);
         $this->sujets($departements);
         $this->suivi($departements);
+        $this->achats($laboratoires);
+    }
+
+    /**
+     * Stock des laboratoires, matériel déjà utilisé par le projet antérieur (réemploi), budgets des équipes,
+     * réservations de Solaire Connect et sa liste d'achat soumise au CSAF.
+     *
+     * @param  array<string, Laboratoire>  $laboratoires
+     */
+    private function achats(array $laboratoires): void
+    {
+        if (Emplacement::exists()) {
+            return;
+        }
+        $stock = app(GestionStock::class);
+        $paul = Utilisateur::where('email', 'labo@epotracer.local')->firstOrFail();
+        $armoire = $stock->creerEmplacement($laboratoires['LEE']->id, 'Armoire A', TypeEmplacement::StockCourant, 'Cartes et capteurs.', $paul);
+        $tiroir = $stock->creerEmplacement($laboratoires['LEE']->id, 'Tiroirs consommables', TypeEmplacement::StockCourant, null, $paul);
+        $anciens = $stock->creerEmplacement($laboratoires['LEE']->id, 'Entrepôt des anciens projets', TypeEmplacement::EntrepotAnciens, null, $paul);
+        $stock->creerEmplacement($laboratoires['LABINFO']->id, 'Salle serveurs', TypeEmplacement::Atelier, null, $paul);
+        $cartes = $stock->enregistrerCategorie(null, ['libelle' => 'Cartes de développement'], $paul);
+        $capteurs = $stock->enregistrerCategorie(null, ['libelle' => 'Capteurs'], $paul);
+        $passifs = $stock->enregistrerCategorie(null, ['libelle' => 'Composants passifs'], $paul);
+        $modele = fn (CategorieComposant $c, string $designation, ?string $reference, ?int $prix, ModeSuivi $suivi): ModeleComposant => $stock->enregistrerModele(null,
+            ['categorie_id' => $c->id, 'designation' => $designation, 'reference' => $reference, 'prix_indicatif' => $prix, 'mode_suivi' => $suivi], $paul);
+        $arduino = $modele($cartes, 'Arduino Uno R3', 'ARD-UNO-R3', 9000, ModeSuivi::Unitaire);
+        $esp = $modele($cartes, 'ESP32 DevKit V1', 'ESP32-DEVKIT', 6500, ModeSuivi::Unitaire);
+        $dht = $modele($capteurs, 'Capteur DHT22', 'DHT22', 4000, ModeSuivi::Unitaire);
+        $modele($capteurs, 'Capteur de courant INA219', 'INA219', 2500, ModeSuivi::Unitaire);
+        $resistance = $modele($passifs, 'Résistance 10 kΩ', 'R-10K', 25, ModeSuivi::ParLot);
+        $fils = $modele($passifs, 'Fils de connexion mâle-mâle', 'JMP-MM', 50, ModeSuivi::ParLot);
+        foreach ([[$arduino, $armoire, 4], [$esp, $armoire, 3], [$dht, $armoire, 2]] as [$m, $e, $n]) {
+            for ($i = 0; $i < $n; $i++) {
+                $stock->enregistrerComposant(['modele_id' => $m->id, 'emplacement_id' => $e->id, 'origine' => 'ACHAT_ECOLE', 'date_acquisition' => '2024-10-15'], $paul);
+            }
+        }
+        $stock->entreeLot($resistance->id, $tiroir->id, 500, 'Stock initial.', $paul);
+        $stock->entreeLot($fils->id, $tiroir->id, 200, 'Stock initial.', $paul);
+
+        // Le projet antérieur a utilisé un ESP32 et un DHT22, rendus en bon état : ils pourront être réemployés.
+        $station = Projet::where('titre', 'Station météo connectée à faible coût')->first();
+        if ($station !== null) {
+            $station->forceFill(['laboratoire_id' => $laboratoires['LEE']->id])->save();
+            foreach ([$esp, $dht] as $m) {
+                $composant = Composant::create(['modele_id' => $m->id, 'emplacement_id' => $anciens->id, 'identifiant' => $stock->nouvelIdentifiant(),
+                    'etat' => EtatComposant::Disponible, 'propriete' => ProprieteComposant::Ecole, 'origine' => OrigineComposant::AchatEcole, 'date_acquisition' => '2024-11-20']);
+                Affectation::create(['composant_id' => $composant->id, 'projet_id' => $station->id, 'remis_le' => '2024-12-02 10:00:00', 'restitue_le' => '2025-07-01 10:00:00', 'statut' => StatutAffectation::Cloturee]);
+            }
+        }
+
+        // Budgets fixés par le CSAF.
+        $mariam = Utilisateur::where('email', 'csaf@epotracer.local')->firstOrFail();
+        $achats = app(GestionAchats::class);
+        foreach (Equipe::whereHas('projet')->with('annee')->get() as $equipe) {
+            if ($equipe->annee->statut === StatutAnnee::Ouverte) {
+                $achats->definirBudget($equipe, 75000, 'Dotation PFA de l\'année.', $mariam);
+            }
+        }
+
+        // Solaire Connect : laboratoire, réservations (dont un ESP32 réemployé), liste d'achat soumise.
+        $projet = Projet::where('titre', 'like', 'Système intelligent%')->first();
+        $aicha = Utilisateur::where('email', 'aicha.sawadogo@etu.epo.bf')->first();
+        $issouf = Utilisateur::where('email', 'enseignant@epotracer.local')->firstOrFail();
+        if ($projet === null || $aicha === null) {
+            return;
+        }
+        $reservations = app(GestionReservations::class);
+        $reservations->affecterLaboratoire($projet, $laboratoires['LEE'], $issouf);
+        $espAncien = Composant::where('modele_id', $esp->id)->where('emplacement_id', $anciens->id)->firstOrFail();
+        $reservations->reserver($projet->refresh(), ['composant_id' => $espAncien->id, 'quantite' => 1], $aicha);
+        $reservations->reserver($projet->refresh(), ['lot_id' => Lot::where('modele_id', $resistance->id)->value('id'), 'quantite' => 20], $aicha);
+        $reservations->terminerExploration($projet->refresh(), $aicha);
+        $liste = $achats->creerListe($projet->refresh(), TypeListe::Principale, $aicha);
+        foreach ([
+            ['designation' => 'Pyranomètre SP-110', 'quantite_demandee' => 1, 'prix_unitaire' => 38000, 'justification' => 'Mesure de l\'ensoleillement reçu par le panneau.'],
+            ['designation' => 'Capteur de courant INA219', 'quantite_demandee' => 2, 'prix_unitaire' => 2500, 'justification' => 'Mesure du courant produit.'],
+            ['designation' => 'Panneau solaire 20 W', 'quantite_demandee' => 1, 'prix_unitaire' => 22000, 'justification' => 'Banc d\'essai.'],
+        ] as $ligne) {
+            $achats->enregistrerLigne($liste, null, $ligne);
+        }
+        $achats->soumettre($liste->refresh(), $aicha);
     }
 
     /**
@@ -418,7 +515,7 @@ class DemoSeeder extends Seeder
         $paul = $this->compte('labo@epotracer.local', 'Zongo', 'Paul', TypeProfil::ResponsableLaboratoire);
         $rasmane = $this->compte('rasmane.nikiema@epo.bf', 'Nikiéma', 'Rasmané', TypeProfil::ResponsableLaboratoire);
         $laboratoires['LABINFO']->responsables()->syncWithoutDetaching([$paul->id]);
-        $laboratoires['LEE']->responsables()->syncWithoutDetaching([$rasmane->id]);
+        $laboratoires['LEE']->responsables()->syncWithoutDetaching([$rasmane->id, $paul->id]);
     }
 
     /**

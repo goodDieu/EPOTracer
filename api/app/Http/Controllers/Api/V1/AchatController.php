@@ -50,7 +50,8 @@ class AchatController extends Controller
         $enAttente = (int) ListeAchat::where('projet_id', $projet->id)->where('statut', StatutListe::Soumise)->sum('total_estime');
 
         return response()->json(['data' => [
-            'budget' => $budget?->montant, 'engage' => $engage, 'depense_reelle' => $reel, 'en_attente' => $enAttente,
+            'budget' => $budget?->montant, 'engage' => $engage, 'depense_reelle' => $reel, 'depense_ecole' => $ecole,
+            'achats_personnels' => $reel - $ecole, 'en_attente' => $enAttente,
             'restant' => $budget === null ? null : $budget->montant - $engage,
             'depassement' => $budget !== null && $ecole > $budget->montant ? $ecole - $budget->montant : 0,
         ]]);
