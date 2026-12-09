@@ -200,7 +200,13 @@ php artisan queue:work
 php artisan app:test-mail vous@exemple.bf
 ```
 
-`app:test-mail` envoie immédiatement un e-mail de test. La commande affiche la configuration, sans la clé,
+> **Important :** `queue:work` garde en mémoire la configuration et le code chargés à son démarrage.
+> Après toute modification du `.env` ou toute mise à jour du code, lancez `php artisan queue:restart`,
+> puis relancez `php artisan queue:work` s'il ne tourne pas sous un superviseur. Sinon, les e-mails
+> continuent de partir avec l'ancienne configuration, par exemple vers `storage/logs/laravel.log`.
+
+`app:test-mail` envoie immédiatement un e-mail de test, sans passer par la file : un test réussi ne
+garantit donc pas que le worker de la file utilise déjà la nouvelle configuration. La commande affiche la configuration, sans la clé,
 puis la réussite ou l'erreur SMTP, accompagnée d'un conseil : identifiants refusés, expéditeur non vérifié,
 serveur injoignable ou problème de chiffrement. L'administrateur dispose du même test dans
 **Établissement > Tester l'envoi d'e-mail**. Ce test est limité à 5 envois par 10 minutes et inscrit au
