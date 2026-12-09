@@ -1,0 +1,142 @@
+import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ImageUp, Landmark, Mail, Save } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { Alert, Button, Card, CardBody, CardHeader, FileDropzone, Input, PageHeader, Spinner, useToast } from '@/components/ui'
+import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
+import { adminApi } from '../api'
+import type { Etablissement } from '../types'
+
+type Champs = Omit<Etablissement, 'logo_url' | 'annee_ouverte'>
+const CHAMPS = ['nom', 'sigle', 'ministere', 'direction', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'] as const
+
+/** Réglages propres à l'établissement : rien n'est codé en dur, tout se règle ici. */
+export function EtablissementPage() {
+  const toast = useToast()
+  const client = useQueryClient()
+  const [logo, setLogo] = useState<File | null>(null)
+  const etablissement = useQuery({ queryKey: ['etablissement'], queryFn: () => adminApi.etablissement() })
+  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Champs>()
+
+  useEffect(() => {
+    if (etablissement.data) {
+      reset(Object.fromEntries(CHAMPS.map((c) => [c, etablissement.data[c] ?? ''])))
+    }
+  }, [etablissement.data, reset])
+
+  const enregistrement = useMutation({
+    mutationFn: (v: Champs) => adminApi.modifierEtablissement(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === '' ? null : x]))),
+    onSuccess: (d) => {
+      client.setQueryData(['etablissement'], d)
+      toast.show('Réglages enregistrés.', 'success')
+    },
+    onError: (e) => {
+      appliquerErreursChamps(e, setError, [...CHAMPS])
+    },
+  })
+
+  const envoiLogo = useMutation({
+    mutationFn: (f: File) => adminApi.televerserLogo(f),
+    onSuccess: (d) => {
+      client.setQueryData(['etablissement'], d)
+      setLogo(null)
+      toast.show('Logo mis à jour.', 'success')
+    },
+  })
+
+  if (etablissement.isPending) return <Spinner label="Chargement…" />
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <PageHeader
+        title="Établissement"
+        description="Ces informations figurent sur les fiches de projet, les exports PDF et les e-mails envoyés."
+        icon={<Landmark aria-hidden className="size-5" />}
+      />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader title="Identité et en-tête officiel" icon={<Landmark aria-hidden className="size-4 text-primary-600" />} />
+          <CardBody>
+            <form
+              id="formulaire-etablissement"
+              noValidate
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              onSubmit={handleSubmit((v) => {
+                enregistrement.mutate(v)
+              })}
+            >
+              {enregistrement.isError && !Object.keys(errors).length ? (
+                <div className="sm:col-span-2">
+                  <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert>
+                </div>
+              ) : null}
+              <div className="sm:col-span-2">
+                <Input id="nom" label="Nom de l'établissement" error={errors.nom?.message} {...register('nom')} />
+              </div>
+              <Input id="sigle" label="Sigle" placeholder="EPO" error={errors.sigle?.message} {...register('sigle')} />
+              <Input id="ville" label="Ville" error={errors.ville?.message} {...register('ville')} />
+              <div className="sm:col-span-2">
+                <Input id="ministere" label="Ministère de tutelle" hint="Première ligne de l'en-tête des fiches." error={errors.ministere?.message} {...register('ministere')} />
+              </div>
+              <div className="sm:col-span-2">
+                <Input id="direction" label="Direction" error={errors.direction?.message} {...register('direction')} />
+              </div>
+              <Input id="pays" label="Pays" error={errors.pays?.message} {...register('pays')} />
+              <Input id="devise" label="Devise nationale" placeholder="Unité - Progrès - Justice" error={errors.devise?.message} {...register('devise')} />
+              <Input
+                id="email_expediteur"
+                type="email"
+                label="E-mail d'expédition"
+                icon={<Mail aria-hidden className="size-4" />}
+                error={errors.email_expediteur?.message}
+                {...register('email_expediteur')}
+              />
+              <Input id="nom_expediteur" label="Nom d'expédition" error={errors.nom_expediteur?.message} {...register('nom_expediteur')} />
+              <div className="flex justify-end sm:col-span-2">
+                <Button type="submit" loading={enregistrement.isPending} icon={<Save aria-hidden className="size-4" />}>
+                  Enregistrer
+                </Button>
+              </div>
+            </form>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Logo" icon={<ImageUp aria-hidden className="size-4 text-primary-600" />} />
+          <CardBody className="flex flex-col gap-4">
+            <div className="flex justify-center">
+              <img
+                src={etablissement.data?.logo_url ?? '/logo_epo.jpeg'}
+                alt={`Logo actuel de ${etablissement.data?.nom ?? "l'établissement"}`}
+                className="size-28 rounded-2xl border border-border object-contain"
+              />
+            </div>
+            <FileDropzone
+              accept="image/png,image/jpeg,image/webp"
+              label="Choisir un nouveau logo"
+              hint="PNG, JPEG ou WebP · 2 Mo au plus"
+              fichier={logo}
+              onFichier={setLogo}
+            />
+            {envoiLogo.isError ? <Alert tone="danger">{messageErreur(envoiLogo.error)}</Alert> : null}
+            <Button
+              disabled={!logo}
+              loading={envoiLogo.isPending}
+              icon={<ImageUp aria-hidden className="size-4" />}
+              onClick={() => {
+                if (logo) envoiLogo.mutate(logo)
+              }}
+            >
+              Mettre à jour le logo
+            </Button>
+            {etablissement.data?.annee_ouverte ? (
+              <p className="text-center text-xs text-fg-muted">Année universitaire ouverte : {etablissement.data.annee_ouverte}</p>
+            ) : (
+              <Alert tone="warning">Aucune année universitaire n'est ouverte. Ouvrez-en une dans « Organisation ».</Alert>
+            )}
+          </CardBody>
+        </Card>
+      </div>
+    </div>
+  )
+}
