@@ -34,6 +34,7 @@ class SessionTest extends TestCase
             ->assertJsonPath('data.nom_complet', 'Amadou Ouedraogo')
             ->assertJsonPath('data.statut.code', 'ACTIF')
             ->assertJsonPath('data.email_verifie', true)
+            ->assertJsonPath('data.chef_departement', null)
             ->assertJsonMissingPath('data.password')
             ->assertJsonMissingPath('data.remember_token');
     }

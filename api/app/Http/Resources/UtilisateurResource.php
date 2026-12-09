@@ -34,6 +34,11 @@ class UtilisateurResource extends JsonResource
             'email_verifie' => $this->hasVerifiedEmail(),
             'doit_changer_mot_de_passe' => $this->doitChangerMotDePasse(),
             'derniere_connexion' => $this->derniere_connexion?->toIso8601String(),
+            // Fonction de chef de département (menus et écrans supplémentaires).
+            'chef_departement' => $this->chefferie ? [
+                'departement_id' => $this->chefferie->departement_id,
+                'departement' => $this->chefferie->departement->nom,
+            ] : null,
         ];
     }
 }
