@@ -39,8 +39,9 @@ final class AnalyseurImport
         $existantsParEmail = EtudiantAutorise::whereIn('email', array_map(fn ($l) => mb_strtolower($l['email']), $lignes))
             ->get(['ine', 'email'])->keyBy('email');
 
-        $departements = Departement::all(['id', 'nom'])->keyBy(fn (Departement $d): string => $this->cle($d->nom));
-        $instituts = Institut::all(['id', 'nom'])->keyBy(fn (Institut $i): string => $this->cle($i->nom));
+        // Un département ou un institut est reconnu par son nom ou par son code (« GI », « IGIT »…).
+        $departements = Departement::all(['id', 'nom', 'code'])->flatMap(fn (Departement $d): array => [$this->cle($d->nom) => $d, $this->cle($d->code) => $d]);
+        $instituts = Institut::all(['id', 'nom', 'code'])->flatMap(fn (Institut $i): array => [$this->cle($i->nom) => $i, $this->cle($i->code) => $i]);
         $classes = Classe::all(['id', 'departement_id', 'nom'])->keyBy(fn (Classe $c): string => $c->departement_id.'|'.$this->cle($c->nom));
 
         $vusIne = [];

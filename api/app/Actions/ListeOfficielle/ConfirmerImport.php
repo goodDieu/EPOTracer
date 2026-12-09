@@ -103,7 +103,7 @@ class ConfirmerImport
     private function institut(string $nom): Institut
     {
         $cle = $this->analyseur->cle($nom);
-        $existant = Institut::all()->first(fn (Institut $i): bool => $this->analyseur->cle($i->nom) === $cle);
+        $existant = Institut::all()->first(fn (Institut $i): bool => in_array($cle, [$this->analyseur->cle($i->nom), $this->analyseur->cle($i->code)], true));
 
         return $existant ?? Institut::create(['nom' => $nom, 'code' => $this->code($nom, 'instituts')]);
     }
@@ -114,7 +114,7 @@ class ConfirmerImport
     private function departement(string $nom, ?Institut $institut, array &$bilan): Departement
     {
         $cle = $this->analyseur->cle($nom);
-        $existant = Departement::all()->first(fn (Departement $d): bool => $this->analyseur->cle($d->nom) === $cle);
+        $existant = Departement::all()->first(fn (Departement $d): bool => in_array($cle, [$this->analyseur->cle($d->nom), $this->analyseur->cle($d->code)], true));
         if ($existant !== null) {
             return $existant;
         }

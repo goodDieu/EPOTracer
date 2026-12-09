@@ -9,6 +9,7 @@ use App\Models\Departement;
 use App\Models\Etudiant;
 use App\Models\EtudiantAutorise;
 use App\Models\ImportEtudiants;
+use App\Models\Institut;
 use App\Models\Utilisateur;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -96,6 +97,24 @@ class ListeOfficielleTest extends TestCase
             ->assertJsonPath('data.resume.departements_a_creer', [])
             ->assertJsonPath('data.lignes.1.ine', 'N05555555555')
             ->assertJsonPath('data.lignes.0.ligne', 2);
+    }
+
+    public function test_un_departement_ou_institut_est_reconnu_par_son_code(): void
+    {
+        $this->connecterAdmin();
+        $institut = Institut::create(['nom' => 'Institut du Génie Informatique et Télécommunications', 'code' => 'IGIT']);
+        Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI', 'institut_id' => $institut->id]);
+
+        $csv = "institut;departement;classe;INE;email\nIGIT;gi;CI1 GI;N01111111111;a@exemple.bf\n";
+
+        $id = $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => UploadedFile::fake()->createWithContent('liste.csv', $csv)])
+            ->assertCreated()
+            ->assertJsonPath('data.resume.instituts_a_creer', [])
+            ->assertJsonPath('data.resume.departements_a_creer', [])
+            ->json('data.id');
+
+        $this->postJson("/api/v1/admin/etudiants-autorises/imports/{$id}/confirmer")->assertOk()->assertJsonPath('data.departements_crees', 0);
+        $this->assertDatabaseCount('instituts', 1);
     }
 
     public function test_import_excel(): void
