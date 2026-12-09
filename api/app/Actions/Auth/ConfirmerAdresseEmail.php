@@ -14,6 +14,7 @@ use App\Models\Utilisateur;
 use App\Notifications\CompteActive;
 use App\Notifications\DemandeCompteEntrepriseRecue;
 use App\Notifications\InscriptionEnAttente;
+use App\Notifications\InscriptionEnregistree;
 use App\Services\JournalAuditService;
 use App\Services\NotifieurAdministration;
 use Illuminate\Auth\Events\Verified;
@@ -71,6 +72,7 @@ class ConfirmerAdresseEmail
             $this->journal->enregistrer(ActionAudit::ActivationAutomatique, null, $utilisateur, avant: $avant, apres: ['statut' => StatutCompte::Actif->value]);
             $utilisateur->notify(new CompteActive);
         } elseif ($utilisateur->statut === StatutCompte::EnAttenteActivation) {
+            $utilisateur->notify(new InscriptionEnregistree);
             $this->signalerAttente($utilisateur);
         }
 

@@ -5,7 +5,9 @@ namespace App\Actions\Auth;
 use App\Enums\ActionAudit;
 use App\Enums\CodeErreur;
 use App\Exceptions\ApiException;
+use App\Http\Controllers\Api\V1\SessionsController;
 use App\Models\Utilisateur;
+use App\Notifications\MotDePasseModifie;
 use App\Services\JournalAuditService;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Password;
@@ -31,6 +33,7 @@ class ReinitialiserMotDePasse
 
                 event(new PasswordReset($utilisateur));
                 $this->journal->enregistrer(ActionAudit::ReinitialisationMotDePasse, $utilisateur, $utilisateur);
+                $utilisateur->notify(new MotDePasseModifie(now()->toIso8601String(), request()->ip(), SessionsController::appareil((string) request()->userAgent())));
             },
         );
 

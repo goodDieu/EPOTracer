@@ -30,6 +30,11 @@ class SujetNotification extends NotificationInterne
         return $this->lienNotification;
     }
 
+    protected function objetCourriel(): string
+    {
+        return $this->titreNotification.' : « '.mb_strimwidth($this->sujet->titre, 0, 70, '…').' »';
+    }
+
     protected function icone(): string
     {
         return 'book-open-text';

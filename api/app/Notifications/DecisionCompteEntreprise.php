@@ -4,34 +4,28 @@ namespace App\Notifications;
 
 use App\Enums\StatutDemandeEntreprise;
 use App\Models\DemandeCompteEntreprise;
-use App\Models\Utilisateur;
+use App\Support\Courriels\Courriel;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class DecisionCompteEntreprise extends Notification
+/** Décision sur une demande de compte partenaire, envoyée au représentant de l'entreprise. */
+class DecisionCompteEntreprise extends CourrielTransactionnel
 {
     public function __construct(public readonly DemandeCompteEntreprise $demande) {}
 
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
+    public function toMail(object $notifiable): MailMessage
     {
-        return ['mail'];
-    }
-
-    public function toMail(Utilisateur $notifiable): MailMessage
-    {
-        $message = (new MailMessage)->greeting('Bonjour '.$notifiable->prenom.',')->salutation('L\'équipe EPOTracer');
+        $entreprise = $this->demande->entreprise->raison_sociale;
 
         if ($this->demande->statut === StatutDemandeEntreprise::Validee) {
-            return $message->subject('EPOTracer — Compte partenaire validé')
-                ->line('Le compte de '.$this->demande->entreprise->raison_sociale.' a été validé. Vous pouvez vous connecter.')
-                ->action('Se connecter', config('app.frontend_url').'/connexion');
+            return Courriel::nouveau($notifiable, 'Compte partenaire validé : '.$entreprise, 'Bienvenue')
+                ->line('Le compte partenaire de '.$entreprise.' a été validé. Vous pouvez dès maintenant vous connecter à EPOTracer.')
+                ->line('Vous pourrez proposer des sujets de projets tutorés, parrainer des projets et suivre l\'avancement des équipes.')
+                ->action('Se connecter', Courriel::lien('/connexion'));
         }
 
-        return $message->subject('EPOTracer — Demande de compte partenaire')
-            ->line('Votre demande de compte pour '.$this->demande->entreprise->raison_sociale.' n\'a pas été retenue.')
-            ->line('Motif : '.($this->demande->motif_refus ?? 'non précisé'));
+        return Courriel::nouveau($notifiable, 'Votre demande de compte partenaire')
+            ->line('Votre demande de compte partenaire pour '.$entreprise.' n\'a pas été retenue.')
+            ->line('Motif : '.($this->demande->motif_refus ?: 'non précisé').'.')
+            ->line('Pour toute question, rapprochez-vous du département concerné.');
     }
 }

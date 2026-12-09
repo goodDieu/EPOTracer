@@ -3,20 +3,12 @@
 namespace App\Notifications;
 
 use App\Models\Utilisateur;
+use App\Support\Courriels\Courriel;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
 
-class VerificationAdresseEmail extends Notification
+class VerificationAdresseEmail extends CourrielTransactionnel
 {
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
-    }
-
     public function url(Utilisateur $notifiable): string
     {
         return URL::temporarySignedRoute('v1.auth.verify-email', now()->addMinutes(60 * 24), [
@@ -25,14 +17,14 @@ class VerificationAdresseEmail extends Notification
         ]);
     }
 
-    public function toMail(Utilisateur $notifiable): MailMessage
+    public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject('EPOTracer — Confirmez votre adresse e-mail')
-            ->greeting('Bonjour '.$notifiable->prenom.',')
-            ->line('Merci de confirmer votre adresse e-mail pour finaliser la création de votre compte EPOTracer.')
+        assert($notifiable instanceof Utilisateur);
+
+        return Courriel::nouveau($notifiable, 'Confirmez votre adresse e-mail')
+            ->line('Merci pour votre inscription sur EPOTracer. Il reste une étape : confirmer que l\'adresse '.$notifiable->email.' est bien la vôtre.')
             ->action('Confirmer mon adresse', $this->url($notifiable))
-            ->line('Ce lien est valable 24 heures.')
-            ->salutation('L\'équipe EPOTracer');
+            ->line('Ce lien est valable 24 heures. Passé ce délai, demandez un nouveau lien depuis la page de connexion.')
+            ->line('Si vous n\'avez pas créé de compte, ignorez ce message : aucun compte ne sera activé sans confirmation.');
     }
 }

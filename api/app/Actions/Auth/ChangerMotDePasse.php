@@ -3,7 +3,9 @@
 namespace App\Actions\Auth;
 
 use App\Enums\ActionAudit;
+use App\Http\Controllers\Api\V1\SessionsController;
 use App\Models\Utilisateur;
+use App\Notifications\MotDePasseModifie;
 use App\Services\JournalAuditService;
 
 class ChangerMotDePasse
@@ -21,6 +23,7 @@ class ChangerMotDePasse
         request()->session()->regenerate();
 
         $this->journal->enregistrer(ActionAudit::ChangementMotDePasse, $utilisateur, $utilisateur);
+        $utilisateur->notify(new MotDePasseModifie(now()->toIso8601String(), request()->ip(), SessionsController::appareil((string) request()->userAgent())));
 
         return $utilisateur;
     }

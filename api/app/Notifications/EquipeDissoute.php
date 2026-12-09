@@ -28,6 +28,16 @@ class EquipeDissoute extends NotificationInterne
         return 'users-round';
     }
 
+    protected function objetCourriel(): string
+    {
+        return 'L\'équipe « '.$this->equipe->nom.' » a été dissoute';
+    }
+
+    protected function lignesCourriel(object $notifiable): array
+    {
+        return [$this->message(), 'Vous pouvez rejoindre une autre équipe ou en créer une nouvelle depuis « Mes équipes ».'];
+    }
+
     protected function categorie(): string
     {
         return 'information';

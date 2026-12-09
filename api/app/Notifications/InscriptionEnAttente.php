@@ -19,6 +19,11 @@ class InscriptionEnAttente extends NotificationInterne
         return $this->compte->libelleAudit().' a confirmé son adresse e-mail mais ne figure pas dans la liste officielle. Vérifiez puis activez le compte.';
     }
 
+    protected function objetCourriel(): string
+    {
+        return 'Compte à activer : '.$this->compte->nom_complet;
+    }
+
     protected function lien(): string
     {
         return '/utilisateurs?statut=EN_ATTENTE_ACTIVATION';

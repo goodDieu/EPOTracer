@@ -28,6 +28,11 @@ class RetraitEquipe extends NotificationInterne
         return 'user-minus';
     }
 
+    protected function objetCourriel(): string
+    {
+        return 'Vous ne faites plus partie de l\'équipe « '.$this->equipe->nom.' »';
+    }
+
     protected function categorie(): string
     {
         return 'information';

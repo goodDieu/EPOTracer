@@ -29,6 +29,18 @@ class ReponseInvitationEquipe extends NotificationInterne
         return 'users-round';
     }
 
+    protected function objetCourriel(): string
+    {
+        return $this->etudiant->nom_complet.($this->acceptee ? ' a accepté' : ' a décliné').' votre invitation';
+    }
+
+    protected function lignesCourriel(object $notifiable): array
+    {
+        return $this->acceptee
+            ? [$this->etudiant->nom_complet.' a accepté votre invitation et fait désormais partie de l\'équipe « '.$this->equipe->nom.' ».']
+            : [$this->etudiant->nom_complet.' a décliné votre invitation à rejoindre l\'équipe « '.$this->equipe->nom.' ».', 'Vous pouvez inviter un autre étudiant depuis « Mes équipes ».'];
+    }
+
     protected function categorie(): string
     {
         return 'information';

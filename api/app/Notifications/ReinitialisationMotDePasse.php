@@ -3,20 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\Utilisateur;
+use App\Support\Courriels\Courriel;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
-class ReinitialisationMotDePasse extends Notification
+/** Lien de réinitialisation : le jeton est chiffré dans la file d'attente. */
+class ReinitialisationMotDePasse extends CourrielTransactionnel implements ShouldBeEncrypted
 {
     public function __construct(#[\SensitiveParameter] public readonly string $token) {}
-
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
-    }
 
     public function url(Utilisateur $notifiable): string
     {
@@ -26,17 +20,15 @@ class ReinitialisationMotDePasse extends Notification
         ]);
     }
 
-    public function toMail(Utilisateur $notifiable): MailMessage
+    public function toMail(object $notifiable): MailMessage
     {
-        $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+        assert($notifiable instanceof Utilisateur);
+        $minutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
-        return (new MailMessage)
-            ->subject('EPOTracer — Réinitialisation de votre mot de passe')
-            ->greeting('Bonjour '.$notifiable->prenom.',')
-            ->line('Vous avez demandé la réinitialisation du mot de passe de votre compte EPOTracer.')
+        return Courriel::nouveau($notifiable, 'Réinitialisation de votre mot de passe', 'Sécurité')
+            ->line('Nous avons reçu une demande de réinitialisation du mot de passe de votre compte EPOTracer ('.$notifiable->email.').')
             ->action('Choisir un nouveau mot de passe', $this->url($notifiable))
-            ->line("Ce lien expire dans {$minutes} minutes.")
-            ->line('Si vous n\'êtes pas à l\'origine de cette demande, ignorez simplement ce message.')
-            ->salutation('L\'équipe EPOTracer');
+            ->line("Ce lien ne fonctionne qu'une fois et expire dans {$minutes} minutes.")
+            ->line('Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message : votre mot de passe actuel reste valable.');
     }
 }

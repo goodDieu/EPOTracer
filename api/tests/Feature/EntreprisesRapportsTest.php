@@ -199,7 +199,7 @@ class EntreprisesRapportsTest extends TestCase
 
         // Gros volume : file d'attente puis notification.
         config()->set('securite.seuil_export_file', 0);
-        Queue::fake();
+        Queue::fake([GenererExport::class]);
         $this->changer(Utilisateur::factory()->profil(TypeProfil::Administrateur)->create());
         $file = $this->postJson('/api/v1/exports', ['type' => 'comptes', 'format' => 'xlsx'])->assertStatus(202)->assertJsonPath('data.statut.code', 'EN_ATTENTE')->json('data.id');
         Queue::assertPushed(GenererExport::class);

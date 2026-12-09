@@ -19,6 +19,19 @@ class DemandeCompteEntrepriseRecue extends NotificationInterne
         return $this->demande->entreprise->raison_sociale.' ('.$this->demande->representant->nom_complet.') demande un compte partenaire.';
     }
 
+    protected function objetCourriel(): string
+    {
+        return 'Demande de compte entreprise : '.$this->demande->entreprise->raison_sociale;
+    }
+
+    protected function lignesCourriel(object $notifiable): array
+    {
+        return [
+            $this->message(),
+            'Vérifiez l\'entreprise et son représentant, puis validez ou refusez la demande. Le représentant sera prévenu par e-mail.',
+        ];
+    }
+
     protected function lien(): string
     {
         return '/demandes-entreprises';
