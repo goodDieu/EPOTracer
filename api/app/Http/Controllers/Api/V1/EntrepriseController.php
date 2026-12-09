@@ -6,6 +6,7 @@ use App\Actions\Entreprises\GestionEntreprises;
 use App\Actions\Suivi\GestionSuivi;
 use App\Enums\StatutEvaluation;
 use App\Enums\StatutParrainage;
+use App\Enums\TypeProfil;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DocumentResource;
 use App\Models\CritereEvaluation;
@@ -165,6 +166,7 @@ class EntrepriseController extends Controller
 
     public function grilles(Request $request): JsonResponse
     {
+        abort_unless($this->moi($request)->aLeProfil(TypeProfil::Entreprise, TypeProfil::Administrateur, TypeProfil::Enseignant), 403);
         $requete = GrilleEvaluation::with(['criteres' => fn ($q) => $q->orderBy('position')])->withCount('evaluations')->orderBy('intitule');
         if (! $this->moi($request)->estAdministrateur()) {
             $requete->where('actif', true);
