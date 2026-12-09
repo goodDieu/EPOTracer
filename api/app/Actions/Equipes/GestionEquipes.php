@@ -72,7 +72,7 @@ class GestionEquipes
 
     public function renommer(Equipe $equipe, string $nom, Utilisateur $chef): Equipe
     {
-        $this->verifierModifiable($equipe);
+        $this->verifierModifiable($equipe, false);
         $avant = ['nom' => $equipe->nom];
         $this->verifierNomLibre($nom, $equipe->departement_id, $equipe->annee_id, $equipe->id);
         $equipe->forceFill(['nom' => trim($nom)])->save();
@@ -220,7 +220,7 @@ class GestionEquipes
 
     public function designerChef(Equipe $equipe, string $membreId, Utilisateur $chef): Equipe
     {
-        $this->verifierModifiable($equipe);
+        $this->verifierModifiable($equipe, false);
         $nouveau = $equipe->membres()->with('etudiant')->whereKey($membreId)->first();
         if ($nouveau === null) {
             throw new ApiException('Choisissez un membre de l\'équipe.', CodeErreur::Validation, 422);
@@ -246,10 +246,14 @@ class GestionEquipes
         return AnneeAcademique::ouverte() ?? throw $this->conflit('Aucune année universitaire n\'est ouverte : les équipes ne peuvent pas encore être formées.');
     }
 
-    private function verifierModifiable(Equipe $equipe): void
+    private function verifierModifiable(Equipe $equipe, bool $composition = true): void
     {
         if (! $equipe->estActive()) {
             throw $this->conflit('Cette équipe a été dissoute.');
+        }
+        // Une équipe qui a un projet garde ses membres (règle de la v1).
+        if ($composition && $equipe->projet()->exists()) {
+            throw $this->conflit('L\'équipe a déjà un projet : sa composition ne peut plus changer.');
         }
     }
 

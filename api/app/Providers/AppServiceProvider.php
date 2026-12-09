@@ -13,6 +13,8 @@ use App\Models\ImportEtudiants;
 use App\Models\Institut;
 use App\Models\Laboratoire;
 use App\Models\MembreEquipe;
+use App\Models\Projet;
+use App\Models\Sujet;
 use App\Models\Utilisateur;
 use App\Policies\AdministrationPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         Route::model('annee', AnneeAcademique::class);
         Route::model('etudiantAutorise', EtudiantAutorise::class);
         Route::model('import', ImportEtudiants::class);
+        Route::model('sujet', Sujet::class);
+        Route::model('projet', Projet::class);
         Route::model('membre', MembreEquipe::class);
         Route::model('demande', DemandeCompteEntreprise::class);
         Gate::define('administrer', fn (Utilisateur $utilisateur): bool => $utilisateur->estAdministrateur());

@@ -45,6 +45,20 @@ enum ActionAudit: string
     case DepartEquipe = 'DEPART_EQUIPE';
     case DesignationChefEquipe = 'DESIGNATION_CHEF_EQUIPE';
     case ModificationReglesDepartement = 'MODIFICATION_REGLES_DEPARTEMENT';
+    case CreationSujet = 'CREATION_SUJET';
+    case ModificationSujet = 'MODIFICATION_SUJET';
+    case SoumissionSujet = 'SOUMISSION_SUJET';
+    case RetraitSujet = 'RETRAIT_SUJET';
+    case OuvertureEvaluation = 'OUVERTURE_EVALUATION';
+    case AvisSujet = 'AVIS_SUJET';
+    case AcceptationSujet = 'ACCEPTATION_SUJET';
+    case RefusSujet = 'REFUS_SUJET';
+    case ChoixSujet = 'CHOIX_SUJET';
+    case AffectationExceptionnelle = 'AFFECTATION_EXCEPTIONNELLE';
+    case Encadrement = 'ENCADREMENT';
+    case RetraitEncadrement = 'RETRAIT_ENCADREMENT';
+    case DesignationEncadrant = 'DESIGNATION_ENCADRANT';
+    case ChangementEtatProjet = 'CHANGEMENT_ETAT_PROJET';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -91,6 +105,20 @@ enum ActionAudit: string
             self::DepartEquipe => 'Départ d\'une équipe',
             self::DesignationChefEquipe => 'Nouveau chef d\'équipe',
             self::ModificationReglesDepartement => 'Règles des équipes',
+            self::CreationSujet => 'Création de sujet',
+            self::ModificationSujet => 'Modification de sujet',
+            self::SoumissionSujet => 'Soumission de sujet',
+            self::RetraitSujet => 'Retrait de sujet',
+            self::OuvertureEvaluation => 'Ouverture d\'évaluation',
+            self::AvisSujet => 'Avis de pertinence',
+            self::AcceptationSujet => 'Sujet accepté',
+            self::RefusSujet => 'Sujet refusé',
+            self::ChoixSujet => 'Choix de sujet',
+            self::AffectationExceptionnelle => 'Affectation exceptionnelle',
+            self::Encadrement => 'Encadrement',
+            self::RetraitEncadrement => 'Retrait d\'encadrement',
+            self::DesignationEncadrant => 'Désignation d\'encadrant',
+            self::ChangementEtatProjet => 'Avancement de projet',
         };
     }
 
@@ -139,6 +167,20 @@ enum ActionAudit: string
             self::DepartEquipe => 'a quitté',
             self::DesignationChefEquipe => 'a désigné le nouveau chef de',
             self::ModificationReglesDepartement => 'a modifié les règles des équipes de',
+            self::CreationSujet => 'a créé le brouillon',
+            self::ModificationSujet => 'a modifié',
+            self::SoumissionSujet => 'a soumis',
+            self::RetraitSujet => 'a retiré',
+            self::OuvertureEvaluation => 'a ouvert l\'évaluation de',
+            self::AvisSujet => 'a donné son avis sur',
+            self::AcceptationSujet => 'a accepté',
+            self::RefusSujet => 'a refusé',
+            self::ChoixSujet => 'a choisi',
+            self::AffectationExceptionnelle => 'a affecté exceptionnellement',
+            self::Encadrement => 's\'est proposé(e) pour encadrer',
+            self::RetraitEncadrement => 's\'est retiré(e) de l\'encadrement de',
+            self::DesignationEncadrant => 'a désigné un encadrant pour',
+            self::ChangementEtatProjet => 'a fait avancer',
         };
     }
 

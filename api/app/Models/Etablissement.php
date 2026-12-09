@@ -13,7 +13,9 @@ use Illuminate\Support\Carbon;
  * @property string $nom
  * @property string|null $sigle
  * @property string|null $ministere
+ * @property string|null $secretariat
  * @property string|null $direction
+ * @property string|null $direction_adjointe
  * @property string $pays
  * @property string|null $devise
  * @property string|null $ville
@@ -27,7 +29,7 @@ class Etablissement extends Model implements Libellable
     protected $table = 'etablissement';
 
     /** @var list<string> */
-    protected $fillable = ['nom', 'sigle', 'ministere', 'direction', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'];
+    protected $fillable = ['nom', 'sigle', 'ministere', 'secretariat', 'direction', 'direction_adjointe', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'];
 
     /** Réglages courants (créés avec des valeurs par défaut au premier accès). */
     public static function courant(): self

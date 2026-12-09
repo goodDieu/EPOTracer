@@ -20,7 +20,9 @@ use App\Http\Controllers\Api\V1\MoiController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\ReferenceController;
+use App\Http\Controllers\Api\V1\SujetController;
 use App\Http\Controllers\Api\V1\VerificationEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +77,29 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('equipes/{equipe}/quitter', [EquipeController::class, 'quitter'])->whereUuid('equipe')->name('equipes.quitter');
         Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
         Route::post('invitations/{membre}/reponse', [InvitationController::class, 'repondre'])->whereUuid('membre')->name('invitations.reponse');
+
+        // Sujets : fiche au format officiel, évaluation par le département, choix par les équipes.
+        Route::get('sujets', [SujetController::class, 'index'])->name('sujets.index');
+        Route::post('sujets', [SujetController::class, 'store'])->name('sujets.store');
+        Route::get('sujets/{sujet}', [SujetController::class, 'show'])->whereUuid('sujet')->name('sujets.show');
+        Route::patch('sujets/{sujet}', [SujetController::class, 'update'])->whereUuid('sujet')->name('sujets.update');
+        Route::delete('sujets/{sujet}', [SujetController::class, 'destroy'])->whereUuid('sujet')->name('sujets.destroy');
+        Route::post('sujets/{sujet}/soumettre', [SujetController::class, 'soumettre'])->whereUuid('sujet')->name('sujets.soumettre');
+        Route::get('sujets/{sujet}/historique', [SujetController::class, 'historique'])->whereUuid('sujet')->name('sujets.historique');
+        Route::get('sujets/{sujet}/export/{format}', [SujetController::class, 'exporter'])->whereUuid('sujet')->whereIn('format', ['pdf', 'docx'])->name('sujets.export');
+        Route::post('sujets/{sujet}/choisir', [SujetController::class, 'choisir'])->whereUuid('sujet')->name('sujets.choisir');
+        Route::post('sujets/{sujet}/evaluation', [SujetController::class, 'ouvrirEvaluation'])->whereUuid('sujet')->name('sujets.evaluation');
+        Route::post('sujets/{sujet}/avis', [SujetController::class, 'avis'])->whereUuid('sujet')->name('sujets.avis');
+        Route::post('sujets/{sujet}/decision', [SujetController::class, 'decision'])->whereUuid('sujet')->name('sujets.decision');
+        Route::post('sujets/{sujet}/affectation-exceptionnelle', [SujetController::class, 'affectationExceptionnelle'])->whereUuid('sujet')->name('sujets.affectation');
+        Route::post('sujets/{sujet}/encadrement', [SujetController::class, 'encadrer'])->whereUuid('sujet')->name('sujets.encadrement');
+        Route::delete('sujets/{sujet}/encadrement', [SujetController::class, 'retirerEncadrement'])->whereUuid('sujet')->name('sujets.encadrement.retirer');
+        Route::put('sujets/{sujet}/encadrants', [SujetController::class, 'designerEncadrant'])->whereUuid('sujet')->name('sujets.encadrants');
+
+        // Projets.
+        Route::get('projets', [ProjetController::class, 'index'])->name('projets.index');
+        Route::get('projets/anterieurs', [ProjetController::class, 'anterieurs'])->name('projets.anterieurs');
+        Route::get('projets/{projet}', [ProjetController::class, 'show'])->whereUuid('projet')->name('projets.show');
 
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');

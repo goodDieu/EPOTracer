@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, MembreEquipe> $membres
  * @property-read Collection<int, MembreEquipe> $invitations
  * @property-read MembreEquipe|null $chef
+ * @property-read Projet|null $projet
  */
 class Equipe extends Model implements Libellable
 {
@@ -90,6 +91,12 @@ class Equipe extends Model implements Libellable
     public function chef(): HasOne
     {
         return $this->hasOne(MembreEquipe::class)->where('statut', StatutMembre::Acceptee)->where('role', RoleEquipe::Chef);
+    }
+
+    /** @return HasOne<Projet, $this> */
+    public function projet(): HasOne
+    {
+        return $this->hasOne(Projet::class);
     }
 
     public function estActive(): bool

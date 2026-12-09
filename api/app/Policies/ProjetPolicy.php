@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\TypeProfil;
+use App\Models\Projet;
+use App\Models\Utilisateur;
+
+/** Projets : l'équipe, ses encadrants, le chef du département, le laboratoire affecté, l'entreprise marraine, l'administration. */
+class ProjetPolicy
+{
+    public function view(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $this->membre($utilisateur, $projet)
+            || $projet->estEncadrePar($utilisateur)
+            || $utilisateur->departementDirigeId() === $projet->departement_id
+            || $utilisateur->estAdministrateur()
+            || ($utilisateur->type_profil === TypeProfil::ResponsableLaboratoire && $projet->laboratoire_id !== null
+                && $utilisateur->laboratoires()->whereKey($projet->laboratoire_id)->exists())
+            || ($utilisateur->type_profil === TypeProfil::Entreprise && $projet->entreprise_parrain_id !== null
+                && $utilisateur->representant?->entreprise_id === $projet->entreprise_parrain_id);
+    }
+
+    /** Actions de l'équipe sur son projet (chef d'équipe). */
+    public function piloter(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $projet->equipe->aPourChef($utilisateur);
+    }
+
+    public function contribuer(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $this->membre($utilisateur, $projet);
+    }
+
+    public function encadrer(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $projet->estEncadrePar($utilisateur);
+    }
+
+    public function diriger(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $utilisateur->departementDirigeId() === $projet->departement_id;
+    }
+
+    private function membre(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $projet->equipe->aPourMembre($utilisateur);
+    }
+}

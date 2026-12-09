@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\RoleEquipe;
+use App\Models\Encadrement;
 use App\Models\Equipe;
 use App\Models\MembreEquipe;
 use App\Models\RegleDepartement;
@@ -54,9 +55,13 @@ class EquipeResource extends JsonResource
                     'envoyee_le' => $m->created_at->toIso8601String(),
                 ])->values()
                 : [],
-            // Encadrants et sujet : renseignés à partir de la phase 4 (sujets et encadrement).
-            'encadrants' => [],
-            'sujet' => null,
+            'encadrants' => $this->projet?->sujet->encadrements->map(fn (Encadrement $e): array => [
+                'id' => $e->enseignant_id,
+                'nom_complet' => $e->enseignant->nom_complet,
+                'role' => $e->role->libelle(),
+            ])->values() ?? [],
+            'sujet' => $this->projet ? ['id' => $this->projet->sujet_id, 'titre' => $this->projet->titre] : null,
+            'projet' => $this->projet ? ['id' => $this->projet->id, 'statut' => $this->projet->statut->libelle()] : null,
             'taille_max' => $tailleMax,
             'places_restantes' => max(0, $tailleMax - $this->membres->count() - $this->invitations->count()),
             'cree_le' => $this->created_at->toIso8601String(),
@@ -67,6 +72,6 @@ class EquipeResource extends JsonResource
     /** @return list<string> */
     public static function relations(): array
     {
-        return ['annee', 'departement', 'classe', 'membres.etudiant', 'invitations.etudiant'];
+        return ['annee', 'departement', 'classe', 'membres.etudiant', 'invitations.etudiant', 'projet.sujet.encadrements.enseignant'];
     }
 }

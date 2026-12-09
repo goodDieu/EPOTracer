@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Models;
+
+use App\Contracts\Libellable;
+use App\Enums\ModeAffectation;
+use App\Enums\StatutProjet;
+use App\Enums\TypeProjet;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Projet : un sujet attribué à une équipe pour une année.
+ *
+ * @property string $id
+ * @property string $equipe_id
+ * @property string $sujet_id
+ * @property string $annee_id
+ * @property string $departement_id
+ * @property string|null $projet_source_id
+ * @property string|null $laboratoire_id
+ * @property string|null $entreprise_parrain_id
+ * @property string $titre
+ * @property TypeProjet $type_projet
+ * @property StatutProjet $statut
+ * @property ModeAffectation $mode_affectation
+ * @property string|null $motif_exception
+ * @property bool $aucun_achat_necessaire
+ * @property Carbon $date_affectation
+ * @property bool $publie_base_connaissances
+ * @property Carbon|null $publie_le
+ * @property Carbon $created_at
+ * @property-read Equipe $equipe
+ * @property-read Sujet $sujet
+ * @property-read AnneeAcademique $annee
+ * @property-read Departement $departement
+ * @property-read Laboratoire|null $laboratoire
+ * @property-read Entreprise|null $entrepriseParrain
+ * @property-read Projet|null $projetSource
+ */
+class Projet extends Model implements Libellable
+{
+    use HasUuids;
+
+    /** @var list<string> */
+    protected $fillable = [
+        'equipe_id', 'sujet_id', 'annee_id', 'departement_id', 'projet_source_id', 'laboratoire_id', 'entreprise_parrain_id',
+        'titre', 'type_projet', 'statut', 'mode_affectation', 'motif_exception', 'aucun_achat_necessaire', 'date_affectation',
+    ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'type_projet' => TypeProjet::class,
+            'statut' => StatutProjet::class,
+            'mode_affectation' => ModeAffectation::class,
+            'aucun_achat_necessaire' => 'boolean',
+            'publie_base_connaissances' => 'boolean',
+            'date_affectation' => 'date',
+            'publie_le' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Equipe, $this> */
+    public function equipe(): BelongsTo
+    {
+        return $this->belongsTo(Equipe::class);
+    }
+
+    /** @return BelongsTo<Sujet, $this> */
+    public function sujet(): BelongsTo
+    {
+        return $this->belongsTo(Sujet::class);
+    }
+
+    /** @return BelongsTo<AnneeAcademique, $this> */
+    public function annee(): BelongsTo
+    {
+        return $this->belongsTo(AnneeAcademique::class);
+    }
+
+    /** @return BelongsTo<Departement, $this> */
+    public function departement(): BelongsTo
+    {
+        return $this->belongsTo(Departement::class);
+    }
+
+    /** @return BelongsTo<Laboratoire, $this> */
+    public function laboratoire(): BelongsTo
+    {
+        return $this->belongsTo(Laboratoire::class);
+    }
+
+    /** @return BelongsTo<Entreprise, $this> */
+    public function entrepriseParrain(): BelongsTo
+    {
+        return $this->belongsTo(Entreprise::class, 'entreprise_parrain_id');
+    }
+
+    /** @return BelongsTo<Projet, $this> */
+    public function projetSource(): BelongsTo
+    {
+        return $this->belongsTo(Projet::class, 'projet_source_id');
+    }
+
+    /** @return HasMany<HistoriqueEtat, $this> */
+    public function historique(): HasMany
+    {
+        return $this->hasMany(HistoriqueEtat::class)->orderBy('id');
+    }
+
+    /** Les encadrants du projet sont ceux de son sujet. */
+    public function estEncadrePar(Utilisateur $utilisateur): bool
+    {
+        return Encadrement::where('sujet_id', $this->sujet_id)->where('enseignant_id', $utilisateur->id)->exists();
+    }
+
+    public function libelleAudit(): string
+    {
+        return 'Projet · '.$this->titre;
+    }
+}
