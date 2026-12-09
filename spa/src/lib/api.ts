@@ -62,22 +62,26 @@ async function lireCorps(reponse: Response): Promise<unknown> {
   }
 }
 
-export async function apiRequest<T>(methode: Methode, chemin: string, corps?: unknown, dejaRejouee = false): Promise<T> {
-  if (methode !== 'GET') await ensureCsrfCookie()
-
+function entetes(json: boolean): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   }
   const xsrf = lireCookie('XSRF-TOKEN')
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf
-  if (corps !== undefined) headers['Content-Type'] = 'application/json'
+  if (json) headers['Content-Type'] = 'application/json'
+  return headers
+}
 
+export async function apiRequest<T>(methode: Methode, chemin: string, corps?: unknown, dejaRejouee = false): Promise<T> {
+  if (methode !== 'GET') await ensureCsrfCookie()
+
+  const formulaire = corps instanceof FormData
   const reponse = await fetch(`${API_BASE}${chemin}`, {
     method: methode,
     credentials: 'include',
-    headers,
-    body: corps === undefined ? undefined : JSON.stringify(corps),
+    headers: entetes(corps !== undefined && !formulaire),
+    body: corps === undefined ? undefined : formulaire ? corps : JSON.stringify(corps),
   })
 
   if (reponse.status === 419 && !dejaRejouee) {
@@ -94,6 +98,35 @@ export async function apiRequest<T>(methode: Methode, chemin: string, corps?: un
   }
 
   return donnees as T
+}
+
+/** Télécharge un fichier produit par l'API (export, modèle) sous le nom proposé par le serveur. */
+export async function telecharger(chemin: string, nomParDefaut: string): Promise<void> {
+  const reponse = await fetch(`${API_BASE}${chemin}`, { credentials: 'include', headers: entetes(false) })
+  if (!reponse.ok) {
+    const donnees = await lireCorps(reponse)
+    throw new ApiError(reponse.status, (donnees ?? {}) as ApiErrorBody)
+  }
+  const disposition = reponse.headers.get('Content-Disposition') ?? ''
+  const nom = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? nomParDefaut
+  const url = URL.createObjectURL(await reponse.blob())
+  const lien = document.createElement('a')
+  lien.href = url
+  lien.download = decodeURIComponent(nom)
+  document.body.append(lien)
+  lien.click()
+  lien.remove()
+  URL.revokeObjectURL(url)
+}
+
+/** Construit une chaîne de requête en ignorant les valeurs vides. */
+export function requete(parametres: Record<string, string | number | boolean | null | undefined>): string {
+  const recherche = new URLSearchParams()
+  for (const [cle, valeur] of Object.entries(parametres)) {
+    if (valeur !== undefined && valeur !== null && valeur !== '' && valeur !== false) recherche.set(cle, String(valeur))
+  }
+  const texte = recherche.toString()
+  return texte ? `?${texte}` : ''
 }
 
 export const api = {

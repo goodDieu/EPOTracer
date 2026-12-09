@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { LogOut, Menu, X } from 'lucide-react'
+import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useLogout, useUtilisateur } from '@/features/auth/hooks'
 import { cn } from '@/lib/cn'
-import { navigationParProfil } from './navigation'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
+import { navigationPour } from './navigation'
 import { ThemeToggle } from './ThemeToggle'
 
 function initiales(prenom: string, nom: string): string {
@@ -18,7 +19,7 @@ export function AppShell() {
   const logout = useLogout()
   const navigate = useNavigate()
   const [menuOuvert, setMenuOuvert] = useState(false)
-  const liens = navigationParProfil[utilisateur.type_profil.code]
+  const groupes = navigationPour(utilisateur)
 
   const seDeconnecter = () => {
     logout.mutate(undefined, {
@@ -62,30 +63,40 @@ export function AppShell() {
           </button>
         </div>
         <nav aria-label={t('navigation.principale')} className="flex-1 overflow-y-auto p-3">
-          <ul className="flex flex-col gap-1">
-            {liens.map(({ to, cle, icone: Icone }) => (
-              <li key={to}>
-                <NavLink
-                  to={to}
-                  end={to === '/'}
-                  onClick={() => {
-                    setMenuOuvert(false)
-                  }}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-primary-50 text-primary-800 dark:bg-primary-800/30 dark:text-primary-100'
-                        : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-                    )
-                  }
-                >
-                  <Icone aria-hidden className="size-5 shrink-0" />
-                  {t(cle as 'navigation.tableauDeBord')}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {groupes.map((groupe, index) => (
+            <div key={groupe.titre ?? index} className={index > 0 ? 'mt-5' : undefined}>
+              {groupe.titre ? <p className="mb-2 px-3 text-xs font-semibold tracking-wide text-fg-muted uppercase">{groupe.titre}</p> : null}
+              <ul className="flex flex-col gap-1">
+                {groupe.liens.map(({ to, libelle, icone: Icone, phase }) => (
+                  <li key={to}>
+                    <NavLink
+                      to={to}
+                      end={to === '/'}
+                      onClick={() => {
+                        setMenuOuvert(false)
+                      }}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                          isActive
+                            ? 'bg-primary-50 text-primary-800 dark:bg-primary-800/30 dark:text-primary-100'
+                            : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+                        )
+                      }
+                    >
+                      <Icone aria-hidden className="size-5 shrink-0" />
+                      <span className="flex-1">{libelle}</span>
+                      {phase ? (
+                        <span className="rounded-full bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-fg-muted" title={`Prévu en phase ${phase}`}>
+                          bientôt
+                        </span>
+                      ) : null}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </aside>
 
@@ -105,7 +116,8 @@ export function AppShell() {
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
-            <div className="flex items-center gap-3 rounded-lg px-2 py-1">
+            <NotificationBell />
+            <Link to="/profil" title={t('navigation.monProfil')} className="flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-surface-muted">
               <span
                 aria-hidden
                 className="flex size-9 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-800 dark:bg-primary-800/40 dark:text-primary-100"
@@ -114,9 +126,12 @@ export function AppShell() {
               </span>
               <div className="hidden flex-col leading-tight sm:flex">
                 <span className="text-sm font-semibold text-fg">{utilisateur.nom_complet}</span>
-                <span className="text-xs text-fg-muted">{utilisateur.type_profil.libelle}</span>
+                <span className="text-xs text-fg-muted">
+                  {utilisateur.chef_departement ? 'Chef de département' : utilisateur.type_profil.libelle}
+                </span>
               </div>
-            </div>
+              <UserRound aria-hidden className="size-4 text-fg-muted sm:hidden" />
+            </Link>
             <button
               type="button"
               onClick={seDeconnecter}

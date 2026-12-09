@@ -8,13 +8,20 @@ interface ModalProps {
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  size?: 'md' | 'lg' | 'xl'
+}
+
+const largeurs = {
+  md: 'w-[min(32rem,calc(100%-2rem))]',
+  lg: 'w-[min(44rem,calc(100%-2rem))]',
+  xl: 'w-[min(64rem,calc(100%-2rem))]',
 }
 
 /**
  * Fenêtre modale basée sur <dialog> (focus piégé, Échap pour fermer).
  * Le titre n'apparaît que dans la modale elle-même.
  */
-export function Modal({ open, title, onClose, children, footer }: ModalProps) {
+export function Modal({ open, title, onClose, children, footer, size = 'md' }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titreId = useId()
   const { t } = useTranslation()
@@ -43,7 +50,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl border border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-slate-950/50"
+      className={`m-auto ${largeurs[size]} max-h-[calc(100dvh-2rem)] rounded-xl border border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-slate-950/50`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
         <h2 id={titreId} className="text-base font-semibold">
@@ -53,7 +60,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <div className="px-5 py-4">{children}</div>
+      <div className="max-h-[calc(100dvh-10rem)] overflow-y-auto px-5 py-4">{children}</div>
       {footer ? <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div> : null}
     </dialog>
   )
