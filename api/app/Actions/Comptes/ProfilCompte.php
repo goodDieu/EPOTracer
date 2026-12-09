@@ -27,6 +27,9 @@ final class ProfilCompte
             case TypeProfil::Etudiant:
                 $etudiant = Etudiant::firstOrNew(['utilisateur_id' => $compte->id]);
                 $champs = array_intersect_key($donnees, array_flip(['ine', 'departement_id', 'classe_id']));
+                if (! $etudiant->exists && empty($champs['ine'])) {
+                    break; // Pas de fiche étudiant sans INE.
+                }
                 if (isset($champs['classe_id']) && is_string($champs['classe_id'])) {
                     $classe = Classe::query()->find($champs['classe_id']);
                     if ($classe instanceof Classe) {

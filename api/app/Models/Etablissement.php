@@ -32,10 +32,14 @@ class Etablissement extends Model implements Libellable
     /** Réglages courants (créés avec des valeurs par défaut au premier accès). */
     public static function courant(): self
     {
-        return self::query()->first() ?? self::create([
+        $etablissement = self::query()->first() ?? self::create([
             'nom' => (string) config('app.name'),
             'pays' => 'Burkina Faso',
-        ]);
+        ])->refresh();
+        // Lecture de réglages : jamais présentée comme une création (pas de 201).
+        $etablissement->wasRecentlyCreated = false;
+
+        return $etablissement;
     }
 
     public function libelleAudit(): string

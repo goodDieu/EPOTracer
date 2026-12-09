@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Enums\TypeProfil;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -22,6 +23,18 @@ abstract class TestCase extends BaseTestCase
             'Origin' => 'http://localhost:5173',
             'Referer' => 'http://localhost:5173/',
         ]);
+    }
+
+    /** Crée un administrateur actif et ouvre sa session. */
+    /**
+     * @param  array<string, mixed>  $attributs
+     */
+    protected function connecterAdmin(array $attributs = []): Utilisateur
+    {
+        $admin = Utilisateur::factory()->profil(TypeProfil::Administrateur)->create($attributs);
+        $this->connecter($admin);
+
+        return $admin;
     }
 
     protected function connecter(Utilisateur $utilisateur): static
