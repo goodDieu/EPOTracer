@@ -28,7 +28,7 @@ export function AdminDashboardPage() {
         <StatCard
           label="Inscriptions à activer"
           valeur={enAttente}
-          detail={enAttente ? 'Étudiants hors liste officielle' : 'Rien à traiter'}
+          detail={enAttente ? 'Inscriptions hors liste officielle à vérifier' : 'Rien à traiter'}
           icone={<UserCheck aria-hidden className="size-5" />}
           ton={enAttente ? 'warning' : 'primary'}
           lien="/utilisateurs?statut=EN_ATTENTE_ACTIVATION"

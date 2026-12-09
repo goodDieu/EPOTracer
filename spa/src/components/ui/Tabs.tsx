@@ -17,7 +17,7 @@ interface TabsProps<K extends string> {
 /** Onglets accessibles (rôle tablist, flèches gauche/droite). */
 export function Tabs<K extends string>({ onglets, actif, onChange, label }: TabsProps<K>) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {onglets.map((o, index) => (
         <button
           key={o.cle}
