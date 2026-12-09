@@ -1,3 +1,5 @@
+import { lazy, Suspense, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
   Boxes,
@@ -5,75 +7,98 @@ import {
   CalendarCheck,
   CalendarClock,
   ClipboardList,
-  FileSpreadsheet,
   FolderKanban,
   PackageOpen,
   Recycle,
-  ScrollText,
   ShoppingCart,
-  UserCheck,
-  Users,
+  UsersRound,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner } from '@/components/ui'
-import { lazy, Suspense } from 'react'
+import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
-import type { TypeProfil } from '@/features/auth/types'
+import type { TypeProfil, Utilisateur } from '@/features/auth/types'
+import { equipesApi } from '@/features/equipes/api'
+import type { TableauDeBordPersonnel } from '@/features/equipes/types'
+import { formatDateHeure } from '@/lib/format'
 
-type CleCarte = keyof typeof import('../locales/fr.json')['cartes']
-
-interface Indicateur {
-  cle: CleCarte
-  icone: LucideIcon
-}
-
-/** Indicateurs prévus pour chaque profil (alimentés dans les prochaines phases). */
 const AdminDashboardPage = lazy(async () => ({ default: (await import('@/features/admin/pages/AdminDashboardPage')).AdminDashboardPage }))
 
-const indicateurs: Record<TypeProfil, Indicateur[]> = {
-  ETUDIANT: [
-    { cle: 'etatProjets', icone: FolderKanban },
-    { cle: 'tauxReemploi', icone: Recycle },
-    { cle: 'depenseReelle', icone: Wallet },
-    { cle: 'rencontres', icone: CalendarCheck },
-  ],
-  ENSEIGNANT: [
-    { cle: 'etatProjets', icone: FolderKanban },
-    { cle: 'tauxReemploi', icone: Recycle },
-    { cle: 'rencontres', icone: CalendarCheck },
-  ],
-  ADMINISTRATEUR: [
-    { cle: 'comptes', icone: Users },
-    { cle: 'comptesEnAttente', icone: UserCheck },
-    { cle: 'listeEtudiants', icone: FileSpreadsheet },
-    { cle: 'journalAudit', icone: ScrollText },
-  ],
-  CSAF: [
-    { cle: 'listesAchat', icone: ShoppingCart },
-    { cle: 'budget', icone: Wallet },
-  ],
-  RESPONSABLE_LABORATOIRE: [
-    { cle: 'inventaire', icone: Boxes },
-    { cle: 'pretsEnCours', icone: PackageOpen },
-  ],
-  ENTREPRISE: [
-    { cle: 'propositions', icone: Briefcase },
-    { cle: 'projetsSuivis', icone: ClipboardList },
-  ],
+interface Carte {
+  label: string
+  valeur: ReactNode
+  detail: string
+  icone: ReactNode
+  lien?: string
+  ton?: 'primary' | 'warning' | 'info' | 'danger' | 'violet'
 }
 
+/** Cartes propres à chaque acteur ; les valeurs des phases suivantes restent à zéro tant qu'elles n'existent pas. */
+function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | undefined): Carte[] {
+  const reemploi: Carte = { label: 'Taux de réemploi', valeur: '—', detail: 'Calculé avec les listes d’achat (phase 6)', icone: <Recycle aria-hidden className="size-5" />, ton: 'info' }
+  const depense = (detail: string): Carte => ({ label: 'Dépense réelle', valeur: '—', detail, icone: <Wallet aria-hidden className="size-5" />, ton: 'warning' })
+  const rencontres: Carte = { label: 'Rencontres', valeur: '—', detail: 'Réunions et comptes rendus (phase 5)', icone: <CalendarCheck aria-hidden className="size-5" />, ton: 'violet' }
+
+  switch (utilisateur.type_profil.code) {
+    case 'ETUDIANT': {
+      const etat = donnees?.etat_projets
+      const equipe = etat?.equipe
+      return [
+        {
+          label: 'État des projets',
+          valeur: equipe ? equipe.nom : etat?.statut === 'INVITATION' ? 'Invitation reçue' : 'Sans équipe',
+          detail: equipe
+            ? `${equipe.membres} membre${equipe.membres > 1 ? 's' : ''} · ${equipe.type_projet} · sujet à choisir`
+            : etat?.invitations_en_attente
+              ? `${etat.invitations_en_attente} invitation${etat.invitations_en_attente > 1 ? 's' : ''} à traiter`
+              : 'Créez votre équipe ou attendez une invitation',
+          icone: <UsersRound aria-hidden className="size-5" />,
+          lien: '/equipes',
+          ton: equipe ? 'primary' : 'warning',
+        },
+        reemploi,
+        depense('Vos dépenses, suivies avec les achats (phase 6)'),
+        rencontres,
+      ]
+    }
+    case 'ENSEIGNANT': {
+      const cartes: Carte[] = [
+        { label: 'État des projets', valeur: '—', detail: 'Projets encadrés (phase 4)', icone: <FolderKanban aria-hidden className="size-5" /> },
+        reemploi,
+        rencontres,
+      ]
+      if (utilisateur.chef_departement) cartes.splice(2, 0, depense('Toutes les dépenses du département (phase 6)'))
+      return cartes
+    }
+    case 'CSAF':
+      return [
+        { label: "Listes d'achat à traiter", valeur: '—', detail: 'Phase 6', icone: <ShoppingCart aria-hidden className="size-5" /> },
+        depense('Budget engagé (phase 6)'),
+      ]
+    case 'RESPONSABLE_LABORATOIRE':
+      return [
+        { label: 'Matériel en stock', valeur: '—', detail: 'Phase 6', icone: <Boxes aria-hidden className="size-5" /> },
+        { label: 'Prêts en cours', valeur: '—', detail: 'Phase 6', icone: <PackageOpen aria-hidden className="size-5" />, ton: 'info' },
+      ]
+    case 'ENTREPRISE':
+      return [
+        { label: 'Sujets proposés', valeur: '—', detail: 'Phase 7', icone: <Briefcase aria-hidden className="size-5" /> },
+        { label: 'Projets suivis', valeur: '—', detail: 'Phase 7', icone: <ClipboardList aria-hidden className="size-5" />, ton: 'info' },
+      ]
+    case 'ADMINISTRATEUR':
+      return []
+  }
+}
+
+const AVEC_ACTIVITE: TypeProfil[] = ['ETUDIANT', 'ENSEIGNANT', 'CSAF', 'RESPONSABLE_LABORATOIRE', 'ENTREPRISE']
+
 export function DashboardPage() {
-  const { t, i18n } = useTranslation('dashboard')
+  const { t } = useTranslation('dashboard')
   const utilisateur = useUtilisateur()
-  const cartes = utilisateur.chef_departement
-    ? [...indicateurs.ENSEIGNANT, { cle: 'depenseReelle' as const, icone: Wallet }]
-    : indicateurs[utilisateur.type_profil.code]
   const estAdmin = utilisateur.type_profil.code === 'ADMINISTRATEUR'
-  const derniere = utilisateur.derniere_connexion
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(utilisateur.derniere_connexion))
-    : null
+  const personnel = useQuery({ queryKey: ['tableau-de-bord', 'personnel'], queryFn: () => equipesApi.tableauDeBord(), enabled: !estAdmin })
+  const cartes = cartesPour(utilisateur, personnel.data)
+  const derniere = utilisateur.derniere_connexion ? formatDateHeure(utilisateur.derniere_connexion) : null
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,7 +110,7 @@ export function DashboardPage() {
             <Badge tone="primary">{utilisateur.chef_departement ? `Chef du département ${utilisateur.chef_departement.departement}` : utilisateur.type_profil.libelle}</Badge>
           </div>
           <p className="text-[0.9rem] text-fg-muted">{t('intro')}</p>
-          {derniere ? <p className="text-xs text-fg-subtle">{t('derniereConnexion', { date: derniere })}</p> : null}
+          {derniere ? <p className="text-xs text-fg-subtle">Dernière connexion : {derniere}</p> : null}
         </div>
         <span className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-3 py-2 text-[0.8rem] font-bold text-fg-muted first-letter:uppercase">
           {new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}
@@ -96,39 +121,51 @@ export function DashboardPage() {
         <Suspense fallback={<Spinner label="Chargement du tableau de bord…" />}>
           <AdminDashboardPage />
         </Suspense>
-      ) : null}
+      ) : (
+        <>
+          <section aria-label="Indicateurs" className="grid grid-cols-1 gap-[13px] sm:grid-cols-2 xl:grid-cols-4">
+            {cartes.map((c) => (
+              <StatCard key={c.label} label={c.label} valeur={c.valeur} detail={c.detail} icone={c.icone} {...(c.lien ? { lien: c.lien } : {})} {...(c.ton ? { ton: c.ton } : {})} />
+            ))}
+          </section>
 
-      <section className={estAdmin ? 'hidden' : 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'}>
-        {cartes.map(({ cle, icone: Icone }) => (
-          <Card key={cle} className="flex items-start gap-4 p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-forest-soft text-forest">
-              <Icone aria-hidden className="size-5" />
-            </span>
-            <div className="flex min-w-0 flex-col gap-1">
-              <h2 className="text-sm font-medium text-fg-muted">{t(`cartes.${cle}`)}</h2>
-              <p className="text-2xl font-semibold text-fg">—</p>
-              <p className="text-xs text-fg-muted">{t('bientot')}</p>
-            </div>
-          </Card>
-        ))}
-      </section>
-
-      {utilisateur.type_profil.code === 'ETUDIANT' || utilisateur.type_profil.code === 'ENSEIGNANT' ? (
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader title={t('cartes.activiteRecente')} icon={<Activity aria-hidden className="size-4 text-forest" />} />
-            <CardBody>
-              <EmptyState icon={<Activity aria-hidden className="size-6" />} title={t('vide.activite')} />
-            </CardBody>
-          </Card>
-          <Card>
-            <CardHeader title={t('cartes.prochainesEcheances')} icon={<CalendarClock aria-hidden className="size-4 text-forest" />} />
-            <CardBody>
-              <EmptyState icon={<CalendarClock aria-hidden className="size-6" />} title={t('vide.echeances')} />
-            </CardBody>
-          </Card>
-        </section>
-      ) : null}
+          {AVEC_ACTIVITE.includes(utilisateur.type_profil.code) ? (
+            <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <Card>
+                <CardHeader title={t('cartes.activiteRecente')} description="Vos dernières actions et celles qui vous concernent." icon={<Activity aria-hidden className="size-4 text-forest" />} />
+                <CardBody>
+                  {personnel.isPending ? (
+                    <Spinner label="Chargement…" />
+                  ) : personnel.data?.activite_recente.length ? (
+                    <ol className="flex flex-col divide-y divide-border">
+                      {personnel.data.activite_recente.map((a) => (
+                        <li key={a.id} className="flex flex-col gap-0.5 py-2.5 text-[0.86rem] sm:flex-row sm:justify-between sm:gap-4">
+                          <span className="text-fg">{a.phrase}</span>
+                          <time dateTime={a.date} className="shrink-0 text-xs text-fg-subtle">
+                            {formatDateHeure(a.date)}
+                          </time>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <EmptyState icon={<Activity aria-hidden className="size-6" />} title={t('vide.activite')} />
+                  )}
+                </CardBody>
+              </Card>
+              <Card>
+                <CardHeader title={t('cartes.prochainesEcheances')} description="Dépôts, réunions et soutenances à venir." icon={<CalendarClock aria-hidden className="size-4 text-forest" />} />
+                <CardBody>
+                  <EmptyState
+                    icon={<CalendarClock aria-hidden className="size-6" />}
+                    title={t('vide.echeances')}
+                    description="Les échéances fixées par votre département apparaîtront ici (phase 5)."
+                  />
+                </CardBody>
+              </Card>
+            </section>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

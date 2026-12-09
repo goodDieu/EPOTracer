@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, BellRing, Briefcase, CheckCheck, CircleCheck, UserCheck, type LucideIcon } from 'lucide-react'
+import { Bell, BellRing, Briefcase, CheckCheck, CircleCheck, Crown, UserCheck, UserMinus, UsersRound, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { cn } from '@/lib/cn'
 import { formatDateHeure } from '@/lib/format'
 import { notificationsApi, type NotificationApp } from './api'
 
-export const ICONES_NOTIFICATION: Record<string, LucideIcon> = { 'user-check': UserCheck, briefcase: Briefcase, 'circle-check': CircleCheck, bell: Bell }
+export const ICONES_NOTIFICATION: Record<string, LucideIcon> = {
+  'user-check': UserCheck,
+  briefcase: Briefcase,
+  'circle-check': CircleCheck,
+  bell: Bell,
+  'users-round': UsersRound,
+  'user-minus': UserMinus,
+  crown: Crown,
+}
 
 /** Cloche de la barre supérieure : nombre de notifications non lues et aperçu des dernières. */
 export function NotificationBell() {

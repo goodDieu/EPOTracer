@@ -37,6 +37,19 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { index: true, path: '/', element: <DashboardPage /> },
+          {
+            element: <RequireProfil profils={['ETUDIANT']} />,
+            children: [{ path: '/equipes', lazy: page(async () => ({ default: (await import('@/features/equipes/pages/MesEquipesPage')).MesEquipesPage })) }],
+          },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
+            children: [
+              {
+                path: '/equipes-departement',
+                lazy: page(async () => ({ default: (await import('@/features/equipes/pages/EquipesDepartementPage')).EquipesDepartementPage })),
+              },
+            ],
+          },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {

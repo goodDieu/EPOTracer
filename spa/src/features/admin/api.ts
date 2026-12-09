@@ -47,6 +47,8 @@ export const adminApi = {
   instituts: ressource<Institut>('/admin/instituts'),
   departements: {
     ...ressource<Departement, Record<string, unknown>>('/admin/departements'),
+    regles: async (id: string, regles: { type_projet: string; taille_equipe_max: number }[]) =>
+      (await api.put<Donnee<Departement>>(`/admin/departements/${id}/regles`, { regles })).data,
     designerChef: async (id: string, enseignant_id: string, date_debut?: string) =>
       (await api.put<Donnee<Departement>>(`/admin/departements/${id}/chef`, { enseignant_id, date_debut })).data,
   },

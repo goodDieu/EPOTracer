@@ -18,6 +18,7 @@ export interface Departement {
   chef: { id: string; nom_complet: string; depuis: string } | null
   nombre_filieres?: number
   nombre_classes?: number
+  regles?: { type_projet: 'PFA' | 'PFE'; libelle: string; taille_equipe_max: number }[]
 }
 
 export interface Filiere {

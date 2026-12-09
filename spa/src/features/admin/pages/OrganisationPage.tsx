@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Building, Building2, CalendarCheck, CalendarDays, CalendarX, Crown, FlaskConical, GraduationCap, Network, School, UsersRound } from 'lucide-react'
+import { Building, Building2, CalendarCheck, CalendarDays, CalendarX, Crown, FlaskConical, GraduationCap, Network, School, SlidersHorizontal, UsersRound } from 'lucide-react'
 import { Badge, IconButton, PageHeader, Select, Tabs, useToast, type Onglet } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDate } from '@/lib/format'
 import { adminApi } from '../api'
 import { CrudSection, type ApiCrud } from '../components/CrudSection'
 import { DesignerChefModal } from '../components/DesignerChefModal'
+import { ReglesModal } from '../components/ReglesModal'
 import { ResponsablesModal } from '../components/ResponsablesModal'
 import { enOptions, useDepartementsOptions, useFilieresOptions, useInstitutsOptions } from '../hooks'
 import type { AnneeAcademique, Classe, Departement, Filiere, Institut, Laboratoire } from '../types'
@@ -51,6 +52,7 @@ export function OrganisationPage() {
 function Departements() {
   const instituts = useInstitutsOptions()
   const [chef, setChef] = useState<Departement | null>(null)
+  const [regles, setRegles] = useState<Departement | null>(null)
 
   return (
     <>
@@ -95,14 +97,25 @@ function Departements() {
               ),
           },
           { cle: 'compte', titre: 'Filières · classes', rendu: (d) => `${d.nombre_filieres ?? 0} · ${d.nombre_classes ?? 0}` },
+          {
+            cle: 'equipes',
+            titre: 'Équipes (max.)',
+            rendu: (d) => (d.regles ?? []).map((r) => `${r.type_projet} ${r.taille_equipe_max}`).join(' · '),
+          },
         ]}
         actions={(d) => (
-          <IconButton label={`Désigner le chef du département ${d.nom}`} onClick={() => { setChef(d) }}>
-            <Crown aria-hidden className="size-4 text-warning" />
-          </IconButton>
+          <>
+            <IconButton label={`Taille des équipes du département ${d.nom}`} onClick={() => { setRegles(d) }}>
+              <SlidersHorizontal aria-hidden className="size-4" />
+            </IconButton>
+            <IconButton label={`Désigner le chef du département ${d.nom}`} onClick={() => { setChef(d) }}>
+              <Crown aria-hidden className="size-4 text-warning" />
+            </IconButton>
+          </>
         )}
       />
       <DesignerChefModal departement={chef} onClose={() => { setChef(null) }} />
+      <ReglesModal departement={regles} onClose={() => { setRegles(null) }} />
     </>
   )
 }
