@@ -1,0 +1,85 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { IdCard, Mail, MailCheck, Phone, UserPlus } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { z } from 'zod'
+import { Alert, Button, Input, PasswordInput } from '@/components/ui'
+import { AuthLayout } from '@/components/layout/AuthLayout'
+import { api } from '@/lib/api'
+import { appliquerErreursChamps, messageErreur } from '../errors'
+import { emailSchema, nouveauMotDePasseSchema } from '../schemas'
+
+const requis = (message: string) => z.string().trim().min(1, message).max(100)
+
+const schema = z
+  .object({
+    ine: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,30}$/, "L'INE ne contient que des lettres et des chiffres (6 à 30 caractères)."),
+    email: emailSchema,
+    prenom: requis('Saisissez votre prénom.'),
+    nom: requis('Saisissez votre nom.'),
+    telephone: z.string().trim().max(30),
+    password: nouveauMotDePasseSchema,
+    password_confirmation: z.string(),
+  })
+  .refine((d) => d.password === d.password_confirmation, { path: ['password_confirmation'], error: 'Les deux mots de passe ne correspondent pas.' })
+
+type Valeurs = z.infer<typeof schema>
+
+/** Inscription publique d'un étudiant (confirmation par e-mail, puis activation). */
+export function RegisterPage() {
+  const { t } = useTranslation('auth')
+  const { register, handleSubmit, setError, getValues, formState: { errors } } = useForm<Valeurs>({
+    resolver: zodResolver(schema),
+    defaultValues: { ine: '', email: '', prenom: '', nom: '', telephone: '', password: '', password_confirmation: '' },
+  })
+  const inscription = useMutation({
+    mutationFn: (v: Valeurs) => api.post<{ message: string }>('/auth/register', { ...v, telephone: v.telephone || null }),
+    onError: (e) => {
+      appliquerErreursChamps(e, setError, ['ine', 'email', 'prenom', 'nom', 'telephone', 'password', 'password_confirmation'])
+    },
+  })
+
+  if (inscription.isSuccess) {
+    return (
+      <AuthLayout title={t('inscription.succesTitre')} icon={<MailCheck aria-hidden className="size-5 text-primary-600" />}>
+        <div className="flex flex-col gap-4">
+          <Alert tone="success">{t('inscription.succes', { email: getValues('email') })}</Alert>
+          <Link to="/connexion" className="text-center text-sm font-medium text-primary-700 hover:underline dark:text-primary-200">
+            {t('oublie.retourConnexion')}
+          </Link>
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  return (
+    <AuthLayout title={t('inscription.titre')} subtitle={t('inscription.sousTitre')} icon={<UserPlus aria-hidden className="size-5 text-primary-600" />}>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit((v) => {
+          inscription.mutate(v)
+        })}
+      >
+        {inscription.isError && !Object.keys(errors).length ? <Alert tone="danger">{messageErreur(inscription.error)}</Alert> : null}
+        <Input id="ine" label={t('inscription.ine')} hint={t('inscription.ineAide')} icon={<IdCard aria-hidden className="size-4" />} error={errors.ine?.message} {...register('ine')} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input id="prenom" autoComplete="given-name" label={t('inscription.prenom')} error={errors.prenom?.message} {...register('prenom')} />
+          <Input id="nom" autoComplete="family-name" label={t('inscription.nom')} error={errors.nom?.message} {...register('nom')} />
+        </div>
+        <Input id="email" type="email" autoComplete="email" label={t('connexion.email')} icon={<Mail aria-hidden className="size-4" />} error={errors.email?.message} {...register('email')} />
+        <Input id="telephone" type="tel" autoComplete="tel" label={t('inscription.telephone')} icon={<Phone aria-hidden className="size-4" />} error={errors.telephone?.message} {...register('telephone')} />
+        <PasswordInput id="password" autoComplete="new-password" label={t('connexion.motDePasse')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
+        <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
+        <Button type="submit" size="lg" loading={inscription.isPending} icon={<UserPlus aria-hidden className="size-4" />}>
+          {t('inscription.action')}
+        </Button>
+        <Link to="/connexion" className="text-center text-sm font-medium text-fg-muted hover:text-fg">
+          {t('inscription.dejaCompte')}
+        </Link>
+      </form>
+    </AuthLayout>
+  )
+}

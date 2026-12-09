@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LogIn, Mail, MailCheck } from 'lucide-react'
+import { Briefcase, GraduationCap, LogIn, Mail, MailCheck } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -94,6 +94,19 @@ export function LoginPage() {
           {t('connexion.action')}
         </Button>
       </form>
+      <div className="mt-6 flex flex-col items-center gap-2 border-t border-border pt-5 text-sm">
+        <p className="text-fg-muted">{t('connexion.pasDeCompte')}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Link to="/inscription" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
+            <GraduationCap aria-hidden className="size-4 text-primary-600" />
+            {t('connexion.inscriptionEtudiant')}
+          </Link>
+          <Link to="/inscription-entreprise" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 font-medium text-fg hover:bg-surface-muted">
+            <Briefcase aria-hidden className="size-4 text-primary-600" />
+            {t('connexion.inscriptionEntreprise')}
+          </Link>
+        </div>
+      </div>
     </AuthLayout>
   )
 }

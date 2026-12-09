@@ -14,7 +14,7 @@ import { forgotSchema, type ForgotValues } from '../schemas'
 export function EmailConfirmedPage() {
   const { t } = useTranslation('auth')
   const [params] = useSearchParams()
-  const statut = params.get('statut')
+  const etat = params.get('etat')
 
   const renvoi = useMutation({ mutationFn: (v: ForgotValues) => authApi.resendVerification(v.email) })
   const {
@@ -33,7 +33,7 @@ export function EmailConfirmedPage() {
     </Link>
   )
 
-  if (statut === 'actif') {
+  if (etat === 'actif') {
     return (
       <AuthLayout title={t('emailConfirme.titreActif')} icon={<CircleCheckBig aria-hidden className="size-5 text-emerald-600" />}>
         <div className="flex flex-col gap-4">
@@ -44,7 +44,7 @@ export function EmailConfirmedPage() {
     )
   }
 
-  if (statut === 'en-attente-activation') {
+  if (etat === 'attente') {
     return (
       <AuthLayout title={t('emailConfirme.titreAttente')} icon={<Hourglass aria-hidden className="size-5 text-amber-600" />}>
         <div className="flex flex-col gap-4">

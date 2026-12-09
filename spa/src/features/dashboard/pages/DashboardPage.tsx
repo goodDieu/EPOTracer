@@ -17,7 +17,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Badge, Card, CardBody, CardHeader, EmptyState } from '@/components/ui'
+import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner } from '@/components/ui'
+import { lazy, Suspense } from 'react'
 import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil } from '@/features/auth/types'
 
@@ -29,6 +30,8 @@ interface Indicateur {
 }
 
 /** Indicateurs prévus pour chaque profil (alimentés dans les prochaines phases). */
+const AdminDashboardPage = lazy(async () => ({ default: (await import('@/features/admin/pages/AdminDashboardPage')).AdminDashboardPage }))
+
 const indicateurs: Record<TypeProfil, Indicateur[]> = {
   ETUDIANT: [
     { cle: 'etatProjets', icone: FolderKanban },
@@ -64,7 +67,10 @@ const indicateurs: Record<TypeProfil, Indicateur[]> = {
 export function DashboardPage() {
   const { t, i18n } = useTranslation('dashboard')
   const utilisateur = useUtilisateur()
-  const cartes = indicateurs[utilisateur.type_profil.code]
+  const cartes = utilisateur.chef_departement
+    ? [...indicateurs.ENSEIGNANT, { cle: 'depenseReelle' as const, icone: Wallet }]
+    : indicateurs[utilisateur.type_profil.code]
+  const estAdmin = utilisateur.type_profil.code === 'ADMINISTRATEUR'
   const derniere = utilisateur.derniere_connexion
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(utilisateur.derniere_connexion))
     : null
@@ -80,7 +86,13 @@ export function DashboardPage() {
         {derniere ? <p className="text-xs text-fg-muted">{t('derniereConnexion', { date: derniere })}</p> : null}
       </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {estAdmin ? (
+        <Suspense fallback={<Spinner label="Chargement du tableau de bord…" />}>
+          <AdminDashboardPage />
+        </Suspense>
+      ) : null}
+
+      <section className={estAdmin ? 'hidden' : 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'}>
         {cartes.map(({ cle, icone: Icone }) => (
           <Card key={cle} className="flex items-start gap-4 p-5">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-800/30 dark:text-primary-200">

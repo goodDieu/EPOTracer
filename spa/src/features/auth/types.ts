@@ -14,6 +14,7 @@ export interface Utilisateur {
   email_verifie: boolean
   doit_changer_mot_de_passe: boolean
   derniere_connexion: string | null
+  chef_departement: { departement_id: string; departement: string } | null
 }
 
 export interface Ressource<T> {

@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { ComingSoonPage } from '@/components/layout/ComingSoonPage'
 import { NotFoundPage } from '@/components/layout/NotFoundPage'
+import { RequireProfil } from '@/features/auth/components/RequireProfil'
 import { RedirectIfAuthenticated, RequireAuth } from '@/features/auth/components/RequireAuth'
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
 import { EmailConfirmedPage } from '@/features/auth/pages/EmailConfirmedPage'
@@ -10,12 +11,20 @@ import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 
+// Les écrans moins fréquents sont chargés à la demande (fichiers JavaScript séparés).
+const page = (chargement: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await chargement()).default })
+
 export const routes: RouteObject[] = [
   {
     element: <RedirectIfAuthenticated />,
     children: [
       { path: '/connexion', element: <LoginPage /> },
       { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
+      { path: '/inscription', lazy: page(async () => ({ default: (await import('@/features/auth/pages/RegisterPage')).RegisterPage })) },
+      {
+        path: '/inscription-entreprise',
+        lazy: page(async () => ({ default: (await import('@/features/auth/pages/RegisterCompanyPage')).RegisterCompanyPage })),
+      },
     ],
   },
   { path: '/reinitialiser-mot-de-passe', element: <ResetPasswordPage /> },
@@ -28,10 +37,28 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { index: true, path: '/', element: <DashboardPage /> },
+          { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
+          { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {
-            path: '/:rubrique',
-            element: <ComingSoonPage />,
+            element: <RequireProfil profils={['ADMINISTRATEUR']} />,
+            children: [
+              { path: '/utilisateurs', lazy: page(async () => ({ default: (await import('@/features/admin/pages/UtilisateursPage')).UtilisateursPage })) },
+              { path: '/liste-officielle', lazy: page(async () => ({ default: (await import('@/features/admin/pages/ListeOfficiellePage')).ListeOfficiellePage })) },
+              { path: '/organisation', lazy: page(async () => ({ default: (await import('@/features/admin/pages/OrganisationPage')).OrganisationPage })) },
+              { path: '/etablissement', lazy: page(async () => ({ default: (await import('@/features/admin/pages/EtablissementPage')).EtablissementPage })) },
+              { path: '/journal-audit', lazy: page(async () => ({ default: (await import('@/features/admin/pages/JournalAuditPage')).JournalAuditPage })) },
+            ],
           },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
+            children: [
+              {
+                path: '/demandes-entreprises',
+                lazy: page(async () => ({ default: (await import('@/features/entreprises/DemandesEntreprisesPage')).DemandesEntreprisesPage })),
+              },
+            ],
+          },
+          { path: '/:rubrique', element: <ComingSoonPage /> },
         ],
       },
     ],

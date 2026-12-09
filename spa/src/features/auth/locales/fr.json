@@ -6,7 +6,10 @@
     "emailPlaceholder": "prenom.nom@exemple.bf",
     "motDePasse": "Mot de passe",
     "oublie": "Mot de passe oublié ?",
-    "action": "Se connecter"
+    "action": "Se connecter",
+    "pasDeCompte": "Pas encore de compte ?",
+    "inscriptionEtudiant": "Je suis étudiant",
+    "inscriptionEntreprise": "Je représente une entreprise"
   },
   "oublie": {
     "titre": "Mot de passe oublié",
@@ -30,8 +33,8 @@
     "succes": "Votre mot de passe a été modifié."
   },
   "emailConfirme": {
-    "titreActif": "Adresse confirmée",
-    "texteActif": "Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.",
+    "titreActif": "Compte activé",
+    "texteActif": "Votre adresse e-mail est confirmée et votre compte est actif. Vous pouvez vous connecter.",
     "titreAttente": "Adresse confirmée",
     "texteAttente": "Merci ! Votre compte attend maintenant son activation par l'administration. Vous recevrez un e-mail dès qu'il sera actif.",
     "titreInvalide": "Lien invalide ou expiré",
@@ -54,7 +57,10 @@
     "chiffres": "Le mot de passe doit contenir au moins un chiffre.",
     "symboles": "Le mot de passe doit contenir au moins un symbole.",
     "confirmation": "Les deux mots de passe ne correspondent pas.",
-    "different": "Le nouveau mot de passe doit être différent de l'actuel."
+    "different": "Le nouveau mot de passe doit être différent de l'actuel.",
+    "ine": "L'INE ne contient que des lettres et des chiffres (6 à 30 caractères).",
+    "requis": "Ce champ est obligatoire.",
+    "url": "Saisissez une adresse commençant par http:// ou https://."
   },
   "erreurs": {
     "IDENTIFIANTS_INVALIDES": "Adresse e-mail ou mot de passe incorrect.",
@@ -63,7 +69,36 @@
     "COMPTE_DESACTIVE": "Ce compte est désactivé. Contactez l'administration.",
     "COMPTE_VERROUILLE": "Trop de tentatives échouées : votre compte est verrouillé pendant quelques minutes.",
     "TROP_DE_TENTATIVES": "Trop de tentatives. Patientez une minute avant de réessayer.",
-    "JETON_INVALIDE": "Ce lien de réinitialisation est invalide ou a expiré. Faites une nouvelle demande."
+    "JETON_INVALIDE": "Ce lien de réinitialisation est invalide ou a expiré. Faites une nouvelle demande.",
+    "MOT_DE_PASSE_PAR_DEFAUT_EXPIRE": "Votre mot de passe provisoire a expiré. Demandez à l'administration de vous renvoyer une invitation."
   },
-  "renvoyerConfirmation": "Renvoyer le lien de confirmation"
+  "renvoyerConfirmation": "Renvoyer le lien de confirmation",
+  "inscription": {
+    "titre": "Créer mon compte étudiant",
+    "sousTitre": "Utilisez l'adresse e-mail et l'INE communiqués à la scolarité : votre compte sera activé automatiquement.",
+    "ine": "INE",
+    "ineAide": "Identifiant national de l'étudiant, par exemple N01234520231.",
+    "prenom": "Prénom",
+    "nom": "Nom",
+    "telephone": "Téléphone (facultatif)",
+    "action": "Créer mon compte",
+    "succesTitre": "Vérifiez votre boîte e-mail",
+    "succes": "Un lien de confirmation valable 24 heures vient d'être envoyé à {{email}}. Cliquez dessus pour activer votre compte.",
+    "dejaCompte": "Déjà un compte ? Se connecter"
+  },
+  "entreprise": {
+    "titre": "Demander un compte partenaire",
+    "sousTitre": "Pour proposer des sujets et suivre les projets des étudiants. Le département choisi étudiera votre demande.",
+    "sectionVous": "Vous",
+    "sectionEntreprise": "Votre entreprise",
+    "poste": "Poste (facultatif)",
+    "raisonSociale": "Raison sociale",
+    "secteur": "Secteur d'activité (facultatif)",
+    "ville": "Ville (facultatif)",
+    "siteWeb": "Site web (facultatif)",
+    "departement": "Département concerné",
+    "action": "Envoyer la demande",
+    "succesTitre": "Demande enregistrée",
+    "succes": "Confirmez votre adresse en cliquant sur le lien envoyé à {{email}}. Le département étudiera ensuite votre demande ; vous serez prévenu par e-mail."
+  }
 }
