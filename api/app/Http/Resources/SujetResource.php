@@ -34,7 +34,11 @@ class SujetResource extends JsonResource
             'statut' => ['code' => $this->statut->value, 'libelle' => $this->statut->libelle()],
             'type_projet' => ['code' => $this->type_projet->value, 'libelle' => $this->type_projet->libelle()],
             'nature' => ['code' => $this->nature->value, 'libelle' => $this->nature->libelle()],
-            'departement' => ['id' => $this->departement->id, 'nom' => $this->departement->nom],
+            'departement' => [
+                'id' => $this->departement->id,
+                'nom' => $this->departement->nom,
+                'institut' => $this->departement->institut ? $this->departement->institut->nom.' ('.$this->departement->institut->code.')' : null,
+            ],
             'version' => $this->version,
             'motif_refus' => $this->motif_refus,
             'fiche' => [
@@ -77,7 +81,7 @@ class SujetResource extends JsonResource
     /** @return list<string> */
     public static function relations(): array
     {
-        return ['departement', 'proposant', 'equipe', 'entreprise', 'filiere', 'projetSource', 'encadrements.enseignant', 'projets.equipe'];
+        return ['departement.institut', 'proposant', 'equipe', 'entreprise', 'filiere', 'projetSource', 'encadrements.enseignant', 'projets.equipe'];
     }
 
     /** @return list<array{value: string, label: string}> */
