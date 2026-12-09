@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -40,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @property-read Laboratoire|null $laboratoire
  * @property-read Entreprise|null $entrepriseParrain
  * @property-read Projet|null $projetSource
+ * @property-read FichePassation|null $passation
  */
 class Projet extends Model implements Libellable
 {
@@ -111,6 +113,30 @@ class Projet extends Model implements Libellable
     public function historique(): HasMany
     {
         return $this->hasMany(HistoriqueEtat::class)->orderBy('id');
+    }
+
+    /** @return HasMany<Rencontre, $this> */
+    public function rencontres(): HasMany
+    {
+        return $this->hasMany(Rencontre::class);
+    }
+
+    /** @return HasMany<Document, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    /** @return HasMany<Soutenance, $this> */
+    public function soutenances(): HasMany
+    {
+        return $this->hasMany(Soutenance::class);
+    }
+
+    /** @return HasOne<FichePassation, $this> */
+    public function passation(): HasOne
+    {
+        return $this->hasOne(FichePassation::class);
     }
 
     /** Les encadrants du projet sont ceux de son sujet. */

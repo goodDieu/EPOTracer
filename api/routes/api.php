@@ -22,6 +22,8 @@ use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\ReferenceController;
+use App\Http\Controllers\Api\V1\RencontreController;
+use App\Http\Controllers\Api\V1\SuiviController;
 use App\Http\Controllers\Api\V1\SujetController;
 use App\Http\Controllers\Api\V1\VerificationEmailController;
 use Illuminate\Support\Facades\Route;
@@ -100,6 +102,36 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('projets', [ProjetController::class, 'index'])->name('projets.index');
         Route::get('projets/anterieurs', [ProjetController::class, 'anterieurs'])->name('projets.anterieurs');
         Route::get('projets/{projet}', [ProjetController::class, 'show'])->whereUuid('projet')->name('projets.show');
+
+        // Suivi de projet : échéances, soutenances, rencontres, documents, passation, base de connaissances.
+        Route::get('echeances', [SuiviController::class, 'echeances'])->name('echeances.index');
+        Route::put('echeances', [SuiviController::class, 'fixerEcheance'])->name('echeances.fixer');
+        Route::delete('echeances/{echeance}', [SuiviController::class, 'supprimerEcheance'])->whereUuid('echeance')->name('echeances.supprimer');
+        Route::get('soutenances', [SuiviController::class, 'soutenances'])->name('soutenances.index');
+        Route::post('projets/{projet}/soutenance', [SuiviController::class, 'planifierSoutenance'])->whereUuid('projet')->name('soutenances.planifier');
+        Route::post('soutenances/{soutenance}/annuler', [SuiviController::class, 'annulerSoutenance'])->whereUuid('soutenance')->name('soutenances.annuler');
+        Route::post('soutenances/{soutenance}/resultat', [SuiviController::class, 'resultatSoutenance'])->whereUuid('soutenance')->name('soutenances.resultat');
+        Route::get('rencontres', [RencontreController::class, 'index'])->name('rencontres.index');
+        Route::post('rencontres', [RencontreController::class, 'store'])->name('rencontres.store');
+        Route::patch('rencontres/{rencontre}/report', [RencontreController::class, 'reporter'])->whereUuid('rencontre')->name('rencontres.reporter');
+        Route::post('rencontres/{rencontre}/annuler', [RencontreController::class, 'annuler'])->whereUuid('rencontre')->name('rencontres.annuler');
+        Route::post('rencontres/{rencontre}/terminer', [RencontreController::class, 'terminer'])->whereUuid('rencontre')->name('rencontres.terminer');
+        Route::put('rencontres/{rencontre}/compte-rendu', [RencontreController::class, 'enregistrerCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.enregistrer');
+        Route::post('rencontres/{rencontre}/compte-rendu/soumettre', [RencontreController::class, 'soumettreCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.soumettre');
+        Route::post('rencontres/{rencontre}/compte-rendu/examen', [RencontreController::class, 'examinerCompteRendu'])->whereUuid('rencontre')->name('rencontres.cr.examen');
+        Route::get('projets/{projet}/documents', [SuiviController::class, 'documents'])->whereUuid('projet')->name('documents.index');
+        Route::post('projets/{projet}/documents', [SuiviController::class, 'deposer'])->whereUuid('projet')->name('documents.deposer');
+        Route::get('documents/{document}/telechargement', [SuiviController::class, 'telecharger'])->whereUuid('document')->name('documents.telecharger');
+        Route::delete('documents/{document}', [SuiviController::class, 'supprimerDocument'])->whereUuid('document')->name('documents.supprimer');
+        Route::post('documents/{document}/avis', [SuiviController::class, 'avisDocument'])->whereUuid('document')->name('documents.avis');
+        Route::get('rapports', [SuiviController::class, 'rapportsAEncadrer'])->name('rapports.index');
+        Route::get('projets/{projet}/passation', [SuiviController::class, 'passation'])->whereUuid('projet')->name('passation.show');
+        Route::put('projets/{projet}/passation', [SuiviController::class, 'deposerPassation'])->whereUuid('projet')->name('passation.deposer');
+        Route::post('projets/{projet}/passation/confirmation', [SuiviController::class, 'confirmerPrototype'])->whereUuid('projet')->name('passation.confirmer');
+        Route::post('projets/{projet}/publication', [SuiviController::class, 'publier'])->whereUuid('projet')->name('projets.publier');
+        Route::post('projets/{projet}/signalements', [SuiviController::class, 'signaler'])->whereUuid('projet')->name('signalements.creer');
+        Route::get('signalements', [SuiviController::class, 'signalements'])->name('signalements.index');
+        Route::post('signalements/{signalement}/traitement', [SuiviController::class, 'traiterSignalement'])->whereUuid('signalement')->name('signalements.traiter');
 
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
         Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');

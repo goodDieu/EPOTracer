@@ -59,6 +59,24 @@ enum ActionAudit: string
     case RetraitEncadrement = 'RETRAIT_ENCADREMENT';
     case DesignationEncadrant = 'DESIGNATION_ENCADRANT';
     case ChangementEtatProjet = 'CHANGEMENT_ETAT_PROJET';
+    case FixationEcheance = 'FIXATION_ECHEANCE';
+    case PlanificationSoutenance = 'PLANIFICATION_SOUTENANCE';
+    case AnnulationSoutenance = 'ANNULATION_SOUTENANCE';
+    case ResultatSoutenance = 'RESULTAT_SOUTENANCE';
+    case PlanificationRencontre = 'PLANIFICATION_RENCONTRE';
+    case ReportRencontre = 'REPORT_RENCONTRE';
+    case AnnulationRencontre = 'ANNULATION_RENCONTRE';
+    case ClotureRencontre = 'CLOTURE_RENCONTRE';
+    case SoumissionCompteRendu = 'SOUMISSION_COMPTE_RENDU';
+    case ExamenCompteRendu = 'EXAMEN_COMPTE_RENDU';
+    case DepotDocument = 'DEPOT_DOCUMENT';
+    case SuppressionDocument = 'SUPPRESSION_DOCUMENT';
+    case AvisDocument = 'AVIS_DOCUMENT';
+    case DepotPassation = 'DEPOT_PASSATION';
+    case ConfirmationPrototype = 'CONFIRMATION_PROTOTYPE';
+    case PublicationProjet = 'PUBLICATION_PROJET';
+    case Signalement = 'SIGNALEMENT';
+    case TraitementSignalement = 'TRAITEMENT_SIGNALEMENT';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -119,6 +137,24 @@ enum ActionAudit: string
             self::RetraitEncadrement => 'Retrait d\'encadrement',
             self::DesignationEncadrant => 'Désignation d\'encadrant',
             self::ChangementEtatProjet => 'Avancement de projet',
+            self::FixationEcheance => 'Échéance fixée',
+            self::PlanificationSoutenance => 'Soutenance planifiée',
+            self::AnnulationSoutenance => 'Soutenance annulée',
+            self::ResultatSoutenance => 'Résultat de soutenance',
+            self::PlanificationRencontre => 'Rencontre planifiée',
+            self::ReportRencontre => 'Rencontre reportée',
+            self::AnnulationRencontre => 'Rencontre annulée',
+            self::ClotureRencontre => 'Rencontre terminée',
+            self::SoumissionCompteRendu => 'Compte rendu soumis',
+            self::ExamenCompteRendu => 'Compte rendu examiné',
+            self::DepotDocument => 'Dépôt de document',
+            self::SuppressionDocument => 'Suppression de document',
+            self::AvisDocument => 'Lecture de rapport',
+            self::DepotPassation => 'Fiche de passation',
+            self::ConfirmationPrototype => 'Prototype confirmé',
+            self::PublicationProjet => 'Publication dans la base',
+            self::Signalement => 'Signalement',
+            self::TraitementSignalement => 'Signalement traité',
         };
     }
 
@@ -181,6 +217,24 @@ enum ActionAudit: string
             self::RetraitEncadrement => 's\'est retiré(e) de l\'encadrement de',
             self::DesignationEncadrant => 'a désigné un encadrant pour',
             self::ChangementEtatProjet => 'a fait avancer',
+            self::FixationEcheance => 'a fixé une échéance pour',
+            self::PlanificationSoutenance => 'a planifié',
+            self::AnnulationSoutenance => 'a annulé',
+            self::ResultatSoutenance => 'a enregistré le résultat de',
+            self::PlanificationRencontre => 'a planifié',
+            self::ReportRencontre => 'a reporté',
+            self::AnnulationRencontre => 'a annulé',
+            self::ClotureRencontre => 'a clôturé',
+            self::SoumissionCompteRendu => 'a soumis le compte rendu de',
+            self::ExamenCompteRendu => 'a examiné le compte rendu de',
+            self::DepotDocument => 'a déposé',
+            self::SuppressionDocument => 'a supprimé',
+            self::AvisDocument => 'a donné son avis sur',
+            self::DepotPassation => 'a déposé la fiche de passation de',
+            self::ConfirmationPrototype => 'a confirmé l\'état du prototype de',
+            self::PublicationProjet => 'a publié dans la base de connaissances',
+            self::Signalement => 'a signalé un souci sur',
+            self::TraitementSignalement => 'a traité un signalement sur',
         };
     }
 
