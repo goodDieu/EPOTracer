@@ -120,6 +120,8 @@ enum ActionAudit: string
     case EnregistrementGrille = 'ENREGISTREMENT_GRILLE';
     case EvaluationProjet = 'EVALUATION_PROJET';
     case ExportRapport = 'EXPORT_RAPPORT';
+    case RevocationSession = 'REVOCATION_SESSION';
+    case ModificationPreferences = 'MODIFICATION_PREFERENCES';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -241,6 +243,8 @@ enum ActionAudit: string
             self::EnregistrementGrille => 'Grille d\'évaluation',
             self::EvaluationProjet => 'Évaluation d\'un projet',
             self::ExportRapport => 'Export de rapport',
+            self::RevocationSession => 'Session fermée',
+            self::ModificationPreferences => 'Préférences modifiées',
         };
     }
 
@@ -364,12 +368,14 @@ enum ActionAudit: string
             self::EnregistrementGrille => 'a enregistré',
             self::EvaluationProjet => 'a évalué',
             self::ExportRapport => 'a exporté',
+            self::RevocationSession => 'a fermé une session de',
+            self::ModificationPreferences => 'a modifié les préférences de',
         };
     }
 
     /** Actions dont l'acteur et l'objet sont la même personne (pas de répétition du nom). */
     public function sujetImplicite(): bool
     {
-        return in_array($this, [self::Connexion, self::Deconnexion, self::InscriptionEtudiant, self::DefinitionMotDePasseParDefaut], true);
+        return in_array($this, [self::Connexion, self::Deconnexion, self::RevocationSession, self::ModificationPreferences, self::InscriptionEtudiant, self::DefinitionMotDePasseParDefaut], true);
     }
 }

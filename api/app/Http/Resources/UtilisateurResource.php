@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Controllers\Api\V1\PreferencesController;
 use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -34,6 +35,7 @@ class UtilisateurResource extends JsonResource
             'email_verifie' => $this->hasVerifiedEmail(),
             'doit_changer_mot_de_passe' => $this->doitChangerMotDePasse(),
             'derniere_connexion' => $this->derniere_connexion?->toIso8601String(),
+            'preferences' => [...PreferencesController::DEFAUTS, ...($this->preferences ?? [])],
             // Fonction de chef de département (menus et écrans supplémentaires).
             'chef_departement' => $this->chefferie ? [
                 'departement_id' => $this->chefferie->departement_id,

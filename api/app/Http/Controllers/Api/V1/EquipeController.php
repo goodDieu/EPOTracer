@@ -9,6 +9,7 @@ use App\Enums\TypeProfil;
 use App\Enums\TypeProjet;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EquipeResource;
+use App\Models\AnneeAcademique;
 use App\Models\Equipe;
 use App\Models\MembreEquipe;
 use App\Models\Utilisateur;
@@ -35,7 +36,26 @@ class EquipeController extends Controller
             ->latest()
             ->get();
 
-        return EquipeResource::collection($equipes);
+        return EquipeResource::collection($equipes)->additional(['meta' => ['creation' => $this->creationPossible($moi)]]);
+    }
+
+    /**
+     * Règles de création d'une équipe : une année ouverte, un étudiant rattaché à une classe, et aucune équipe
+     * (acceptée) cette année. Une équipe d'une année clôturée n'empêche pas d'en créer une nouvelle.
+     *
+     * @return array{possible: bool, raison: string|null, annee: string|null}
+     */
+    private function creationPossible(Utilisateur $moi): array
+    {
+        $annee = AnneeAcademique::ouverte();
+        $raison = match (true) {
+            $annee === null => 'Aucune année universitaire n\'est ouverte : la création d\'équipe reprendra à l\'ouverture de la prochaine année.',
+            $moi->etudiant?->departement_id === null || $moi->etudiant->classe_id === null => 'Votre compte doit être rattaché à une classe avant de créer une équipe : contactez la scolarité.',
+            MembreEquipe::where('etudiant_id', $moi->id)->where('annee_id', $annee->id)->where('statut', StatutMembre::Acceptee)->exists() => 'Vous faites déjà partie d\'une équipe pour l\'année '.$annee->libelle.'.',
+            default => null,
+        };
+
+        return ['possible' => $raison === null, 'raison' => $raison, 'annee' => $annee?->libelle];
     }
 
     public function store(Request $request): JsonResponse

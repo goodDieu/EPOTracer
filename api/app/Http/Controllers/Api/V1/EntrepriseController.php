@@ -126,11 +126,15 @@ class EntrepriseController extends Controller
     public function projetsParraines(Request $request): JsonResponse
     {
         $entreprise = $this->gestion->entrepriseDe($this->moi($request));
-        $projets = Projet::with('departement', 'equipe', 'sujet.encadrements.enseignant', 'soutenances')->where('entreprise_parrain_id', $entreprise)->orderBy('titre')->get();
+        $projets = Projet::with('departement', 'equipe', 'sujet.encadrements.enseignant', 'soutenances')
+            ->where(fn (Builder $q) => $q->where('entreprise_parrain_id', $entreprise)->orWhereHas('sujet', fn (Builder $s) => $s->where('entreprise_id', $entreprise)))
+            ->orderBy('titre')->get();
         $evaluations = Evaluation::where('entreprise_id', $entreprise)->get()->keyBy('projet_id');
 
         return response()->json(['data' => $projets->map(fn (Projet $p): array => [
             'id' => $p->id, 'titre' => $p->titre, 'type_projet' => $p->type_projet->value, 'departement' => $p->departement->nom, 'equipe' => $p->equipe->nom,
+            'relation' => $p->entreprise_parrain_id === $entreprise ? 'Entreprise marraine' : 'Sujet proposé par votre entreprise',
+            'mes_documents' => Document::where('projet_id', $p->id)->where('type', 'RESSOURCE_ENTREPRISE')->count(),
             'statut' => ['code' => $p->statut->value, 'libelle' => $p->statut->libelle(), 'avancement' => $p->statut->avancement()],
             'encadrants' => $p->sujet->encadrements->map(fn ($e): string => $e->enseignant->nom_complet)->values(),
             'livrables' => Document::where('projet_id', $p->id)->whereHas('acces', fn (Builder $q) => $q->where('entreprise_id', $entreprise))->count(),
@@ -146,6 +150,17 @@ class EntrepriseController extends Controller
 
         return DocumentResource::collection(Document::with(DocumentResource::relations())->whereHas('acces', fn (Builder $q) => $q->where('entreprise_id', $entreprise))
             ->whereHas('projet', fn (Builder $q) => $q->where('entreprise_parrain_id', $entreprise))->latest()->paginate(Listes::parPage($request)));
+    }
+
+    public function deposerRessource(Request $request, Projet $projet): JsonResponse
+    {
+        $request->validate(['fichier' => ['required', 'file', 'max:'.GestionSuivi::TAILLE_MAX_KO, 'mimetypes:'.implode(',', GestionSuivi::MIMES)]], [
+            'fichier.mimetypes' => 'Format non accepté : PDF, Word, PowerPoint, Excel, OpenDocument, image, texte ou archive ZIP.',
+            'fichier.max' => 'Le fichier ne doit pas dépasser 20 Mo.',
+        ]);
+        $document = $this->gestion->deposerRessource($projet, $request->file('fichier'), $this->moi($request));
+
+        return response()->json(['message' => 'Document partagé avec l\'équipe et son encadrement.', 'data' => (new DocumentResource($document->load(DocumentResource::relations())))->resolve($request)], 201);
     }
 
     public function accorderAcces(Request $request, Document $document): JsonResponse

@@ -445,7 +445,12 @@ class GestionSujets
                 $erreurs[$champ] = ['Renseignez '.$libelle.'.'];
             }
         }
-        foreach (['objectifs_specifiques' => 'objectifs spécifiques', 'taches' => 'tâches à réaliser', 'mots_cles' => 'mots clés', 'bibliographies' => 'références bibliographiques'] as $champ => $libelle) {
+        $listes = ['objectifs_specifiques' => 'objectifs spécifiques', 'taches' => 'tâches à réaliser', 'mots_cles' => 'mots clés', 'bibliographies' => 'références bibliographiques'];
+        // Les entreprises ne sont pas tenues de fournir une bibliographie.
+        if ($sujet->origine === OrigineSujet::Entreprise) {
+            unset($listes['bibliographies']);
+        }
+        foreach ($listes as $champ => $libelle) {
             $elements = array_filter((array) $sujet->getAttribute($champ), fn ($e) => is_string($e) && trim($e) !== '');
             if (count($elements) < 2) {
                 $erreurs[$champ] = ['Ajoutez au moins deux '.$libelle.'.'];

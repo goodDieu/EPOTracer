@@ -10,6 +10,7 @@ enum TypeDocument: string
     case Schema = 'SCHEMA';
     case CodeSource = 'CODE_SOURCE';
     case Autre = 'AUTRE';
+    case RessourceEntreprise = 'RESSOURCE_ENTREPRISE';
 
     public function libelle(): string
     {
@@ -20,6 +21,7 @@ enum TypeDocument: string
             self::Schema => 'Schéma',
             self::CodeSource => 'Code source',
             self::Autre => 'Autre document',
+            self::RessourceEntreprise => 'Document de l\'entreprise',
         };
     }
 }

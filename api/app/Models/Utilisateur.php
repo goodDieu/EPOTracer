@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property int $tentatives_connexion_echouees
  * @property Carbon|null $verrouille_jusqu_au
  * @property Carbon|null $derniere_connexion
+ * @property array<string, mixed>|null $preferences
  * @property Carbon|null $deleted_at
  * @property Carbon $created_at
  * @property-read string $nom_complet
@@ -91,6 +92,7 @@ class Utilisateur extends Authenticatable implements Libellable, MustVerifyEmail
             'tentatives_connexion_echouees' => 'integer',
             'verrouille_jusqu_au' => 'datetime',
             'derniere_connexion' => 'datetime',
+            'preferences' => 'array',
         ];
     }
 

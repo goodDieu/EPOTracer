@@ -22,12 +22,14 @@ use App\Http\Controllers\Api\V1\MoiController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PreferencesController;
 use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\RapportController;
 use App\Http\Controllers\Api\V1\ReferenceController;
 use App\Http\Controllers\Api\V1\RemiseController;
 use App\Http\Controllers\Api\V1\RencontreController;
 use App\Http\Controllers\Api\V1\ReservationController;
+use App\Http\Controllers\Api\V1\SessionsController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SuiviController;
 use App\Http\Controllers\Api\V1\SujetController;
@@ -69,6 +71,11 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::patch('notifications/{notification}/lue', [NotificationController::class, 'marquerLue'])->whereUuid('notification')->name('notifications.lue');
 
         // Tableau de bord personnel.
+        Route::get('me/preferences', [PreferencesController::class, 'show'])->name('me.preferences.show');
+        Route::put('me/preferences', [PreferencesController::class, 'update'])->name('me.preferences.update');
+        Route::get('me/sessions', [SessionsController::class, 'index'])->name('me.sessions.index');
+        Route::delete('me/sessions', [SessionsController::class, 'destroyAutres'])->name('me.sessions.autres');
+        Route::delete('me/sessions/{empreinte}', [SessionsController::class, 'destroy'])->where('empreinte', '[a-f0-9]{64}')->name('me.sessions.destroy');
         Route::get('me/tableau-de-bord', App\Http\Controllers\Api\V1\TableauDeBordController::class)->name('me.tableau-de-bord');
 
         // Équipes (étudiants) : le chef d'équipe agit au nom de l'équipe.
@@ -237,6 +244,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('demandes-parrainage/{demandeParrainage}/decision', [EntrepriseController::class, 'deciderParrainage'])->whereUuid('demandeParrainage')->name('parrainages.decision');
         Route::put('documents/{document}/acces-entreprise', [EntrepriseController::class, 'accorderAcces'])->whereUuid('document')->name('documents.acces.accorder');
         Route::delete('documents/{document}/acces-entreprise', [EntrepriseController::class, 'retirerAcces'])->whereUuid('document')->name('documents.acces.retirer');
+        Route::post('projets/{projet}/ressources-entreprise', [EntrepriseController::class, 'deposerRessource'])->whereUuid('projet')->name('entreprise.ressources');
         Route::get('grilles-evaluation', [EntrepriseController::class, 'grilles'])->name('grilles.index');
         Route::post('grilles-evaluation', [EntrepriseController::class, 'enregistrerGrille'])->name('grilles.store');
         Route::put('grilles-evaluation/{grille}', [EntrepriseController::class, 'enregistrerGrille'])->whereUuid('grille')->name('grilles.update');

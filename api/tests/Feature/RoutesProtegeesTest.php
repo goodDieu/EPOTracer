@@ -24,7 +24,7 @@ class RoutesProtegeesTest extends TestCase
 
     /** Routes qu'un étudiant authentifié, même sans équipe, peut légitimement appeler avec succès. */
     private const ESPACE_ETUDIANT = [
-        'me', 'me/password', 'me/mot-de-passe-par-defaut', 'me/tableau-de-bord', 'auth/logout', 'notifications', 'notifications/compteur', 'notifications/tout-lire',
+        'me', 'me/password', 'me/mot-de-passe-par-defaut', 'me/preferences', 'me/sessions', 'me/sessions/{empreinte}', 'me/tableau-de-bord', 'auth/logout', 'notifications', 'notifications/compteur', 'notifications/tout-lire',
         'equipes', 'invitations', 'sujets', 'projets', 'projets/anterieurs', 'echeances', 'soutenances', 'rencontres', 'reservations', 'remises',
         'stock/categories', 'stock/catalogue', 'rapports/types', 'exports', 'references/instituts', 'references/filieres', 'references/classes', 'references/laboratoires',
     ];
@@ -42,7 +42,9 @@ class RoutesProtegeesTest extends TestCase
 
     private function url(Route $route): string
     {
-        return '/'.preg_replace_callback('/\{([^}]+)\}/', fn (array $m): string => $m[1] === 'format' ? 'pdf' : (string) Str::uuid(), $route->uri());
+        return '/'.preg_replace_callback('/\{([^}]+)\}/', fn (array $m): string => match ($m[1]) {
+            'format' => 'pdf', 'empreinte' => hash('sha256', 'x'), default => (string) Str::uuid()
+        }, $route->uri());
     }
 
     public function test_seules_les_routes_publiques_se_passent_de_session(): void

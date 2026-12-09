@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CodeErreur;
+use App\Exceptions\ApiException;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -34,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) use ($estApi): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $estApi($request));
+
+        // Une erreur métier (règle non respectée, droits) est une réponse attendue : elle n'encombre pas le journal.
+        $exceptions->dontReport(ApiException::class);
 
         // Lien signé expiré ou altéré : un navigateur est renvoyé vers la SPA.
         $exceptions->render(function (InvalidSignatureException $e, Request $request) {

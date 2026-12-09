@@ -3,11 +3,13 @@
 namespace App\Actions\Entreprises;
 
 use App\Actions\Concerns\Refus;
+use App\Actions\Suivi\GestionSuivi;
 use App\Enums\ActionAudit;
 use App\Enums\OrigineSujet;
 use App\Enums\StatutEvaluation;
 use App\Enums\StatutParrainage;
 use App\Enums\StatutProjet;
+use App\Enums\TypeDocument;
 use App\Models\AccesDocument;
 use App\Models\CritereEvaluation;
 use App\Models\DemandeParrainage;
@@ -20,6 +22,7 @@ use App\Models\RepresentantEntreprise;
 use App\Models\Sujet;
 use App\Models\Utilisateur;
 use App\Notifications\Alerte;
+use App\Policies\ProjetPolicy;
 use App\Services\JournalAuditService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -194,8 +197,8 @@ class GestionEntreprises
     public function evaluer(Projet $projet, GrilleEvaluation $grille, array $notes, ?string $commentaire, bool $publier, Utilisateur $representant): Evaluation
     {
         $entreprise = $this->entrepriseDe($representant);
-        if ($projet->entreprise_parrain_id !== $entreprise) {
-            throw $this->interdit('Votre entreprise ne parraine pas ce projet.');
+        if (! (new ProjetPolicy)->entrepriseDuProjet($representant, $projet)) {
+            throw $this->interdit('Votre entreprise ne suit pas ce projet.');
         }
         if (! in_array($projet->statut, [StatutProjet::Soutenu, StatutProjet::Cloture], true)) {
             throw $this->conflit('Le projet s\'évalue après sa soutenance.');
@@ -240,11 +243,31 @@ class GestionEntreprises
         });
     }
 
+    /** Document utile à l'exécution du projet (spécifications, jeux de données, guides) déposé par l'entreprise. */
+    public function deposerRessource(Projet $projet, UploadedFile $fichier, Utilisateur $representant): Document
+    {
+        if (! (new ProjetPolicy)->entrepriseDuProjet($representant, $projet)) {
+            throw $this->interdit('Votre entreprise ne suit pas ce projet.');
+        }
+        $document = app(GestionSuivi::class)->deposerDocument($projet, TypeDocument::RessourceEntreprise, $fichier, $representant);
+        $destinataires = Utilisateur::whereIn('id', $projet->equipe->membres->pluck('etudiant_id')->merge($projet->sujet->encadrements->pluck('enseignant_id')))->get();
+        Notification::send($destinataires, new Alerte('Document de l\'entreprise', 'L\'entreprise a partagé « '.$document->nom.' » pour « '.$projet->titre.' ».', '/projets/'.$projet->id, 'file-stack'));
+
+        return $document;
+    }
+
+    /** Documents déposés par un représentant de l'entreprise. */
+    public static function deposeParEntreprise(Document $document, string $entrepriseId): bool
+    {
+        return $document->depose_par_id !== null && RepresentantEntreprise::where('utilisateur_id', $document->depose_par_id)->where('entreprise_id', $entrepriseId)->exists();
+    }
+
     /** L'entreprise lit un livrable seulement si le chef de département lui en a ouvert l'accès. */
     public static function peutLire(Utilisateur $utilisateur, Document $document): bool
     {
         $entreprise = RepresentantEntreprise::where('utilisateur_id', $utilisateur->id)->value('entreprise_id');
 
-        return $entreprise !== null && AccesDocument::where('document_id', $document->id)->where('entreprise_id', $entreprise)->exists();
+        return is_string($entreprise) && (AccesDocument::where('document_id', $document->id)->where('entreprise_id', $entreprise)->exists()
+            || self::deposeParEntreprise($document, $entreprise));
     }
 }

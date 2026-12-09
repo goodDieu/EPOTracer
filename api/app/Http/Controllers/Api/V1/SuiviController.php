@@ -19,6 +19,7 @@ use App\Models\AnneeAcademique;
 use App\Models\Document;
 use App\Models\Echeance;
 use App\Models\Projet;
+use App\Models\RepresentantEntreprise;
 use App\Models\Signalement;
 use App\Models\Soutenance;
 use App\Models\Utilisateur;
@@ -32,6 +33,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Échéances, soutenances, documents, passation, publication et signalements. */
@@ -149,7 +151,9 @@ class SuiviController extends Controller
         $requete = $projet->documents()->with(DocumentResource::relations())->latest();
         // L'entreprise marraine ne voit que les livrables que le chef de département lui a ouverts.
         if ($this->utilisateur($request)->type_profil === TypeProfil::Entreprise) {
-            $requete->whereHas('acces', fn (Builder $q) => $q->where('entreprise_id', $projet->entreprise_parrain_id));
+            $entreprise = $this->utilisateur($request)->representant->entreprise_id ?? '';
+            $requete->where(fn (Builder $q) => $q->whereHas('acces', fn (Builder $a) => $a->where('entreprise_id', $entreprise))
+                ->orWhereIn('depose_par_id', RepresentantEntreprise::where('entreprise_id', $entreprise)->select('utilisateur_id')));
         }
 
         return DocumentResource::collection($requete->get());
@@ -167,6 +171,9 @@ class SuiviController extends Controller
         ]);
         $fichier = $request->file('fichier');
         abort_unless($fichier instanceof UploadedFile, 422);
+        if ($request->input('type') === TypeDocument::RessourceEntreprise->value) {
+            throw ValidationException::withMessages(['type' => 'Ce type est réservé aux documents de l\'entreprise.']);
+        }
         $document = $this->suivi->deposerDocument($projet, TypeDocument::from((string) $request->input('type')), $fichier, $this->utilisateur($request));
 
         return (new DocumentResource($document->load(DocumentResource::relations())))->additional(['message' => 'Document déposé.']);
