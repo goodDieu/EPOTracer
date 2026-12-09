@@ -160,3 +160,22 @@ export Excel des comptes ; chef : parrainages). 232 routes API au total.
 **Vérifications finales** : API 136 tests (1 576 assertions), Pint et Larastan (niveau 7) sans erreur ; SPA 38 tests,
 ESLint, TypeScript et build OK ; E2E 12 tests (5 parcours, 7 audits d'accessibilité) au vert sur une base fraîche ;
 232 routes API.
+
+## Ajustements après recette
+
+- Interface : main sur tout élément cliquable ; exemples dans plus d'une centaine de champs ; bandeaux lisibles au
+  survol ; chargement de page centré et état d'erreur avec « Réessayer » ; liens d'inscription côte à côte.
+- Menu latéral élargi et responsive (tiroir, rail, repli conservé) ; rubrique active signalée ; un seul logo ; année
+  ouverte en bas. Menu du compte : initiales, nom au survol, Mon profil, Sécurité et sessions, Préférences,
+  Se déconnecter (seul endroit).
+- Sécurité et sessions (sessions ouvertes, fermeture à distance, journalisée) et Préférences (thème, densité, menu,
+  langue, copie des notifications par courriel, signal sonore), conservées côté serveur. Profil modifiable.
+- Pages illustrées : introuvable, accès réservé, incident, session expirée, hors ligne, maintenance.
+- Mes équipes : création possible dès qu'aucune équipe n'existe pour l'année ouverte (raison affichée sinon).
+- Entreprise : documents partagés avec l'équipe d'un projet issu de son sujet ou parrainé ; bibliographie facultative.
+- Parité v1 : filières, classes et règles gérées par le chef de son département ; projets publiés consultables par le
+  département ; matériel des projets comparables ; fiche d'un composant depuis son étiquette ; suppression d'un
+  compte rendu en brouillon. Les erreurs métier ne polluent plus le journal du serveur.
+
+**Vérifications** : API 142 tests, Pint et Larastan sans erreur ; SPA 43 tests, ESLint et build OK ; E2E 12 tests
+(5 parcours, 7 audits d'accessibilité dont les nouvelles pages) ; 252 routes API.
