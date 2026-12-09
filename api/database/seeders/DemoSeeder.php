@@ -2,13 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Sujets\GestionSujets;
 use App\Enums\ActionAudit;
+use App\Enums\ModeAffectation;
+use App\Enums\RoleEncadrement;
 use App\Enums\RoleEquipe;
 use App\Enums\StatutAnnee;
 use App\Enums\StatutCompte;
 use App\Enums\StatutDemandeEntreprise;
 use App\Enums\StatutEquipe;
 use App\Enums\StatutMembre;
+use App\Enums\StatutProjet;
+use App\Enums\StatutSujet;
 use App\Enums\TypeProfil;
 use App\Enums\TypeProjet;
 use App\Models\Administrateur;
@@ -17,6 +22,7 @@ use App\Models\ChefDepartement;
 use App\Models\Classe;
 use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
+use App\Models\Encadrement;
 use App\Models\Enseignant;
 use App\Models\Entreprise;
 use App\Models\Equipe;
@@ -27,8 +33,10 @@ use App\Models\Filiere;
 use App\Models\Institut;
 use App\Models\Laboratoire;
 use App\Models\MembreEquipe;
+use App\Models\Projet;
 use App\Models\RegleDepartement;
 use App\Models\RepresentantEntreprise;
+use App\Models\Sujet;
 use App\Models\Utilisateur;
 use App\Notifications\InscriptionEnAttente;
 use App\Notifications\InvitationEquipeRecue;
@@ -81,6 +89,101 @@ class DemoSeeder extends Seeder
         $this->etudiants($departements, $classes);
         $this->entreprises($departements);
         $this->equipes($departements);
+        $this->sujets($departements);
+    }
+
+    /**
+     * Sujets à chaque étape (catalogue, évaluation, soumis), un projet en cours et un projet antérieur publié.
+     *
+     * @param  array<string, Departement>  $departements
+     */
+    private function sujets(array $departements): void
+    {
+        if (Sujet::exists()) {
+            return;
+        }
+        $gestion = app(GestionSujets::class);
+        $issouf = Utilisateur::where('email', 'enseignant@epotracer.local')->firstOrFail();
+        $awa = Utilisateur::where('email', 'awa.traore@epo.bf')->firstOrFail();
+        $fiche = fn (string $titre, string $description, array $objectifs, array $taches, array $mots, string $niveau = 'CYCLE_INGENIEUR_1'): array => [
+            'titre' => $titre, 'type_projet' => 'PFA', 'description' => $description,
+            'objectif_general' => 'Concevoir, réaliser et valider '.mb_lcfirst($titre).'.',
+            'objectifs_specifiques' => $objectifs, 'taches' => $taches, 'mots_cles' => $mots, 'niveau_etude' => $niveau,
+            'competences' => 'Programmation, travail en équipe, rédaction technique',
+            'bibliographies' => ['Sommerville, I. Software Engineering, Pearson, 2016.', 'Site web : Documentation Laravel – https://laravel.com/docs'],
+        ];
+        $soumettre = function (Utilisateur $auteur, array $donnees) use ($gestion): Sujet {
+            $sujet = $gestion->creer($auteur, $donnees);
+            $gestion->modifier($sujet, $donnees, $auteur);
+
+            return $gestion->soumettre($sujet->refresh(), $auteur);
+        };
+        $accepter = function (Sujet $sujet) use ($gestion, $issouf): Sujet {
+            $gestion->ouvrirEvaluation($sujet, $issouf);
+
+            return $gestion->decider($sujet->refresh(), true, null, $issouf);
+        };
+
+        $photovoltaique = $accepter($soumettre($awa, $fiche(
+            'Système intelligent d\'optimisation du rendement photovoltaïque',
+            'Concevoir un système qui collecte les données d\'ensoleillement et de production d\'un panneau solaire, prédit la performance et ajuste automatiquement ses paramètres.',
+            ['Étudier le fonctionnement des systèmes photovoltaïques.', 'Collecter et analyser les données environnementales et électriques.', 'Développer un algorithme d\'optimisation.'],
+            ['Recherche bibliographique.', 'Choix des capteurs (Arduino, Raspberry Pi).', 'Développement logiciel et tests.'],
+            ['Photovoltaïque', 'Intelligence artificielle', 'Système embarqué'],
+        )));
+        $accepter($soumettre($issouf, $fiche(
+            'Plateforme de covoiturage pour les étudiants de l\'EPO',
+            'Application web et mobile qui met en relation les étudiants pour partager les trajets vers le campus, avec un système de réputation.',
+            ['Recueillir les besoins des étudiants.', 'Concevoir l\'architecture de l\'application.', 'Mettre en place la géolocalisation.'],
+            ['Enquête auprès des étudiants.', 'Maquettage des écrans.', 'Développement et déploiement.'],
+            ['Mobilité', 'Application web', 'Géolocalisation'],
+        )));
+        $enEvaluation = $soumettre($awa, $fiche(
+            'Détection de maladies du manioc par vision par ordinateur',
+            'Reconnaître à partir de photos de feuilles les principales maladies du manioc afin d\'aider les producteurs à réagir tôt.',
+            ['Constituer un jeu d\'images annotées.', 'Entraîner un modèle de classification.'],
+            ['Collecte d\'images sur le terrain.', 'Entraînement et évaluation du modèle.'],
+            ['Vision par ordinateur', 'Agriculture', 'Apprentissage profond'], 'CYCLE_INGENIEUR_3',
+        ));
+        $gestion->ouvrirEvaluation($enEvaluation, $issouf);
+        $soumettre($issouf, $fiche(
+            'Tableau de bord énergétique du campus',
+            'Suivre en temps réel la consommation électrique des bâtiments du campus et alerter en cas de dérive.',
+            ['Recenser les compteurs et capteurs disponibles.', 'Concevoir le tableau de bord.'],
+            ['Inventaire des points de mesure.', 'Développement du tableau de bord.'],
+            ['Énergie', 'Tableau de bord', 'Internet des objets'],
+        ));
+
+        // Solaire Connect a choisi le sujet photovoltaïque ; Les Bâtisseurs choisiront dans le catalogue.
+        $aicha = Utilisateur::where('email', 'aicha.sawadogo@etu.epo.bf')->first();
+        if ($aicha !== null) {
+            $gestion->choisir($photovoltaique->refresh(), $aicha);
+        }
+
+        // Idée d'équipe en brouillon.
+        $amadou = Utilisateur::where('email', 'etudiant@epotracer.local')->first();
+        if ($amadou !== null) {
+            $gestion->creer($amadou, ['titre' => 'Application de suivi des absences par QR code', 'description' => 'Chaque étudiant scanne un QR code affiché en salle pour signaler sa présence.', 'mots_cles' => ['QR code', 'Présence']]);
+        }
+
+        // Projet antérieur (2024-2025), clôturé et publié : il peut être repris.
+        $anterieure = AnneeAcademique::where('libelle', '2024-2025')->firstOrFail();
+        $ancienne = Equipe::create(['annee_id' => $anterieure->id, 'departement_id' => $departements['GI']->id, 'nom' => 'Les Éclaireurs', 'type_projet' => TypeProjet::Pfa, 'statut' => StatutEquipe::Active]);
+        $station = Sujet::create([
+            'departement_id' => $departements['GI']->id, 'origine' => 'ENSEIGNANT', 'proposant_id' => $issouf->id, 'type_projet' => 'PFA', 'statut' => 'ATTRIBUE',
+            'titre' => 'Station météo connectée à faible coût', 'description' => 'Station autonome à énergie solaire qui transmet température, humidité et pluviométrie.',
+            'objectif_general' => 'Réaliser une station météo connectée à faible coût.', 'objectifs_specifiques' => ['Choisir les capteurs.', 'Transmettre les mesures.'],
+            'taches' => ['Prototypage.', 'Tests sur le campus.'], 'mots_cles' => ['Météo', 'Internet des objets'], 'niveau_etude' => 'CYCLE_INGENIEUR_1',
+            'bibliographies' => ['Banzi, M. Getting Started with Arduino, Maker Media, 2014.', 'Site web : OpenWeather – https://openweathermap.org'],
+        ]);
+        $gestion->transition($station, null, StatutSujet::Attribue, $issouf, 'Sujet repris de l\'année 2024-2025.');
+        $projet = Projet::create([
+            'equipe_id' => $ancienne->id, 'sujet_id' => $station->id, 'annee_id' => $anterieure->id, 'departement_id' => $departements['GI']->id,
+            'titre' => $station->titre, 'type_projet' => TypeProjet::Pfa, 'statut' => StatutProjet::Cloture, 'mode_affectation' => ModeAffectation::ChoixCatalogue,
+            'date_affectation' => '2024-11-15',
+        ]);
+        $projet->forceFill(['publie_base_connaissances' => true, 'publie_le' => '2025-07-10 10:00:00'])->save();
+        Encadrement::create(['sujet_id' => $station->id, 'enseignant_id' => $issouf->id, 'role' => RoleEncadrement::Encadrant]);
     }
 
     /**
