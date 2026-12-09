@@ -49,3 +49,12 @@ Phase 8 — finitions (thème sombre et téléphone, 390 px, après les parcours
 - `v2-etudiant-tableau-de-bord-dark.png`, `v2-etudiant-materiel-dark.png`, `v2-projet-documents-dark.png` : étudiante, thème sombre.
 - `v2-csaf-budgets-dark.png`, `v2-labo-inventaire-dark.png` : CSAF et laboratoire, thème sombre.
 - `v2-etudiant-tableau-de-bord-mobile.png`, `v2-etudiant-reunions-mobile.png`, `v2-csaf-listes-mobile.png`, `v2-entreprise-projets-suivis-mobile.png` : téléphone.
+
+Ajustements après recette (menu, compte, erreurs) :
+
+- Menu latéral : `v2-menu-deplie-element-actif-light.png`, `v2-menu-replie-light.png`, `v2-menu-rail-tablette-light.png`, `v2-menu-tiroir-mobile.png`.
+- Menu du compte : `v2-menu-compte-survol-light.png` (nom complet au survol), `v2-menu-compte-ouvert-light.png`.
+- Compte : `v2-securite-sessions-light.png`, `v2-preferences-light.png`.
+- Connexion : `v2-connexion-inscriptions-light.png`, `v2-connexion-inscriptions-mobile.png`.
+- Pages d'erreur : `v2-erreur-introuvable-light.png`, `v2-erreur-acces-reserve-light.png`, `v2-erreur-session-expiree-light.png`, `v2-erreur-hors-ligne-light.png`, `v2-erreur-maintenance-light.png`.
+- Divers : `v2-etudiant-mes-equipes-light.png`, `v2-chef-filieres-classes-light.png`, `v2-labo-fiche-composant-dark.png`, `v2-chargement-centre-et-materiel-light.png`, `v2-bandeau-survol-light.png`.

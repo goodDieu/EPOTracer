@@ -201,7 +201,7 @@ export function AppShell() {
                       compact && 'justify-center px-0',
                     )}
                   >
-                    {estActif ? <span aria-hidden className={cn('absolute top-1.5 bottom-1.5 w-1 rounded-r-full bg-forest', compact ? '-left-2' : '-left-4')} /> : null}
+                    {estActif ? <span aria-hidden className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-forest" /> : null}
                     <Icone aria-hidden className="size-[19px] shrink-0" />
                     {compact ? <span className="sr-only">{libelle}</span> : <span className="min-w-0 flex-1 truncate">{libelle}</span>}
                   </NavLink>
