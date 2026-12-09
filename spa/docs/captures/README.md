@@ -43,3 +43,9 @@ Phase 7 — entreprises, tableaux de bord, exports :
 - `v2-chef-parrainages-light.png` : décisions de parrainage.
 - `v2-admin-tableau-de-bord-projets-light.png`, `v2-admin-grilles-light.png` : administration.
 - `v2-rapports-exports-light.png`, `v2-export-pdf-apercu.png` : rapports et export PDF à l'en-tête de l'établissement.
+
+Phase 8 — finitions (thème sombre et téléphone, 390 px, après les parcours de bout en bout) :
+
+- `v2-etudiant-tableau-de-bord-dark.png`, `v2-etudiant-materiel-dark.png`, `v2-projet-documents-dark.png` : étudiante, thème sombre.
+- `v2-csaf-budgets-dark.png`, `v2-labo-inventaire-dark.png` : CSAF et laboratoire, thème sombre.
+- `v2-etudiant-tableau-de-bord-mobile.png`, `v2-etudiant-reunions-mobile.png`, `v2-csaf-listes-mobile.png`, `v2-entreprise-projets-suivis-mobile.png` : téléphone.
