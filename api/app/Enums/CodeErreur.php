@@ -21,5 +21,9 @@ enum CodeErreur: string
     case Validation = 'VALIDATION';
     case TropDeTentatives = 'TROP_DE_TENTATIVES';
     case SessionExpiree = 'SESSION_EXPIREE';
+    case MotDePasseParDefautExpire = 'MOT_DE_PASSE_PAR_DEFAUT_EXPIRE';
+    case MotDePasseParDefautAbsent = 'MOT_DE_PASSE_PAR_DEFAUT_ABSENT';
+    case Conflit = 'CONFLIT';
+    case FichierInvalide = 'FICHIER_INVALIDE';
     case ErreurServeur = 'ERREUR_SERVEUR';
 }

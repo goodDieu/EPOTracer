@@ -52,9 +52,20 @@ class ChangementMotDePasseTest extends TestCase
         $this->getJson('/api/v1/test-route-protegee')->assertOk();
     }
 
-    public function test_un_mot_de_passe_expire_impose_aussi_le_changement(): void
+    public function test_un_mot_de_passe_provisoire_expire_bloque_la_connexion(): void
     {
-        $utilisateur = Utilisateur::factory()->create(['mot_de_passe_expire_le' => now()->subDay()]);
+        $utilisateur = Utilisateur::factory()->doitChangerMotDePasse()->create(['mot_de_passe_expire_le' => now()->subDay()]);
+
+        $this->postJson('/api/v1/auth/login', ['email' => $utilisateur->email, 'password' => self::MOT_DE_PASSE])
+            ->assertForbidden()
+            ->assertJsonPath('code', 'MOT_DE_PASSE_PAR_DEFAUT_EXPIRE');
+
+        $this->assertGuest('web');
+    }
+
+    public function test_un_mot_de_passe_provisoire_valide_permet_de_se_connecter_pour_le_changer(): void
+    {
+        $utilisateur = Utilisateur::factory()->doitChangerMotDePasse()->create(['mot_de_passe_expire_le' => now()->addDays(3)]);
 
         $this->connecter($utilisateur)
             ->getJson('/api/v1/test-route-protegee')

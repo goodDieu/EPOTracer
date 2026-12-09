@@ -38,7 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Lien signé expiré ou altéré : un navigateur est renvoyé vers la SPA.
         $exceptions->render(function (InvalidSignatureException $e, Request $request) {
             if (! $request->expectsJson() && $request->routeIs('v1.auth.verify-email')) {
-                return redirect()->away(config('app.frontend_url').'/email-confirme?statut=invalide');
+                return redirect()->away(config('app.frontend_url').'/email-confirme?etat=invalide');
             }
 
             return response()->json(['message' => 'Ce lien est invalide ou a expiré.', 'code' => CodeErreur::LienInvalide->value], 403);

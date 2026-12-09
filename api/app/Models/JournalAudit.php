@@ -14,6 +14,7 @@ use LogicException;
  * @property int $id
  * @property string|null $utilisateur_id
  * @property string|null $acteur_libelle
+ * @property string|null $acteur_profil
  * @property ActionAudit $action
  * @property string|null $sujet_type
  * @property string|null $sujet_id
@@ -36,6 +37,7 @@ class JournalAudit extends Model
     protected $fillable = [
         'utilisateur_id',
         'acteur_libelle',
+        'acteur_profil',
         'action',
         'sujet_type',
         'sujet_id',

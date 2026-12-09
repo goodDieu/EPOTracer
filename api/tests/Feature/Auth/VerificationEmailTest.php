@@ -40,7 +40,7 @@ class VerificationEmailTest extends TestCase
 
         $this->withHeaders(['Accept' => 'text/html'])
             ->get($this->lien($utilisateur))
-            ->assertRedirect('http://localhost:5173/email-confirme?statut=en-attente-activation');
+            ->assertRedirect('http://localhost:5173/email-confirme?etat=attente');
     }
 
     public function test_un_lien_expire_redirige_le_navigateur_vers_la_page_d_erreur(): void
@@ -51,7 +51,7 @@ class VerificationEmailTest extends TestCase
 
         $this->withHeaders(['Accept' => 'text/html'])
             ->get($lien)
-            ->assertRedirect('http://localhost:5173/email-confirme?statut=invalide');
+            ->assertRedirect('http://localhost:5173/email-confirme?etat=invalide');
     }
 
     public function test_un_hash_invalide_est_refuse(): void

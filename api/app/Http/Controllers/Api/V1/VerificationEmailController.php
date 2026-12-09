@@ -29,21 +29,22 @@ class VerificationEmailController extends Controller
                 throw $e;
             }
 
-            return redirect()->away($spa.'?statut=invalide');
+            return redirect()->away($spa.'?etat=invalide');
         }
 
-        $statut = $utilisateur->statut === StatutCompte::Actif ? 'actif' : 'en-attente-activation';
+        $etat = $utilisateur->statut === StatutCompte::Actif ? 'actif' : 'attente';
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => $statut === 'actif'
-                    ? 'Votre adresse e-mail est confirmée. Vous pouvez vous connecter.'
+                'message' => $etat === 'actif'
+                    ? 'Votre adresse e-mail est confirmée et votre compte est actif. Vous pouvez vous connecter.'
                     : 'Votre adresse e-mail est confirmée. Votre compte attend son activation par l\'administration.',
                 'statut' => $utilisateur->statut->value,
+                'etat' => $etat,
             ]);
         }
 
-        return redirect()->away($spa.'?statut='.$statut);
+        return redirect()->away($spa.'?etat='.$etat);
     }
 
     public function renvoyer(EmailRequest $request, RenvoyerEmailConfirmation $renvoyer): JsonResponse

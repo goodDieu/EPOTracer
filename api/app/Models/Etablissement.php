@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use App\Contracts\Libellable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * Réglages de l'établissement (une seule ligne).
+ *
+ * @property int $id
+ * @property string $nom
+ * @property string|null $sigle
+ * @property string|null $ministere
+ * @property string|null $direction
+ * @property string $pays
+ * @property string|null $devise
+ * @property string|null $ville
+ * @property string|null $email_expediteur
+ * @property string|null $nom_expediteur
+ * @property string|null $logo_chemin
+ * @property Carbon|null $updated_at
+ */
+class Etablissement extends Model implements Libellable
+{
+    protected $table = 'etablissement';
+
+    /** @var list<string> */
+    protected $fillable = ['nom', 'sigle', 'ministere', 'direction', 'pays', 'devise', 'ville', 'email_expediteur', 'nom_expediteur'];
+
+    /** Réglages courants (créés avec des valeurs par défaut au premier accès). */
+    public static function courant(): self
+    {
+        return self::query()->first() ?? self::create([
+            'nom' => (string) config('app.name'),
+            'pays' => 'Burkina Faso',
+        ]);
+    }
+
+    public function libelleAudit(): string
+    {
+        return 'Établissement · '.$this->nom;
+    }
+}

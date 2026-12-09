@@ -1,28 +1,104 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AnneeAcademiqueController;
+use App\Http\Controllers\Api\V1\Admin\ClasseController;
+use App\Http\Controllers\Api\V1\Admin\CompteController;
+use App\Http\Controllers\Api\V1\Admin\DepartementController;
+use App\Http\Controllers\Api\V1\Admin\EtablissementController;
+use App\Http\Controllers\Api\V1\Admin\FiliereController;
+use App\Http\Controllers\Api\V1\Admin\InstitutController;
+use App\Http\Controllers\Api\V1\Admin\JournalAuditController;
+use App\Http\Controllers\Api\V1\Admin\LaboratoireController;
+use App\Http\Controllers\Api\V1\Admin\ListeOfficielleController;
+use App\Http\Controllers\Api\V1\Admin\TableauDeBordController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DemandeEntrepriseController;
+use App\Http\Controllers\Api\V1\InscriptionController;
 use App\Http\Controllers\Api\V1\MoiController;
 use App\Http\Controllers\Api\V1\MotDePasseController;
+use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\ReferenceController;
 use App\Http\Controllers\Api\V1\VerificationEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('v1.')->group(function (): void {
-    // Routes publiques d'authentification (limitées en débit).
+    // Routes publiques d'authentification et d'inscription (limitées en débit).
     Route::middleware('throttle:auth')->group(function (): void {
         Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
         Route::post('auth/forgot-password', [MotDePasseController::class, 'oublie'])->name('auth.forgot-password');
         Route::post('auth/reset-password', [MotDePasseController::class, 'reinitialiser'])->name('auth.reset-password');
         Route::post('auth/email/resend', [VerificationEmailController::class, 'renvoyer'])->name('auth.email.resend');
+        Route::post('auth/register', [InscriptionController::class, 'etudiant'])->name('auth.register');
+        Route::post('auth/register-company', [InscriptionController::class, 'entreprise'])->name('auth.register-company');
     });
 
     Route::get('auth/verify-email/{id}/{hash}', [VerificationEmailController::class, 'confirmer'])
         ->middleware(['signed', 'throttle:6,1'])
         ->name('auth.verify-email');
 
+    // Informations publiques : identité de l'établissement, départements (formulaire entreprise).
+    Route::get('etablissement', [EtablissementController::class, 'show'])->name('etablissement.show');
+    Route::get('etablissement/logo', [EtablissementController::class, 'logo'])->name('etablissement.logo');
+    Route::get('references/departements', [ReferenceController::class, 'departements'])->name('references.departements');
+
     // Routes authentifiées (cookie de session Sanctum).
     Route::middleware(['auth:sanctum', 'password.changed'])->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('me', [MoiController::class, 'show'])->name('me');
         Route::put('me/password', [MotDePasseController::class, 'changer'])->name('me.password');
+        Route::get('me/mot-de-passe-par-defaut', [MotDePasseParDefautController::class, 'show'])->name('me.default-password.show');
+        Route::put('me/mot-de-passe-par-defaut', [MotDePasseParDefautController::class, 'update'])->name('me.default-password.update');
+
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('notifications/compteur', [NotificationController::class, 'compteur'])->name('notifications.compteur');
+        Route::post('notifications/tout-lire', [NotificationController::class, 'toutMarquerLu'])->name('notifications.tout-lire');
+        Route::patch('notifications/{notification}/lue', [NotificationController::class, 'marquerLue'])->whereUuid('notification')->name('notifications.lue');
+
+        Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
+        Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');
+        Route::get('references/classes', [ReferenceController::class, 'classes'])->name('references.classes');
+        Route::get('references/laboratoires', [ReferenceController::class, 'laboratoires'])->name('references.laboratoires');
+
+        // Demandes de compte entreprise : chef du département concerné ou administration.
+        Route::get('demandes-entreprises', [DemandeEntrepriseController::class, 'index'])->name('demandes-entreprises.index');
+        Route::post('demandes-entreprises/{demande}/valider', [DemandeEntrepriseController::class, 'valider'])->whereUuid('demande')->name('demandes-entreprises.valider');
+        Route::post('demandes-entreprises/{demande}/refuser', [DemandeEntrepriseController::class, 'refuser'])->whereUuid('demande')->name('demandes-entreprises.refuser');
+
+        // Administration.
+        Route::prefix('admin')->name('admin.')->middleware('can:administrer')->group(function (): void {
+            Route::get('tableau-de-bord', TableauDeBordController::class)->name('tableau-de-bord');
+
+            Route::put('etablissement', [EtablissementController::class, 'update'])->name('etablissement.update');
+            Route::post('etablissement/logo', [EtablissementController::class, 'televerserLogo'])->name('etablissement.logo');
+
+            Route::apiResource('instituts', InstitutController::class)->except('show');
+            Route::apiResource('departements', DepartementController::class)->except('show');
+            Route::put('departements/{departement}/chef', [DepartementController::class, 'designerChef'])->name('departements.chef');
+            Route::apiResource('filieres', FiliereController::class)->except('show');
+            Route::apiResource('classes', ClasseController::class)->except('show')->parameters(['classes' => 'classe']);
+            Route::apiResource('laboratoires', LaboratoireController::class)->except('show');
+            Route::put('laboratoires/{laboratoire}/responsables', [LaboratoireController::class, 'affecterResponsables'])->name('laboratoires.responsables');
+            Route::apiResource('annees-academiques', AnneeAcademiqueController::class)->except('show')->parameters(['annees-academiques' => 'annee']);
+            Route::post('annees-academiques/{annee}/ouvrir', [AnneeAcademiqueController::class, 'ouvrir'])->name('annees-academiques.ouvrir');
+            Route::post('annees-academiques/{annee}/cloturer', [AnneeAcademiqueController::class, 'cloturer'])->name('annees-academiques.cloturer');
+
+            Route::get('etudiants-autorises/modeles/{format}', [ListeOfficielleController::class, 'modele'])->name('etudiants-autorises.modele');
+            Route::post('etudiants-autorises/imports', [ListeOfficielleController::class, 'analyser'])->name('etudiants-autorises.imports.analyser');
+            Route::post('etudiants-autorises/imports/{import}/confirmer', [ListeOfficielleController::class, 'confirmer'])->name('etudiants-autorises.imports.confirmer');
+            Route::delete('etudiants-autorises/imports/{import}', [ListeOfficielleController::class, 'annuler'])->name('etudiants-autorises.imports.annuler');
+            Route::apiResource('etudiants-autorises', ListeOfficielleController::class)->except('show')->parameters(['etudiants-autorises' => 'etudiantAutorise']);
+
+            Route::get('comptes/compteurs', [CompteController::class, 'compteurs'])->name('comptes.compteurs');
+            Route::apiResource('comptes', CompteController::class)->parameters(['comptes' => 'compte']);
+            Route::patch('comptes/{compte}/statut', [CompteController::class, 'statut'])->name('comptes.statut');
+            Route::post('comptes/{compte}/invitation', [CompteController::class, 'renvoyerInvitation'])->name('comptes.invitation');
+
+            Route::get('references/personnes', [ReferenceController::class, 'personnes'])->name('references.personnes');
+
+            Route::get('journal-audit', [JournalAuditController::class, 'index'])->name('journal-audit.index');
+            Route::get('journal-audit/filtres', [JournalAuditController::class, 'filtres'])->name('journal-audit.filtres');
+            Route::get('journal-audit/export', [JournalAuditController::class, 'exporter'])->name('journal-audit.export');
+        });
     });
 });

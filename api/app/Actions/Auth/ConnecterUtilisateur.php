@@ -64,6 +64,14 @@ class ConnecterUtilisateur
             );
         }
 
+        if ($utilisateur->motDePasseParDefautExpire()) {
+            throw new ApiException(
+                'Votre mot de passe provisoire a expiré. Demandez à l\'administration de vous renvoyer une invitation.',
+                CodeErreur::MotDePasseParDefautExpire,
+                403,
+            );
+        }
+
         if ($utilisateur->statut === StatutCompte::EnAttenteActivation) {
             throw new ApiException(
                 'Votre compte attend son activation par l\'administration.',
