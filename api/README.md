@@ -82,7 +82,8 @@ Le jeu de démonstration reproduit l'École Polytechnique de Ouagadougou : 2 ins
 3 départements avec leur chef, filières et classes, 3 années universitaires (dont 2025-2026 ouverte),
 2 laboratoires, une liste officielle de 30 étudiants (12 déjà inscrits), des comptes dans chaque état
 (en attente de confirmation, en attente d'activation, désactivé, invitation en cours ou expirée)
-et une demande de compte entreprise en attente. Il peut être relancé sans créer de doublons :
+une demande de compte entreprise en attente et trois équipes (Les Bâtisseurs, Solaire Connect,
+Vision IA) avec une invitation en attente. Il peut être relancé sans créer de doublons :
 
 ```bash
 php artisan db:seed
@@ -128,10 +129,29 @@ Toutes les listes acceptent `page`, `par_page` (1 à 100), `tri` (`nom`, `-creat
 | PATCH | `notifications/{id}/lue` · POST `notifications/tout-lire` | Marquer comme lu |
 | GET | `references/instituts`, `filieres`, `classes`, `laboratoires` | Listes pour les menus déroulants |
 
+### Étudiants : équipes
+
+Règles (reprises de la v1) : année universitaire ouverte, étudiants de la même classe, une seule équipe par
+étudiant et par année, taille maximale fixée par le département pour le type de projet (4 par défaut).
+Le chef d'équipe agit au nom de l'équipe ; il peut transmettre son rôle à un autre membre.
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET · POST | `equipes` | Mes équipes · créer une équipe (on en devient le chef) |
+| GET · PATCH · DELETE | `equipes/{id}` | Voir · renommer · dissoudre (chef) |
+| PUT | `equipes/{id}/chef` | Désigner un autre membre comme chef (chef) |
+| GET | `equipes/{id}/invitables` | Camarades de classe sans équipe (chef) |
+| POST · DELETE | `equipes/{id}/invitations`, `equipes/{id}/invitations/{membre}` | Inviter · annuler une invitation (chef) |
+| DELETE | `equipes/{id}/membres/{membre}` | Retirer un membre (chef) |
+| POST | `equipes/{id}/quitter` | Quitter l'équipe (membre) |
+| GET · POST | `invitations`, `invitations/{id}/reponse` | Invitations reçues · accepter ou refuser |
+| GET | `me/tableau-de-bord` | Tableau de bord personnel (état du projet, activité récente…) |
+
 ### Chef de département (ou administrateur)
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
+| GET | `equipes/departement` | Équipes du département (l'admin peut filtrer par `departement_id`) |
 | GET | `demandes-entreprises` | Demandes de compte entreprise de son département |
 | POST | `demandes-entreprises/{id}/valider` · `refuser` | Décision (motif obligatoire pour un refus) |
 
@@ -144,6 +164,7 @@ Toutes les listes acceptent `page`, `par_page` (1 à 100), `tri` (`nom`, `-creat
 | PUT | `admin/etablissement` · POST `admin/etablissement/logo` | Réglages et logo de l'établissement |
 | CRUD | `admin/instituts`, `admin/departements`, `admin/filieres`, `admin/classes`, `admin/laboratoires`, `admin/annees-academiques` | Organisation |
 | PUT | `admin/departements/{id}/chef` | Désigner le chef (affectation datée) |
+| PUT | `admin/departements/{id}/regles` | Taille maximale des équipes (PFA, PFE) |
 | PUT | `admin/laboratoires/{id}/responsables` | Responsables d'un laboratoire |
 | POST | `admin/annees-academiques/{id}/ouvrir` · `cloturer` | Une seule année ouverte à la fois |
 | CRUD | `admin/etudiants-autorises` | Liste officielle des étudiants |
