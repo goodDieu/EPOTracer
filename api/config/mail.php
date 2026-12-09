@@ -45,8 +45,12 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => (int) env('MAIL_TIMEOUT', 20),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+            // Port 587 : la connexion passe en chiffré par STARTTLS. Avec MAIL_REQUIRE_TLS=true (défaut),
+            // l'envoi échoue plutôt que de partir en clair si le serveur ne propose pas STARTTLS.
+            'auto_tls' => true,
+            'require_tls' => (bool) env('MAIL_REQUIRE_TLS', true),
         ],
 
         'ses' => [
@@ -111,8 +115,30 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@epotracer.local'),
+        'name' => env('MAIL_FROM_NAME', 'EPOTracer'),
+    ],
+
+    /*
+    | Adresse de réponse (facultative). Sans elle, les e-mails indiquent
+    | « Message automatique, merci de ne pas y répondre », sauf si un e-mail
+    | de réponse est renseigné dans les réglages de l'établissement.
+    */
+
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS'),
+        'name' => env('MAIL_REPLY_TO_NAME', 'EPOTracer'),
+    ],
+
+    /*
+    | Gabarits Markdown : thème EPOTracer (resources/views/vendor/mail/html/themes/epotracer.css).
+    */
+
+    'markdown' => [
+        'theme' => env('MAIL_MARKDOWN_THEME', 'epotracer'),
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
     ],
 
 ];
