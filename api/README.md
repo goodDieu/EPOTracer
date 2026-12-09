@@ -42,6 +42,13 @@ Créer un administrateur réel (le mot de passe est saisi de façon masquée) :
 php artisan app:create-admin
 ```
 
+### Mise à jour d'une installation existante
+
+```bash
+php artisan migrate
+php artisan db:seed   # développement uniquement : complète le jeu de démonstration
+```
+
 ## 3. Lancer
 
 ```bash
@@ -60,15 +67,26 @@ En développement, les e-mails (confirmation d'adresse, réinitialisation) sont 
 > ⚠️ Ces comptes ne sont créés que hors production (`DemoSeeder`). Ne les utilisez jamais sur un serveur public.
 
 Mot de passe commun : valeur de `DEMO_PASSWORD` dans `.env` — par défaut **`Demo-EPOTracer-2026!`**
+(c'est aussi le mot de passe par défaut de l'administrateur de démonstration).
 
 | Profil | E-mail |
 | --- | --- |
 | Administrateur | `admin@epotracer.local` |
 | Étudiant | `etudiant@epotracer.local` |
-| Enseignant | `enseignant@epotracer.local` |
+| Enseignant, chef du département Génie Informatique | `enseignant@epotracer.local` |
 | CSAF | `csaf@epotracer.local` |
 | Responsable de laboratoire | `labo@epotracer.local` |
 | Entreprise | `entreprise@epotracer.local` |
+
+Le jeu de démonstration reproduit l'École Polytechnique de Ouagadougou : 2 instituts (IGIT, IGEE),
+3 départements avec leur chef, filières et classes, 3 années universitaires (dont 2025-2026 ouverte),
+2 laboratoires, une liste officielle de 30 étudiants (12 déjà inscrits), des comptes dans chaque état
+(en attente de confirmation, en attente d'activation, désactivé, invitation en cours ou expirée)
+et une demande de compte entreprise en attente. Il peut être relancé sans créer de doublons :
+
+```bash
+php artisan db:seed
+```
 
 ## Tests et qualité
 
@@ -82,9 +100,13 @@ vendor/bin/phpstan analyse --memory-limit=1G       # Larastan, niveau 7
 
 ## Routes (préfixe `/api/v1`)
 
+Toutes les listes acceptent `page`, `par_page` (1 à 100), `tri` (`nom`, `-created_at`…) et `q` (recherche).
+
+### Public
+
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| GET | `/sanctum/csrf-cookie` | Dépose le cookie `XSRF-TOKEN` (à appeler avant toute requête mutative) |
+| GET | `/sanctum/csrf-cookie` (hors préfixe) | Dépose le cookie `XSRF-TOKEN` (à appeler avant toute requête mutative) |
 | POST | `auth/login` | Connexion (comptes actifs et confirmés uniquement) |
 | POST | `auth/logout` | Déconnexion |
 | GET | `me` | Utilisateur connecté |
@@ -93,12 +115,58 @@ vendor/bin/phpstan analyse --memory-limit=1G       # Larastan, niveau 7
 | POST | `auth/reset-password` | Réinitialisation avec le jeton reçu |
 | GET | `auth/verify-email/{id}/{hash}` | Lien signé de confirmation d'adresse |
 | POST | `auth/email/resend` | Renvoi du lien de confirmation |
+| POST | `auth/register` | Inscription d'un étudiant (INE, e-mail, nom, prénom, mot de passe) |
+| POST | `auth/register-company` | Demande de compte d'une entreprise (rattachée à un département) |
+| GET | `etablissement`, `etablissement/logo` | Identité de l'établissement (nom, logo, année ouverte) |
+| GET | `references/departements` | Départements (formulaire entreprise) |
+
+### Tout utilisateur connecté
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `notifications`, `notifications/compteur` | Notifications internes, nombre de non lues |
+| PATCH | `notifications/{id}/lue` · POST `notifications/tout-lire` | Marquer comme lu |
+| GET | `references/instituts`, `filieres`, `classes`, `laboratoires` | Listes pour les menus déroulants |
+
+### Chef de département (ou administrateur)
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `demandes-entreprises` | Demandes de compte entreprise de son département |
+| POST | `demandes-entreprises/{id}/valider` · `refuser` | Décision (motif obligatoire pour un refus) |
+
+### Administrateur (`admin/…`)
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `admin/tableau-de-bord` | Indicateurs, comptes en attente, activité récente |
+| GET/PUT | `me/mot-de-passe-par-defaut` | Mot de passe par défaut des comptes créés (jamais renvoyé) |
+| PUT | `admin/etablissement` · POST `admin/etablissement/logo` | Réglages et logo de l'établissement |
+| CRUD | `admin/instituts`, `admin/departements`, `admin/filieres`, `admin/classes`, `admin/laboratoires`, `admin/annees-academiques` | Organisation |
+| PUT | `admin/departements/{id}/chef` | Désigner le chef (affectation datée) |
+| PUT | `admin/laboratoires/{id}/responsables` | Responsables d'un laboratoire |
+| POST | `admin/annees-academiques/{id}/ouvrir` · `cloturer` | Une seule année ouverte à la fois |
+| CRUD | `admin/etudiants-autorises` | Liste officielle des étudiants |
+| POST | `admin/etudiants-autorises/imports` | Étape 1 : analyse d'un fichier JSON, CSV ou XLSX (aperçu) |
+| POST | `admin/etudiants-autorises/imports/{id}/confirmer` | Étape 2 : enregistrement |
+| GET | `admin/etudiants-autorises/modeles/{json,csv,xlsx}` | Modèles vierges |
+| CRUD | `admin/comptes` · GET `admin/comptes/compteurs` | Comptes (filtres `profil`, `statut`, `departement_id`) |
+| PATCH | `admin/comptes/{id}/statut` · POST `admin/comptes/{id}/invitation` | Activer/désactiver, renvoyer l'invitation |
+| GET | `admin/journal-audit`, `admin/journal-audit/filtres`, `admin/journal-audit/export?format=csv\|xlsx` | Journal lisible, filtres, export |
+
+### Liste officielle : format des fichiers
+
+- **JSON** : `{"institut": {"nom": "…", "departements": [{"nom": "…", "classes": [{"nom": "…", "etudiants": [{"INE": "…", "email": "…"}]}]}]}}`
+- **CSV / Excel** : une ligne par étudiant, première ligne `institut, departement, classe, INE, email` (séparateur `;` ou `,`).
+
+Les départements, classes et instituts absents sont créés à la confirmation. Un étudiant déjà inscrit
+mais en attente d'activation est activé automatiquement si son couple INE + e-mail apparaît dans l'import.
 
 Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes principaux :
 `IDENTIFIANTS_INVALIDES`, `COMPTE_NON_CONFIRME`, `COMPTE_EN_ATTENTE_ACTIVATION`, `COMPTE_DESACTIVE`,
 `COMPTE_VERROUILLE` (423, avec `reessayer_dans`), `CHANGEMENT_MOT_DE_PASSE_REQUIS`, `JETON_INVALIDE`,
 `LIEN_INVALIDE`, `NON_AUTHENTIFIE` (401), `VALIDATION` (422, avec `errors`), `TROP_DE_TENTATIVES` (429),
-`SESSION_EXPIREE` (419).
+`SESSION_EXPIREE` (419), `MOT_DE_PASSE_PAR_DEFAUT_EXPIRE`, `MOT_DE_PASSE_PAR_DEFAUT_ABSENT`, `CONFLIT` (409), `FICHIER_INVALIDE`.
 
 ## Sécurité
 
