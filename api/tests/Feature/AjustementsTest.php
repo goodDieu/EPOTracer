@@ -23,6 +23,7 @@ use App\Models\Rencontre;
 use App\Models\RepresentantEntreprise;
 use App\Models\Sujet;
 use App\Models\Utilisateur;
+use App\Notifications\Alerte;
 use App\Services\Fiches\HistoriqueSujet;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Http\UploadedFile;
@@ -49,6 +50,13 @@ class AjustementsTest extends TestCase
         $this->putJson('/api/v1/me/preferences', ['theme' => 'sombre', 'densite' => 'compacte', 'menu_replie' => true])->assertOk()->assertJsonPath('data.theme', 'sombre');
         $this->getJson('/api/v1/me/preferences')->assertOk()->assertJsonPath('data.densite', 'compacte')->assertJsonPath('data.langue', 'fr');
         $this->assertDatabaseHas('journal_audit', ['action' => 'MODIFICATION_PREFERENCES', 'utilisateur_id' => $u->id]);
+
+        // Copie par courriel seulement si l'utilisateur l'a demandée.
+        $alerte = new Alerte('Titre', 'Message', '/projets');
+        $this->assertSame(['database'], $alerte->via($u->refresh()));
+        $this->putJson('/api/v1/me/preferences', ['notifications_courriel' => true])->assertOk();
+        $this->assertSame(['database', 'mail'], $alerte->via($u->refresh()));
+        $this->assertStringContainsString('/projets', (string) $alerte->toMail($u)->actionUrl);
     }
 
     public function test_sessions_listees_et_fermees_sans_exposer_leur_identifiant(): void

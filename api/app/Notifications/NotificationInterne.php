@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Utilisateur;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -34,7 +36,21 @@ abstract class NotificationInterne extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        // Copie par courriel si l'utilisateur l'a demandé dans ses préférences.
+        $courriel = $notifiable instanceof Utilisateur && (bool) (($notifiable->preferences ?? [])['notifications_courriel'] ?? false);
+
+        return $courriel ? ['database', 'mail'] : ['database'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $message = (new MailMessage)->subject($this->titre().' — EPOTracer')->greeting('Bonjour,')->line($this->message());
+        if ($this->lien() !== null) {
+            $message->action('Ouvrir dans EPOTracer', rtrim((string) config('app.frontend_url'), '/').$this->lien());
+        }
+
+        return $message->salutation('EPOTracer · suivi des projets tutorés')
+            ->line('Vous recevez ce courriel parce que vous l\'avez demandé dans vos préférences.');
     }
 
     /**

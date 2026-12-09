@@ -31,11 +31,11 @@ class CompteActive extends NotificationInterne
         return 'circle-check';
     }
 
-    public function toMail(Utilisateur $notifiable): MailMessage
+    public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
             ->subject('EPOTracer — Votre compte est actif')
-            ->greeting('Bonjour '.$notifiable->prenom.',')
+            ->greeting('Bonjour'.($notifiable instanceof Utilisateur ? ' '.$notifiable->prenom : '').',')
             ->line('Votre compte EPOTracer est maintenant actif. Vous pouvez vous connecter.')
             ->action('Se connecter', config('app.frontend_url').'/connexion')
             ->salutation('L\'équipe EPOTracer');
