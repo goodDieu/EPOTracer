@@ -24,13 +24,15 @@ import {
   PackageSearch,
   PiggyBank,
   Presentation,
-  ReceiptText,
   ScrollText,
   ShoppingCart,
   Truck,
   UserCog,
   UsersRound,
   Wallet,
+  FileBarChart,
+  Handshake,
+  ClipboardList,
   type LucideIcon,
 } from 'lucide-react'
 import type { Utilisateur } from '@/features/auth/types'
@@ -66,6 +68,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation },
             { to: '/materiel', libelle: 'Matériel', icone: PackageSearch },
             { to: '/listes-achat', libelle: "Listes d'achat", icone: ShoppingCart },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
           ],
         },
       ]
@@ -82,6 +85,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/soutenances', libelle: 'Soutenances', icone: Presentation },
             { to: '/materiel-emprunte', libelle: 'Matériel emprunté', icone: PackageOpen },
             { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
           ],
         },
       ]
@@ -95,6 +99,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/signalements', libelle: 'Signalements', icone: Flag },
             { to: '/depenses-departement', libelle: 'Dépenses du département', icone: Wallet },
             { to: '/demandes-entreprises', libelle: 'Demandes des entreprises', icone: Briefcase },
+            { to: '/parrainages', libelle: 'Parrainages', icone: Handshake },
           ],
         })
       }
@@ -112,6 +117,9 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/etablissement', libelle: 'Établissement', icone: Landmark },
             { to: '/demandes-entreprises', libelle: 'Demandes des entreprises', icone: Briefcase },
             { to: '/signalements', libelle: 'Signalements', icone: Flag },
+            { to: '/parrainages', libelle: 'Parrainages', icone: Handshake },
+            { to: '/grilles-evaluation', libelle: "Grilles d'évaluation", icone: ClipboardList },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
             { to: '/journal-audit', libelle: "Journal d'audit", icone: ScrollText },
           ],
         },
@@ -124,7 +132,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/listes-achat', libelle: "Listes d'achat à traiter", icone: ShoppingCart },
             { to: '/budgets', libelle: 'Budgets et dépenses', icone: PiggyBank },
             { to: '/rapports-approvisionnement', libelle: "Rapports d'approvisionnement", icone: Truck },
-            { to: '/rapports-financiers', libelle: 'Rapports financiers', icone: ReceiptText, phase: 7 },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
           ],
         },
       ]
@@ -136,6 +144,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/inventaire', libelle: 'Inventaire', icone: Boxes },
             { to: '/approvisionnements', libelle: 'Approvisionnements', icone: Truck },
             { to: '/remises', libelle: 'Remises et restitutions', icone: PackageOpen },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
           ],
         },
       ]
@@ -145,8 +154,10 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
           liens: [
             tableauDeBord,
             { to: '/propositions', libelle: 'Propositions de sujets', icone: HandCoins },
-            { to: '/projets-suivis', libelle: 'Projets suivis', icone: FolderKanban, phase: 7 },
-            { to: '/documents-partages', libelle: 'Documents partagés', icone: FileStack, phase: 7 },
+            { to: '/projets-disponibles', libelle: 'Projets à parrainer', icone: Handshake },
+            { to: '/projets-suivis', libelle: 'Projets suivis', icone: FolderKanban },
+            { to: '/documents-partages', libelle: 'Documents partagés', icone: FileStack },
+            { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
           ],
         },
       ]

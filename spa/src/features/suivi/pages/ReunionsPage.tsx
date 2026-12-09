@@ -8,6 +8,7 @@ import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { rencontresApi } from '../api'
 import { PlanifierRencontreModal } from '../components/RencontreModals'
 import { RencontreCarte } from '../components/RencontreCarte'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 type Periode = 'a_venir' | 'passees'
 
@@ -48,16 +49,19 @@ export default function ReunionsPage() {
         }
         icon={<CalendarClock aria-hidden className="size-5" />}
         actions={
-          options.length ? (
-            <Button
-              icon={<CalendarPlus aria-hidden className="size-4" />}
-              onClick={() => {
-                setPlanifier(true)
-              }}
-            >
-              Planifier une rencontre
-            </Button>
-          ) : undefined
+          <>
+            <ExportMenu type="rencontres" />
+            {options.length ? (
+              <Button
+                icon={<CalendarPlus aria-hidden className="size-4" />}
+                onClick={() => {
+                  setPlanifier(true)
+                }}
+              >
+                Planifier une rencontre
+              </Button>
+            ) : undefined}
+          </>
         }
       />
       <Tabs<Periode>

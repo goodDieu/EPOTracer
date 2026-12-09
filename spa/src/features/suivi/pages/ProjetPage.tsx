@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpenText, Boxes, CalendarClock, ClipboardList, FileStack, FolderKanban, GraduationCap, History, Presentation, ShoppingCart, UsersRound } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { EvaluationsProjet } from '@/features/entreprises/components/Evaluations'
 import { AchatsProjet } from '@/features/achats/components/AchatsProjet'
 import { MaterielProjet } from '@/features/laboratoire/components/MaterielProjet'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, Spinner, Tabs } from '@/components/ui'
@@ -139,7 +140,7 @@ export default function ProjetPage() {
               icon={<FileStack aria-hidden className="size-4 text-forest" />}
             />
             <CardBody>
-              <DocumentsProjet projetId={p.id} peutDeposer={p.permissions.contribuer} peutAviser={p.permissions.encadrer} />
+              <DocumentsProjet projetId={p.id} peutDeposer={p.permissions.contribuer} peutAviser={p.permissions.encadrer} peutPartager={p.permissions.diriger && p.entreprise !== null} />
             </CardBody>
           </Card>
         ) : null}
@@ -174,6 +175,7 @@ export default function ProjetPage() {
         ) : null}
         {onglet === 'soutenance' ? (
           <div className="flex flex-col gap-4">
+            <EvaluationsProjet projetId={p.id} />
             {p.permissions.diriger && !soutenancesProjet.some((s) => s.statut.code !== 'ANNULEE') ? (
               <div className="flex justify-end">
                 <Button

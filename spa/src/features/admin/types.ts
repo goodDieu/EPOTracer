@@ -157,4 +157,13 @@ export interface TableauDeBordAdmin {
   organisation: { departements: number; departements_sans_chef: number; laboratoires: number; annee_ouverte: string | null }
   activite_recente: { id: number; phrase: string; date: string }[]
   prochaines_echeances: { libelle: string; date: string }[]
+  projets: {
+    par_statut: (CodeLibelle & { total: number })[]
+    total: number
+    depense_reelle: number
+    taux_reemploi: number | null
+    listes_en_attente: number
+    parrainages_en_attente: number
+    signalements_ouverts: number
+  }
 }

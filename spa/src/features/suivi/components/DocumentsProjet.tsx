@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, FileText, MessageSquareText, Trash2, Upload } from 'lucide-react'
+import { Download, Handshake, FileText, MessageSquareText, Trash2, Upload } from 'lucide-react'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, FileDropzone, Modal, Select, Spinner, Textarea, useToast } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatDateHeure } from '@/lib/format'
+import { entreprisesApi } from '@/features/entreprises/api'
 import { documentsApi } from '../api'
 import { ACCEPT_DOCUMENTS, formatTaille, TAILLE_MAX_MO, TYPES_DOCUMENT } from '../libelles'
 import type { DocumentProjet } from '../types'
 
 /** Livrables du projet : dépôt par l'équipe, téléchargement protégé, avis des encadrants sur les rapports. */
-export function DocumentsProjet({ projetId, peutDeposer, peutAviser }: { projetId: string; peutDeposer: boolean; peutAviser: boolean }) {
+export function DocumentsProjet({ projetId, peutDeposer, peutAviser, peutPartager = false }: { projetId: string; peutDeposer: boolean; peutAviser: boolean; peutPartager?: boolean }) {
   const documents = useQuery({
     queryKey: ['documents', projetId],
     queryFn: () => documentsApi.lister(projetId),
@@ -19,6 +20,16 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser }: { projetI
   const [avis, setAvis] = useState<DocumentProjet | null>(null)
   const toast = useToast()
   const client = useQueryClient()
+  const partage = useMutation({
+    mutationFn: (d: DocumentProjet) => (d.partage_entreprise ? entreprisesApi.retirerPartage(d.id) : entreprisesApi.partager(d.id)),
+    onSuccess: (r) => {
+      toast.show(r.message, 'success')
+      void client.invalidateQueries({ queryKey: ['documents', projetId] })
+    },
+    onError: (e) => {
+      toast.show(messageErreur(e), 'error')
+    },
+  })
   const retrait = useMutation({
     mutationFn: (d: DocumentProjet) => documentsApi.supprimer(d.id),
     onSuccess: () => {
@@ -85,6 +96,18 @@ export function DocumentsProjet({ projetId, peutDeposer, peutAviser }: { projetI
                     }}
                   >
                     {d.avis.some((a) => a.moi) ? 'Modifier mon avis' : 'Donner un avis'}
+                  </Button>
+                ) : null}
+                {peutPartager ? (
+                  <Button
+                    size="sm"
+                    variant={d.partage_entreprise ? 'secondary' : 'ghost'}
+                    icon={<Handshake aria-hidden className="size-4" />}
+                    onClick={() => {
+                      partage.mutate(d)
+                    }}
+                  >
+                    {d.partage_entreprise ? 'Retirer à l’entreprise' : 'Partager avec l’entreprise'}
                   </Button>
                 ) : null}
                 {d.supprimable ? (

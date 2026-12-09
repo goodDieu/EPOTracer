@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, Building2, CalendarClock, ListChecks, MailWarning, UserCheck, Users } from 'lucide-react'
+import { Activity, Building2, CalendarClock, FolderKanban, Inbox, ListChecks, MailWarning, UserCheck, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard } from '@/components/ui'
-import { formatDateHeure } from '@/lib/format'
+import { formatDateHeure, formatFcfa } from '@/lib/format'
 import { adminApi } from '../api'
 
 /** Tableau de bord de l'administration, construit à partir des données réelles. */
@@ -21,7 +21,10 @@ export function AdminDashboardPage() {
         <StatCard
           label="Comptes"
           valeur={t.comptes.total}
-          detail={t.comptes.par_profil.filter((p) => p.total > 0).map((p) => `${p.total} ${p.libelle.toLowerCase()}`).join(' · ')}
+          detail={t.comptes.par_profil
+            .filter((p) => p.total > 0)
+            .map((p) => `${p.total} ${p.libelle.toLowerCase()}`)
+            .join(' · ')}
           icone={<Users aria-hidden className="size-5" />}
           lien="/utilisateurs"
         />
@@ -48,6 +51,47 @@ export function AdminDashboardPage() {
           icone={<Building2 aria-hidden className="size-5" />}
           ton={t.organisation.departements_sans_chef ? 'warning' : 'primary'}
           lien="/organisation"
+        />
+      </section>
+
+      <section aria-label="Projets de l'année" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader title="Projets de l'année" description={`${t.projets.total} projet(s), par étape`} icon={<FolderKanban aria-hidden className="size-4 text-forest" />} />
+          <CardBody>
+            {t.projets.par_statut.length ? (
+              <ul className="flex flex-col gap-2">
+                {t.projets.par_statut.map((s) => (
+                  <li key={s.code} className="flex flex-col gap-1 text-sm">
+                    <span className="flex justify-between">
+                      <span className="text-fg">{s.libelle}</span>
+                      <strong>{s.total}</strong>
+                    </span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-surface-strong" aria-hidden>
+                      <span className="block h-full rounded-full bg-forest" style={{ width: `${Math.round((s.total / Math.max(1, t.projets.total)) * 100)}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState icon={<FolderKanban aria-hidden className="size-6" />} title="Aucun projet cette année" />
+            )}
+          </CardBody>
+        </Card>
+        <StatCard
+          label="Dépense réelle"
+          valeur={formatFcfa(t.projets.depense_reelle)}
+          detail={`Réemploi du matériel : ${t.projets.taux_reemploi === null ? '—' : `${String(t.projets.taux_reemploi).replace('.', ',')} %`}`}
+          icone={<Wallet aria-hidden className="size-5" />}
+          ton="warning"
+          lien="/exports"
+        />
+        <StatCard
+          label="Files en attente"
+          valeur={t.projets.listes_en_attente + t.projets.parrainages_en_attente + t.projets.signalements_ouverts}
+          detail={`${t.projets.listes_en_attente} liste(s) d'achat · ${t.projets.parrainages_en_attente} parrainage(s) · ${t.projets.signalements_ouverts} signalement(s)`}
+          icone={<Inbox aria-hidden className="size-5" />}
+          ton="info"
+          lien="/parrainages"
         />
       </section>
 

@@ -43,7 +43,13 @@ export function ProfilPage() {
 function ChangerMotDePasse() {
   const toast = useToast()
   const changement = useChangePassword()
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<ChangeValues>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<ChangeValues>({
     resolver: zodResolver(changeSchema),
     defaultValues: { current_password: '', password: '', password_confirmation: '' },
   })
@@ -89,7 +95,13 @@ function MotDePasseParDefaut() {
     queryKey: ['me', 'mot-de-passe-par-defaut'],
     queryFn: async () => (await api.get<{ data: { defini: boolean; defini_le: string | null } }>('/me/mot-de-passe-par-defaut')).data,
   })
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<DefautValeurs>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<DefautValeurs>({
     resolver: zodResolver(defautSchema),
     defaultValues: { current_password: '', password: '', password_confirmation: '' },
   })
@@ -110,8 +122,8 @@ function MotDePasseParDefaut() {
       <CardHeader title="Mot de passe par défaut des nouveaux comptes" icon={<KeyRound aria-hidden className="size-4 text-forest" />} />
       <CardBody className="flex flex-col gap-4">
         <p className="text-sm text-fg-muted">
-          Ce mot de passe provisoire est attribué aux comptes que vous créez : vous n'avez plus à en saisir un à chaque fois. Communiquez-le de vive voix ou par un
-          autre canal ; il n'apparaît jamais dans les e-mails. Chaque personne le remplace dès sa première connexion.
+          Ce mot de passe provisoire est attribué aux comptes que vous créez : vous n'avez plus à en saisir un à chaque fois. Communiquez-le de vive voix ou par un autre canal ; il n'apparaît jamais
+          dans les e-mails. Chaque personne le remplace dès sa première connexion.
         </p>
         {etat.data?.defini ? (
           <Alert tone="success">Défini le {formatDateHeure(etat.data.defini_le)}. Pour des raisons de sécurité, il ne peut pas être affiché ; vous pouvez le remplacer.</Alert>

@@ -11,6 +11,7 @@ import { TableauBudgets } from '../components/TableauBudgets'
 import { TON_APPRO, TON_LISTE } from '../statut'
 import type { ListeAchat } from '../types'
 import { MesAchatsPage } from './MesAchatsPage'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 type Filtre = 'a_traiter' | 'a_transmettre' | 'toutes'
 
@@ -57,6 +58,7 @@ function FileCsaf() {
         title="Listes d'achat à traiter"
         description="Vérifiez chaque liste au regard du budget de l'équipe : accordez les quantités, amendez ou rejetez avec un motif, puis transmettez au laboratoire."
         icon={<ShoppingCart aria-hidden className="size-5" />}
+        actions={<ExportMenu type="listes_achat" />}
       />
       <div className="flex flex-wrap items-center gap-3">
         <Tabs<Filtre>
@@ -123,6 +125,7 @@ export function BudgetsPage() {
         title="Budgets et dépenses"
         description="Budget alloué à chaque équipe, montants engagés par les listes validées et dépense réelle constatée à la réception."
         icon={<PiggyBank aria-hidden className="size-5" />}
+        actions={<ExportMenu type="budgets" />}
       />
       <SearchInput value={q} onChange={setQ} placeholder="Équipe ou projet" label="Rechercher une équipe" />
       <Card>
@@ -143,6 +146,7 @@ export function DepensesDepartementPage() {
         title="Dépenses du département"
         description={`Budgets et dépenses réelles des équipes de l'année ouverte. Total dépensé : ${formatFcfa(total)}.`}
         icon={<Wallet aria-hidden className="size-5" />}
+        actions={<ExportMenu type="budgets" />}
       />
       <SearchInput value={q} onChange={setQ} placeholder="Équipe ou projet" label="Rechercher une équipe" />
       <Card>
@@ -163,6 +167,7 @@ export function RapportsApprovisionnementPage() {
         title="Rapports d'approvisionnement"
         description="Pour chaque liste transmise : montant accordé, articles reçus au prix réel ou indisponibles."
         icon={<ReceiptText aria-hidden className="size-5" />}
+        actions={<ExportMenu type="approvisionnements" />}
       />
       {rapports.isPending ? (
         <Spinner label="Chargement…" />

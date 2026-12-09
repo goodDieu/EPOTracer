@@ -40,7 +40,13 @@ function Contenu({ laboratoire, onClose }: { laboratoire: Laboratoire; onClose: 
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
-          <Button loading={affectation.isPending} icon={<UsersRound aria-hidden className="size-4" />} onClick={() => { affectation.mutate() }}>
+          <Button
+            loading={affectation.isPending}
+            icon={<UsersRound aria-hidden className="size-4" />}
+            onClick={() => {
+              affectation.mutate()
+            }}
+          >
             Enregistrer
           </Button>
         </>

@@ -132,10 +132,21 @@ export function DemandesEntreprisesPage() {
               </dl>
               {d.statut.code === 'EN_ATTENTE' ? (
                 <div className="mt-auto flex justify-end gap-2">
-                  <Button variant="secondary" icon={<CircleX aria-hidden className="size-4" />} onClick={() => { setARefuser(d) }}>
+                  <Button
+                    variant="secondary"
+                    icon={<CircleX aria-hidden className="size-4" />}
+                    onClick={() => {
+                      setARefuser(d)
+                    }}
+                  >
                     Refuser
                   </Button>
-                  <Button icon={<CircleCheck aria-hidden className="size-4" />} onClick={() => { setAValider(d) }}>
+                  <Button
+                    icon={<CircleCheck aria-hidden className="size-4" />}
+                    onClick={() => {
+                      setAValider(d)
+                    }}
+                  >
                     Valider
                   </Button>
                 </div>
@@ -154,8 +165,12 @@ export function DemandesEntreprisesPage() {
           confirmLabel="Valider"
           icon={<CircleCheck aria-hidden className="size-4" />}
           loading={decision.isPending}
-          onClose={() => { setAValider(null) }}
-          onConfirm={() => { decision.mutate({ demande: aValider, valider: true }) }}
+          onClose={() => {
+            setAValider(null)
+          }}
+          onConfirm={() => {
+            decision.mutate({ demande: aValider, valider: true })
+          }}
         >
           <p>
             {aValider.representant.nom_complet} ({aValider.entreprise.raison_sociale}) pourra se connecter et sera prévenu par e-mail.
@@ -166,10 +181,17 @@ export function DemandesEntreprisesPage() {
       <Modal
         open={aRefuser !== null}
         title="Refuser la demande"
-        onClose={() => { setARefuser(null) }}
+        onClose={() => {
+          setARefuser(null)
+        }}
         footer={
           <>
-            <Button variant="secondary" onClick={() => { setARefuser(null) }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setARefuser(null)
+              }}
+            >
               Annuler
             </Button>
             <Button

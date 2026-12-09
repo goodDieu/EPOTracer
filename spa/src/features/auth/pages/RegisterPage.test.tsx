@@ -27,9 +27,7 @@ describe("Inscription d'un étudiant", () => {
 
   it("envoie l'inscription et invite à confirmer l'adresse", async () => {
     const user = userEvent.setup()
-    const appels = simulerApi((url) =>
-      url.endsWith('/auth/register') ? { status: 201, body: { message: 'Compte créé.' } } : { status: 401, body: {} },
-    )
+    const appels = simulerApi((url) => (url.endsWith('/auth/register') ? { status: 201, body: { message: 'Compte créé.' } } : { status: 401, body: {} }))
     rendreApplication('/inscription')
 
     await remplir(user)

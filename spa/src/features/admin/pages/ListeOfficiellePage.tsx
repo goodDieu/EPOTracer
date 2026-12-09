@@ -75,10 +75,20 @@ export function ListeOfficiellePage() {
       className: 'text-right',
       rendu: (l) => (
         <div className="flex justify-end gap-1">
-          <IconButton label={`Modifier la ligne ${l.ine}`} onClick={() => { setEdition({ ouvert: true, ligne: l }) }}>
+          <IconButton
+            label={`Modifier la ligne ${l.ine}`}
+            onClick={() => {
+              setEdition({ ouvert: true, ligne: l })
+            }}
+          >
             <Pencil aria-hidden className="size-4" />
           </IconButton>
-          <IconButton label={`Supprimer la ligne ${l.ine}`} onClick={() => { setASupprimer(l) }}>
+          <IconButton
+            label={`Supprimer la ligne ${l.ine}`}
+            onClick={() => {
+              setASupprimer(l)
+            }}
+          >
             <Trash2 aria-hidden className="size-4 text-danger" />
           </IconButton>
         </div>
@@ -95,10 +105,21 @@ export function ListeOfficiellePage() {
         icon={<ListChecks aria-hidden className="size-5" />}
         actions={
           <>
-            <Button variant="secondary" icon={<Plus aria-hidden className="size-4" />} onClick={() => { setEdition({ ouvert: true, ligne: null }) }}>
+            <Button
+              variant="secondary"
+              icon={<Plus aria-hidden className="size-4" />}
+              onClick={() => {
+                setEdition({ ouvert: true, ligne: null })
+              }}
+            >
               Ajouter un étudiant
             </Button>
-            <Button icon={<Upload aria-hidden className="size-4" />} onClick={() => { setImportOuvert(true) }}>
+            <Button
+              icon={<Upload aria-hidden className="size-4" />}
+              onClick={() => {
+                setImportOuvert(true)
+              }}
+            >
               Importer un fichier
             </Button>
           </>
@@ -108,17 +129,19 @@ export function ListeOfficiellePage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Étudiants dans la liste" valeur={stats?.total ?? '—'} icone={<FileSpreadsheet aria-hidden className="size-5" />} />
         <StatCard label="Déjà inscrits" valeur={stats?.inscrits ?? '—'} icone={<ListChecks aria-hidden className="size-5" />} ton="info" />
-        <StatCard
-          label="Pas encore inscrits"
-          valeur={stats ? stats.total - stats.inscrits : '—'}
-          icone={<ListChecks aria-hidden className="size-5" />}
-          ton="warning"
-        />
+        <StatCard label="Pas encore inscrits" valeur={stats ? stats.total - stats.inscrits : '—'} icone={<ListChecks aria-hidden className="size-5" />} ton="warning" />
       </div>
 
       <Card>
         <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4 md:items-end">
-          <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="INE, e-mail ou nom" label="Rechercher dans la liste" />
+          <SearchInput
+            value={filtres.q}
+            onChange={(v) => {
+              changer('q', v)
+            }}
+            placeholder="INE, e-mail ou nom"
+            label="Rechercher dans la liste"
+          />
           <Select
             id="filtre-departement"
             label="Département"
@@ -166,19 +189,41 @@ export function ListeOfficiellePage() {
             icone: <Upload aria-hidden className="size-7" />,
           }}
         />
-        {liste.data ? <Pagination meta={liste.data.meta} onPage={(p) => { changer('page', p) }} /> : null}
+        {liste.data ? (
+          <Pagination
+            meta={liste.data.meta}
+            onPage={(p) => {
+              changer('page', p)
+            }}
+          />
+        ) : null}
       </Card>
 
-      <ImportListeModal open={importOuvert} onClose={() => { setImportOuvert(false) }} />
-      <EtudiantAutoriseModal open={edition.ouvert} ligne={edition.ligne} onClose={() => { setEdition({ ouvert: false, ligne: null }) }} />
+      <ImportListeModal
+        open={importOuvert}
+        onClose={() => {
+          setImportOuvert(false)
+        }}
+      />
+      <EtudiantAutoriseModal
+        open={edition.ouvert}
+        ligne={edition.ligne}
+        onClose={() => {
+          setEdition({ ouvert: false, ligne: null })
+        }}
+      />
       {aSupprimer ? (
         <ConfirmDialog
           open
           title="Retirer de la liste officielle"
           confirmLabel="Retirer"
           loading={suppression.isPending}
-          onClose={() => { setASupprimer(null) }}
-          onConfirm={() => { suppression.mutate(aSupprimer.id) }}
+          onClose={() => {
+            setASupprimer(null)
+          }}
+          onConfirm={() => {
+            suppression.mutate(aSupprimer.id)
+          }}
         >
           <p>
             L'étudiant {aSupprimer.ine} ({aSupprimer.email}) sera retiré de la liste. {aSupprimer.inscrit ? 'Son compte reste actif.' : 'Il devra être activé manuellement s’il s’inscrit.'}

@@ -24,7 +24,12 @@ export function EquipeFormModal({ open, equipe, onClose }: { open: boolean; equi
 function Formulaire({ equipe, onClose }: { equipe: Equipe | null; onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
-  const { register, handleSubmit, setError, formState: { errors } } = useForm<Valeurs>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<Valeurs>({
     resolver: zodResolver(schema),
     defaultValues: { nom: equipe?.nom ?? '', type_projet: equipe?.type_projet.code ?? 'PFA' },
   })
@@ -142,7 +147,16 @@ function Invitation({ equipe, onClose }: { equipe: Equipe; onClose: () => void }
           {equipe.places_restantes > 1 ? 's' : ''}.
         </p>
         {invitation.isError ? <Alert tone="danger">{messageErreur(invitation.error)}</Alert> : null}
-        <Input id="recherche-camarade" label="Rechercher" placeholder="Nom ou prénom" icon={<Search aria-hidden className="size-4" />} value={q} onChange={(e) => { setQ(e.target.value) }} />
+        <Input
+          id="recherche-camarade"
+          label="Rechercher"
+          placeholder="Nom ou prénom"
+          icon={<Search aria-hidden className="size-4" />}
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value)
+          }}
+        />
         <div role="listbox" aria-label="Camarades invitables" className="flex max-h-72 flex-col gap-1 overflow-y-auto">
           {invitables.isPending ? <Spinner label="Recherche…" /> : null}
           {invitables.data?.length === 0 ? <p className="py-4 text-center text-[0.86rem] text-fg-subtle">Aucun camarade disponible.</p> : null}

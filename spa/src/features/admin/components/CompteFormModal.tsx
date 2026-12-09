@@ -136,8 +136,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
     },
   })
 
-  const erreurGenerale =
-    enregistrement.isError && !(enregistrement.error instanceof ApiError && enregistrement.error.code === 'VALIDATION') ? messageErreur(enregistrement.error) : null
+  const erreurGenerale = enregistrement.isError && !(enregistrement.error instanceof ApiError && enregistrement.error.code === 'VALIDATION') ? messageErreur(enregistrement.error) : null
 
   return (
     <Modal
@@ -150,12 +149,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
-          <Button
-            type="submit"
-            form="formulaire-compte"
-            loading={enregistrement.isPending}
-            icon={edition ? <Save aria-hidden className="size-4" /> : <UserPlus aria-hidden className="size-4" />}
-          >
+          <Button type="submit" form="formulaire-compte" loading={enregistrement.isPending} icon={edition ? <Save aria-hidden className="size-4" /> : <UserPlus aria-hidden className="size-4" />}>
             {edition ? 'Enregistrer' : 'Créer et inviter'}
           </Button>
         </>
@@ -223,9 +217,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
           </>
         ) : null}
 
-        {profil === 'ADMINISTRATEUR' ? (
-          <Input id="fonction" label="Fonction (facultatif)" placeholder="Service de la scolarité" error={errors.fonction?.message} {...register('fonction')} />
-        ) : null}
+        {profil === 'ADMINISTRATEUR' ? <Input id="fonction" label="Fonction (facultatif)" placeholder="Service de la scolarité" error={errors.fonction?.message} {...register('fonction')} /> : null}
 
         {profil === 'RESPONSABLE_LABORATOIRE' ? (
           <fieldset className="flex flex-col gap-2 sm:col-span-2">

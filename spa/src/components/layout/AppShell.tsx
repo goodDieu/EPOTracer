@@ -37,7 +37,10 @@ export function AppShell() {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [replie, setReplie] = useState(lireRepli)
   const groupes = navigationPour(utilisateur)
-  const rubrique = pathname === '/' ? 'Tableau de bord' : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname] ?? (pathname.startsWith('/sujets/') ? 'Fiche de sujet' : pathname.startsWith('/projets/') ? 'Espace projet' : undefined))
+  const rubrique =
+    pathname === '/'
+      ? 'Tableau de bord'
+      : (rubriquePour(utilisateur, pathname)?.libelle ?? TITRES[pathname] ?? (pathname.startsWith('/sujets/') ? 'Fiche de sujet' : pathname.startsWith('/projets/') ? 'Espace projet' : undefined))
   const espace = utilisateur.chef_departement ? 'Chef de département' : utilisateur.type_profil.libelle
 
   const etablissement = useQuery({
@@ -143,9 +146,7 @@ export function AppShell() {
                   className={({ isActive }) =>
                     cn(
                       'relative flex min-h-[37px] items-center gap-2.5 rounded-[9px] border px-[11px] text-[0.86rem] font-semibold transition-colors',
-                      isActive
-                        ? 'border-forest/10 bg-forest-soft text-forest-deep [&_svg]:text-forest'
-                        : 'border-transparent text-fg-muted hover:bg-surface-muted hover:text-fg',
+                      isActive ? 'border-forest/10 bg-forest-soft text-forest-deep [&_svg]:text-forest' : 'border-transparent text-fg-muted hover:bg-surface-muted hover:text-fg',
                       replie && 'lg:justify-center lg:px-0',
                     )
                   }
@@ -153,10 +154,7 @@ export function AppShell() {
                   <Icone aria-hidden className="size-[18px] shrink-0" />
                   <span className={cn('min-w-0 flex-1 truncate', replie && 'lg:sr-only')}>{libelle}</span>
                   {phase ? (
-                    <span
-                      className={cn('shrink-0 rounded-full bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-warning', replie && 'lg:hidden')}
-                      title={`Prévu en phase ${phase}`}
-                    >
+                    <span className={cn('shrink-0 rounded-full bg-amber-soft px-1.5 py-0.5 text-[10px] font-bold text-warning', replie && 'lg:hidden')} title={`Prévu en phase ${phase}`}>
                       bientôt
                     </span>
                   ) : null}
@@ -225,7 +223,9 @@ export function AppShell() {
         </main>
 
         <footer className="flex flex-col gap-1 px-4 pb-4 text-xs text-fg-subtle sm:flex-row sm:justify-between sm:px-9">
-          <span>© {new Date().getFullYear()} {etablissement.data?.nom ?? 'École Polytechnique de Ouagadougou'}</span>
+          <span>
+            © {new Date().getFullYear()} {etablissement.data?.nom ?? 'École Polytechnique de Ouagadougou'}
+          </span>
           <span>EPOTracer · suivi des projets tutorés</span>
         </footer>
       </div>

@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
-const liste = (libelle: string) =>
-  z.array(z.string()).refine((l) => l.filter((e) => e.trim() !== '').length >= 2, { error: `Ajoutez au moins deux ${libelle}.` })
+const liste = (libelle: string) => z.array(z.string()).refine((l) => l.filter((e) => e.trim() !== '').length >= 2, { error: `Ajoutez au moins deux ${libelle}.` })
 
 /** Mêmes règles que l'API pour qu'une fiche puisse être prévisualisée puis soumise. */
 export const ficheCompleteSchema = z.object({

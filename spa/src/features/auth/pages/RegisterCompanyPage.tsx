@@ -38,13 +38,18 @@ export function RegisterCompanyPage() {
     queryKey: ['references', 'departements', 'public'],
     queryFn: async () => (await api.get<{ data: Option[] }>('/references/departements')).data,
   })
-  const { register, handleSubmit, setError, getValues, formState: { errors } } = useForm<Valeurs>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    getValues,
+    formState: { errors },
+  } = useForm<Valeurs>({
     resolver: zodResolver(schema),
     defaultValues: Object.fromEntries(CHAMPS.map((c) => [c, ''])) as Valeurs,
   })
   const demande = useMutation({
-    mutationFn: (v: Valeurs) =>
-      api.post<{ message: string }>('/auth/register-company', Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === '' ? null : x]))),
+    mutationFn: (v: Valeurs) => api.post<{ message: string }>('/auth/register-company', Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === '' ? null : x]))),
     onError: (e) => {
       appliquerErreursChamps(e, setError, [...CHAMPS])
     },
@@ -80,7 +85,15 @@ export function RegisterCompanyPage() {
             <Input id="secteur_activite" label={t('entreprise.secteur')} error={errors.secteur_activite?.message} {...register('secteur_activite')} />
             <Input id="ville" label={t('entreprise.ville')} error={errors.ville?.message} {...register('ville')} />
           </div>
-          <Input id="site_web" type="url" label={t('entreprise.siteWeb')} placeholder="https://" icon={<Globe aria-hidden className="size-4" />} error={errors.site_web?.message} {...register('site_web')} />
+          <Input
+            id="site_web"
+            type="url"
+            label={t('entreprise.siteWeb')}
+            placeholder="https://"
+            icon={<Globe aria-hidden className="size-4" />}
+            error={errors.site_web?.message}
+            {...register('site_web')}
+          />
           <Select
             id="departement_id"
             label={t('entreprise.departement')}

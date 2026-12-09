@@ -1,19 +1,6 @@
 import { api, requete } from '@/lib/api'
 import type { Option, Page } from '@/lib/types'
-import type {
-  AnalyseImport,
-  AnneeAcademique,
-  Classe,
-  Compte,
-  Departement,
-  EntreeJournal,
-  Etablissement,
-  EtudiantAutorise,
-  Filiere,
-  Institut,
-  Laboratoire,
-  TableauDeBordAdmin,
-} from './types'
+import type { AnalyseImport, AnneeAcademique, Classe, Compte, Departement, EntreeJournal, Etablissement, EtudiantAutorise, Filiere, Institut, Laboratoire, TableauDeBordAdmin } from './types'
 
 type Filtres = Record<string, string | number | boolean | null | undefined>
 interface Donnee<T> {
@@ -47,17 +34,14 @@ export const adminApi = {
   instituts: ressource<Institut>('/admin/instituts'),
   departements: {
     ...ressource<Departement, Record<string, unknown>>('/admin/departements'),
-    regles: async (id: string, regles: { type_projet: string; taille_equipe_max: number }[]) =>
-      (await api.put<Donnee<Departement>>(`/admin/departements/${id}/regles`, { regles })).data,
-    designerChef: async (id: string, enseignant_id: string, date_debut?: string) =>
-      (await api.put<Donnee<Departement>>(`/admin/departements/${id}/chef`, { enseignant_id, date_debut })).data,
+    regles: async (id: string, regles: { type_projet: string; taille_equipe_max: number }[]) => (await api.put<Donnee<Departement>>(`/admin/departements/${id}/regles`, { regles })).data,
+    designerChef: async (id: string, enseignant_id: string, date_debut?: string) => (await api.put<Donnee<Departement>>(`/admin/departements/${id}/chef`, { enseignant_id, date_debut })).data,
   },
   filieres: ressource<Filiere, Record<string, unknown>>('/admin/filieres'),
   classes: ressource<Classe, Record<string, unknown>>('/admin/classes'),
   laboratoires: {
     ...ressource<Laboratoire, Record<string, unknown>>('/admin/laboratoires'),
-    affecterResponsables: async (id: string, responsable_ids: string[]) =>
-      (await api.put<Donnee<Laboratoire>>(`/admin/laboratoires/${id}/responsables`, { responsable_ids })).data,
+    affecterResponsables: async (id: string, responsable_ids: string[]) => (await api.put<Donnee<Laboratoire>>(`/admin/laboratoires/${id}/responsables`, { responsable_ids })).data,
   },
   annees: {
     ...ressource<AnneeAcademique, Record<string, unknown>>('/admin/annees-academiques'),
@@ -75,17 +59,14 @@ export const adminApi = {
 
   listeOfficielle: {
     ...ressource<EtudiantAutorise, Record<string, unknown>>('/admin/etudiants-autorises'),
-    lister: (filtres: Filtres = {}) =>
-      api.get<Page<EtudiantAutorise> & { statistiques: { total: number; inscrits: number } }>(`/admin/etudiants-autorises${requete(filtres)}`),
+    lister: (filtres: Filtres = {}) => api.get<Page<EtudiantAutorise> & { statistiques: { total: number; inscrits: number } }>(`/admin/etudiants-autorises${requete(filtres)}`),
     analyser: async (fichier: File) => {
       const formulaire = new FormData()
       formulaire.append('fichier', fichier)
       return (await api.post<Donnee<AnalyseImport>>('/admin/etudiants-autorises/imports', formulaire)).data
     },
     confirmer: (id: string) =>
-      api.post<AvecMessage<{ ajoutes: number; ignores: number; comptes_actives: number; departements_crees: number; classes_creees: number }>>(
-        `/admin/etudiants-autorises/imports/${id}/confirmer`,
-      ),
+      api.post<AvecMessage<{ ajoutes: number; ignores: number; comptes_actives: number; departements_crees: number; classes_creees: number }>>(`/admin/etudiants-autorises/imports/${id}/confirmer`),
     annuler: (id: string) => api.delete<null>(`/admin/etudiants-autorises/imports/${id}`),
   },
 
@@ -94,8 +75,7 @@ export const adminApi = {
     filtres: async () => (await api.get<Donnee<{ actions: Option[] | { code: string; libelle: string }[]; objets: string[] }>>('/admin/journal-audit/filtres')).data,
   },
 
-  personnes: async (profil: string, departement_id?: string) =>
-    (await api.get<Donnee<Option[]>>(`/admin/references/personnes${requete({ profil, departement_id })}`)).data,
+  personnes: async (profil: string, departement_id?: string) => (await api.get<Donnee<Option[]>>(`/admin/references/personnes${requete({ profil, departement_id })}`)).data,
 }
 
 export const referencesApi = {

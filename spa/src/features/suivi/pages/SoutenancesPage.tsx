@@ -7,6 +7,7 @@ import { projetsApi } from '@/features/sujets/api'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { soutenancesApi } from '../api'
 import { PlanifierSoutenanceModal, SoutenanceCarte } from '../components/Soutenances'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 /** Calendrier des soutenances : le chef de département planifie, annule et saisit les résultats. */
 export default function SoutenancesPage() {
@@ -42,16 +43,19 @@ export default function SoutenancesPage() {
         }
         icon={<Presentation aria-hidden className="size-5" />}
         actions={
-          chef && aSoutenir.length ? (
-            <Button
-              icon={<Presentation aria-hidden className="size-4" />}
-              onClick={() => {
-                setPlanifier(true)
-              }}
-            >
-              Planifier une soutenance
-            </Button>
-          ) : undefined
+          <>
+            <ExportMenu type="soutenances" />
+            {chef && aSoutenir.length ? (
+              <Button
+                icon={<Presentation aria-hidden className="size-4" />}
+                onClick={() => {
+                  setPlanifier(true)
+                }}
+              >
+                Planifier une soutenance
+              </Button>
+            ) : undefined}
+          </>
         }
       />
       {soutenances.isPending ? (

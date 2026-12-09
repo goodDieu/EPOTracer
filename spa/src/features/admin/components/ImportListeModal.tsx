@@ -126,8 +126,8 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
       {!analyse ? (
         <div className="flex flex-col gap-5">
           <p className="text-sm text-fg-muted">
-            Déposez le fichier transmis par la scolarité. Chaque ligne doit contenir l'institut, le département, la classe, l'INE et l'adresse e-mail de l'étudiant.
-            Vous verrez un aperçu avant tout enregistrement.
+            Déposez le fichier transmis par la scolarité. Chaque ligne doit contenir l'institut, le département, la classe, l'INE et l'adresse e-mail de l'étudiant. Vous verrez un aperçu avant tout
+            enregistrement.
           </p>
           <FileDropzone
             accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -205,22 +205,28 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
           </div>
 
           {lignes.length === 0 ? (
-            <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-              Aucune ligne à vérifier : tout est prêt.
-            </p>
+            <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">Aucune ligne à vérifier : tout est prêt.</p>
           ) : (
             <div className="max-h-80 overflow-auto rounded-lg border border-border">
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <caption className="sr-only">Aperçu des lignes du fichier</caption>
                 <thead className="sticky top-0 bg-surface-muted text-xs text-fg-muted uppercase">
                   <tr>
-                    <th scope="col" className="px-3 py-2">Ligne</th>
-                    <th scope="col" className="px-3 py-2">INE</th>
-                    <th scope="col" className="px-3 py-2">E-mail</th>
+                    <th scope="col" className="px-3 py-2">
+                      Ligne
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      INE
+                    </th>
+                    <th scope="col" className="px-3 py-2">
+                      E-mail
+                    </th>
                     <th scope="col" className="px-3 py-2">
                       <Building2 aria-hidden className="inline size-3.5" /> Département · classe
                     </th>
-                    <th scope="col" className="px-3 py-2">Résultat</th>
+                    <th scope="col" className="px-3 py-2">
+                      Résultat
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

@@ -41,12 +41,13 @@ describe('Menus propres à chaque acteur', () => {
     expect(screen.getAllByText('Chef de département').length).toBeGreaterThan(0)
   })
 
-  it('une rubrique à venir indique sa phase de livraison', async () => {
+  it('chaque profil accède à ses rapports et exports', async () => {
     connecteEn(utilisateurDemo({ type_profil: { code: 'CSAF', libelle: 'CSAF' } }))
-    rendreApplication('/rapports-financiers')
+    rendreApplication('/')
 
-    expect(await screen.findByRole('heading', { name: 'Rapports financiers · bientôt disponible' })).toBeInTheDocument()
-    expect(screen.getByText("Cette rubrique arrive avec la phase 7 d'EPOTracer.")).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Rapports et exports/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Budgets et dépenses/ })).toBeInTheDocument()
+    expect(screen.queryByText('bientôt')).not.toBeInTheDocument()
   })
 
   it("un écran d'administration est refusé aux autres profils", async () => {

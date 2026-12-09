@@ -46,7 +46,23 @@ export interface TableauDeBordPersonnel {
   }
   taux_reemploi: number | null
   depense_reelle: number | null
-  cartes_metier: Partial<Record<'listes_a_traiter' | 'listes_a_transmettre' | 'budget_alloue' | 'composants_disponibles' | 'materiel_remis' | 'approvisionnements_en_cours' | 'defauts_ouverts', number>>
+  cartes_metier: Partial<
+    Record<
+      | 'listes_a_traiter'
+      | 'listes_a_transmettre'
+      | 'budget_alloue'
+      | 'composants_disponibles'
+      | 'materiel_remis'
+      | 'approvisionnements_en_cours'
+      | 'defauts_ouverts'
+      | 'sujets_proposes'
+      | 'projets_parraines'
+      | 'demandes_en_attente'
+      | 'livrables_partages'
+      | 'evaluations_a_faire',
+      number
+    >
+  >
   rencontres: { a_venir: number; passees: number; prochaine: string | null } | null
   activite_recente: { id: number; phrase: string; date: string }[]
   prochaines_echeances: { libelle: string; date: string; type: 'echeance' | 'rencontre' | 'soutenance'; lien: string | null }[]

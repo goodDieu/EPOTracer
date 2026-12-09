@@ -28,7 +28,7 @@ const analyse = {
   ],
 }
 
-describe("Import de la liste officielle", () => {
+describe('Import de la liste officielle', () => {
   it("analyse le fichier, montre l'aperçu puis confirme l'import", async () => {
     const user = userEvent.setup()
     const fermer = vi.fn()

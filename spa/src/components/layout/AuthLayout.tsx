@@ -44,11 +44,7 @@ export function AuthLayout({ title, subtitle, icon, children, large = false }: A
           </div>
           <main className={cn('zone-acces w-full', large ? 'max-w-[620px]' : 'max-w-[380px]')}>
             <div className="mb-5 inline-flex items-center gap-3 rounded-2xl border border-border bg-forest-soft px-3 py-2.5 shadow-[0_10px_28px_rgb(17_42_31/4%)]">
-              <img
-                src={etablissement.data?.logo_url ?? '/logo_epo.jpeg'}
-                alt={`Logo de ${etablissement.data?.nom ?? "l'EPO"}`}
-                className="size-11 rounded-xl bg-white object-cover"
-              />
+              <img src={etablissement.data?.logo_url ?? '/logo_epo.jpeg'} alt={`Logo de ${etablissement.data?.nom ?? "l'EPO"}`} className="size-11 rounded-xl bg-white object-cover" />
               <span className="flex flex-col">
                 <strong className="text-base font-extrabold text-forest-deep">EPOTracer</strong>
                 <small className="text-xs text-fg-muted">{etablissement.data?.nom ?? 'Atelier des projets'}</small>
@@ -66,13 +62,7 @@ export function AuthLayout({ title, subtitle, icon, children, large = false }: A
             </p>
           </main>
         </div>
-        {large ? null : (
-          <div
-            aria-hidden
-            className="hidden min-h-full bg-forest-soft bg-cover bg-center lg:block"
-            style={{ backgroundImage: 'url(/campus-epo.jpeg)' }}
-          />
-        )}
+        {large ? null : <div aria-hidden className="hidden min-h-full bg-forest-soft bg-cover bg-center lg:block" style={{ backgroundImage: 'url(/campus-epo.jpeg)' }} />}
       </div>
     </div>
   )

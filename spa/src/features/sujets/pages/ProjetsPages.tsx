@@ -9,6 +9,7 @@ import { useUtilisateur } from '@/features/auth/hooks'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { projetsApi } from '../api'
 import type { Projet } from '../types'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 function ProjetCarte({ projet, action }: { projet: Projet; action?: React.ReactNode }) {
   return (
@@ -66,6 +67,7 @@ export function EquipesEncadreesPage() {
         title="Équipes encadrées"
         description="Les équipes dont vous encadrez ou co-encadrez le projet, et leur avancement."
         icon={<GraduationCap aria-hidden className="size-5" />}
+        actions={<ExportMenu type="projets" />}
       />
       <SearchInput
         value={filtres.q}

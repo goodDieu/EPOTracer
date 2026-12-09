@@ -36,3 +36,10 @@ Phase 6 — achats et laboratoire :
 - `v2-csaf-tableau-de-bord-light.png`, `v2-csaf-file-listes-light.png`, `v2-csaf-decision-liste-light.png`, `v2-csaf-budgets-light.png` : CSAF.
 - `v2-labo-tableau-de-bord-light.png`, `v2-labo-inventaire-light.png`, `v2-labo-catalogue-light.png`, `v2-labo-approvisionnements-light.png`, `v2-labo-bon-remise-light.png` : laboratoire.
 - `v2-chef-depenses-departement-light.png` : dépenses du département.
+
+Phase 7 — entreprises, tableaux de bord, exports :
+
+- `v2-entreprise-tableau-de-bord-light.png`, `v2-entreprise-projets-suivis-light.png`, `v2-entreprise-projets-disponibles-light.png` : entreprise.
+- `v2-chef-parrainages-light.png` : décisions de parrainage.
+- `v2-admin-tableau-de-bord-projets-light.png`, `v2-admin-grilles-light.png` : administration.
+- `v2-rapports-exports-light.png`, `v2-export-pdf-apercu.png` : rapports et export PDF à l'en-tête de l'établissement.

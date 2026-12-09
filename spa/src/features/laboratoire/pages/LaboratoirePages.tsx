@@ -17,6 +17,7 @@ import { OngletLots } from '../components/stock/OngletLots'
 import { OngletDefauts, OngletEmplacements, OngletInventaires } from '../components/stock/OngletsGestion'
 import { DECISIONS_RESTITUTION, ETATS_RESTITUTION } from '../statut'
 import type { MaterielEmprunte, ProjetATraiter } from '../types'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 type OngletStock = 'composants' | 'lots' | 'catalogue' | 'emplacements' | 'inventaires' | 'defauts'
 
@@ -30,6 +31,7 @@ export function InventairePage() {
         title="Inventaire"
         description="Catalogue, composants suivis à l'unité, consommables par lot, emplacements, inventaires physiques et défauts signalés."
         icon={<Boxes aria-hidden className="size-5" />}
+        actions={<ExportMenu type="stock" />}
       />
       <Tabs<OngletStock>
         label="Rubriques du stock"
@@ -70,6 +72,7 @@ export function ApprovisionnementsPage() {
         title="Approvisionnements"
         description="Listes validées par le CSAF : commandez, réceptionnez chaque article au prix réel (il entre en stock, réservé au projet) ou déclarez-le indisponible, puis remettez le rapport."
         icon={<Truck aria-hidden className="size-5" />}
+        actions={<ExportMenu type="approvisionnements" />}
       />
       <Tabs<'en_cours' | 'termines'>
         label="État"
@@ -416,6 +419,7 @@ export function RemisesPage() {
         title="Remises et restitutions"
         description="Préparez les bons de remise du matériel réservé ou reçu, vérifiez chaque ligne avec l'équipe, puis réceptionnez le matériel en fin de projet."
         icon={<PackageOpen aria-hidden className="size-5" />}
+        actions={<ExportMenu type="reemploi" />}
       />
       <Card>
         <DataTable

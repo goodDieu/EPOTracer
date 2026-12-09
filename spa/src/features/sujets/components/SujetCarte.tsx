@@ -6,11 +6,13 @@ import { formatDateCourte } from '@/lib/format'
 import { TON_STATUT } from '../statut'
 import type { Sujet } from '../types'
 
-
 /** Carte de sujet : titre, origine, statut, mots clés, encadrement, et actions propres à l'écran. */
 export function SujetCarte({ sujet, actions, lien = `/sujets/${sujet.id}` }: { sujet: Sujet; actions?: ReactNode; lien?: string }) {
   return (
-    <article aria-label={`Sujet ${sujet.titre}`} className="apparition flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-card transition-shadow hover:shadow-card-hover">
+    <article
+      aria-label={`Sujet ${sujet.titre}`}
+      className="apparition flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-card transition-shadow hover:shadow-card-hover"
+    >
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-forest-soft text-forest">
           <BookOpenText aria-hidden className="size-5" />

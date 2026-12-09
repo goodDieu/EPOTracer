@@ -175,7 +175,11 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
         description="Remplissez les rubriques dans l'ordre de la fiche officielle. Le brouillon est enregistré automatiquement ; vous pourrez prévisualiser la fiche avant de la soumettre."
         icon={<FilePenLine aria-hidden className="size-5" />}
       />
-      {sujet?.statut.code === 'REFUSE' && sujet.motif_refus ? <Alert tone="warning" title="Fiche refusée par le département">{sujet.motif_refus}</Alert> : null}
+      {sujet?.statut.code === 'REFUSE' && sujet.motif_refus ? (
+        <Alert tone="warning" title="Fiche refusée par le département">
+          {sujet.motif_refus}
+        </Alert>
+      ) : null}
       {sujet && !brouillon ? (
         <Alert tone="info">Cette fiche est déjà {sujet.statut.libelle.toLowerCase()} : chaque modification enregistrée crée une nouvelle version, visible dans l'historique.</Alert>
       ) : null}
@@ -187,7 +191,17 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
             <CardHeader title="1. Identification du projet" />
             <CardBody className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
-                <Input id="titre" label="Titre du projet" placeholder="Conception et réalisation d'un…" hint="Un titre précis, qui annonce le résultat attendu." error={erreur('titre')} value={valeurs.titre} onChange={(e) => { maj('titre', e.target.value) }} />
+                <Input
+                  id="titre"
+                  label="Titre du projet"
+                  placeholder="Conception et réalisation d'un…"
+                  hint="Un titre précis, qui annonce le résultat attendu."
+                  error={erreur('titre')}
+                  value={valeurs.titre}
+                  onChange={(e) => {
+                    maj('titre', e.target.value)
+                  }}
+                />
               </div>
               <div className="flex flex-col gap-2 md:col-span-2">
                 <span className="text-[0.86rem] font-bold text-info">Auteur (s)</span>
@@ -203,19 +217,23 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                   { value: 'ENTREPRISE', label: 'Projet entreprise' },
                 ]}
                 value={valeurs.nature}
-                onChange={(e) => { maj('nature', e.target.value as ValeursFiche['nature']) }}
+                onChange={(e) => {
+                  maj('nature', e.target.value as ValeursFiche['nature'])
+                }}
               />
               <Select
                 id="type_projet"
                 label="Projet de fin d'année ou d'études"
                 disabled={estEtudiant || !brouillon}
-                hint={estEtudiant ? "Celui de votre équipe." : undefined}
+                hint={estEtudiant ? 'Celui de votre équipe.' : undefined}
                 options={[
                   { value: 'PFA', label: "Projet de fin d'année (PFA)" },
                   { value: 'PFE', label: "Projet de fin d'études (PFE)" },
                 ]}
                 value={valeurs.type_projet}
-                onChange={(e) => { maj('type_projet', e.target.value as ValeursFiche['type_projet']) }}
+                onChange={(e) => {
+                  maj('type_projet', e.target.value as ValeursFiche['type_projet'])
+                }}
               />
               {estEntreprise ? (
                 <div className="md:col-span-2">
@@ -227,7 +245,9 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                     options={enOptions(departements.data)}
                     error={erreur('departement_id')}
                     value={valeurs.departement_id ?? ''}
-                    onChange={(e) => { maj('departement_id', e.target.value) }}
+                    onChange={(e) => {
+                      maj('departement_id', e.target.value)
+                    }}
                   />
                 </div>
               ) : null}
@@ -237,15 +257,37 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
           <Card>
             <CardHeader title="2. Résumé succinct" />
             <CardBody className="flex flex-col gap-5">
-              <Textarea id="description" rows={6} label="Description du projet" hint="Contexte, problème à résoudre et solution envisagée, en quelques paragraphes." error={erreur('description')} value={valeurs.description} onChange={(e) => { maj('description', e.target.value) }} />
-              <Textarea id="objectif_general" rows={3} label="Objectif général" hint="Une phrase qui commence par un verbe : « Concevoir et développer… »." error={erreur('objectif_general')} value={valeurs.objectif_general} onChange={(e) => { maj('objectif_general', e.target.value) }} />
+              <Textarea
+                id="description"
+                rows={6}
+                label="Description du projet"
+                hint="Contexte, problème à résoudre et solution envisagée, en quelques paragraphes."
+                error={erreur('description')}
+                value={valeurs.description}
+                onChange={(e) => {
+                  maj('description', e.target.value)
+                }}
+              />
+              <Textarea
+                id="objectif_general"
+                rows={3}
+                label="Objectif général"
+                hint="Une phrase qui commence par un verbe : « Concevoir et développer… »."
+                error={erreur('objectif_general')}
+                value={valeurs.objectif_general}
+                onChange={(e) => {
+                  maj('objectif_general', e.target.value)
+                }}
+              />
               <ListeDynamique
                 label="Objectifs spécifiques"
                 aide="Un objectif par élément, qui commence par un verbe (Étudier…, Concevoir…, Tester…). Au moins deux."
                 placeholder="Étudier le fonctionnement de…"
                 elements={valeurs.objectifs_specifiques}
                 error={erreur('objectifs_specifiques')}
-                onChange={(l) => { maj('objectifs_specifiques', l) }}
+                onChange={(l) => {
+                  maj('objectifs_specifiques', l)
+                }}
               />
               <ListeDynamique
                 label="Tâches à réaliser"
@@ -253,7 +295,9 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                 placeholder="Recherche bibliographique sur…"
                 elements={valeurs.taches}
                 error={erreur('taches')}
-                onChange={(l) => { maj('taches', l) }}
+                onChange={(l) => {
+                  maj('taches', l)
+                }}
               />
             </CardBody>
           </Card>
@@ -267,13 +311,43 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                 placeholder="Intelligence artificielle"
                 elements={valeurs.mots_cles}
                 error={erreur('mots_cles')}
-                onChange={(l) => { maj('mots_cles', l) }}
+                onChange={(l) => {
+                  maj('mots_cles', l)
+                }}
               />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Select id="niveau_etude" label="Niveau d'étude requis" placeholder="Choisir un niveau" options={NIVEAUX} error={erreur('niveau_etude')} value={valeurs.niveau_etude} onChange={(e) => { maj('niveau_etude', e.target.value) }} />
-                <Select id="filiere_id" label="Filière concernée" placeholder="Celle du département" options={enOptions(filieres.data)} value={valeurs.filiere_id} onChange={(e) => { maj('filiere_id', e.target.value) }} />
+                <Select
+                  id="niveau_etude"
+                  label="Niveau d'étude requis"
+                  placeholder="Choisir un niveau"
+                  options={NIVEAUX}
+                  error={erreur('niveau_etude')}
+                  value={valeurs.niveau_etude}
+                  onChange={(e) => {
+                    maj('niveau_etude', e.target.value)
+                  }}
+                />
+                <Select
+                  id="filiere_id"
+                  label="Filière concernée"
+                  placeholder="Celle du département"
+                  options={enOptions(filieres.data)}
+                  value={valeurs.filiere_id}
+                  onChange={(e) => {
+                    maj('filiere_id', e.target.value)
+                  }}
+                />
                 <div className="md:col-span-2">
-                  <Input id="competences" label="Compétences recherchées" placeholder="Programmation, algorithmique, systèmes embarqués…" hint="Affichées entre parenthèses après la filière." value={valeurs.competences} onChange={(e) => { maj('competences', e.target.value) }} />
+                  <Input
+                    id="competences"
+                    label="Compétences recherchées"
+                    placeholder="Programmation, algorithmique, systèmes embarqués…"
+                    hint="Affichées entre parenthèses après la filière."
+                    value={valeurs.competences}
+                    onChange={(e) => {
+                      maj('competences', e.target.value)
+                    }}
+                  />
                 </div>
               </div>
               <ListeDynamique
@@ -284,7 +358,9 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
                 multiligne
                 elements={valeurs.bibliographies}
                 error={erreur('bibliographies')}
-                onChange={(l) => { maj('bibliographies', l) }}
+                onChange={(l) => {
+                  maj('bibliographies', l)
+                }}
               />
             </CardBody>
           </Card>
@@ -318,11 +394,25 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
               </p>
               {sauvegarde.isError ? <Alert tone="danger">{messageErreur(sauvegarde.error)}</Alert> : null}
               {brouillon ? (
-                <Button variant="secondary" icon={<Save aria-hidden className="size-4" />} loading={sauvegarde.isPending} disabled={valeurs.titre.trim().length < 3} onClick={() => { sauvegarde.mutate(valeurs) }}>
+                <Button
+                  variant="secondary"
+                  icon={<Save aria-hidden className="size-4" />}
+                  loading={sauvegarde.isPending}
+                  disabled={valeurs.titre.trim().length < 3}
+                  onClick={() => {
+                    sauvegarde.mutate(valeurs)
+                  }}
+                >
                   Enregistrer le brouillon
                 </Button>
               ) : null}
-              <Button icon={<Eye aria-hidden className="size-4" />} disabled={!complete} onClick={() => { setApercu(true) }}>
+              <Button
+                icon={<Eye aria-hidden className="size-4" />}
+                disabled={!complete}
+                onClick={() => {
+                  setApercu(true)
+                }}
+              >
                 Prévisualiser
               </Button>
               {!complete ? <p className="text-xs text-fg-subtle">Complétez toutes les rubriques pour prévisualiser la fiche.</p> : null}
@@ -335,13 +425,27 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
         open={apercu}
         size="xl"
         title="Aperçu de la fiche de projet"
-        onClose={() => { setApercu(false) }}
+        onClose={() => {
+          setApercu(false)
+        }}
         footer={
           <>
-            <Button variant="secondary" icon={<FilePenLine aria-hidden className="size-4" />} onClick={() => { setApercu(false) }}>
+            <Button
+              variant="secondary"
+              icon={<FilePenLine aria-hidden className="size-4" />}
+              onClick={() => {
+                setApercu(false)
+              }}
+            >
               Corriger
             </Button>
-            <Button icon={<Send aria-hidden className="size-4" />} loading={soumission.isPending} onClick={() => { soumission.mutate() }}>
+            <Button
+              icon={<Send aria-hidden className="size-4" />}
+              loading={soumission.isPending}
+              onClick={() => {
+                soumission.mutate()
+              }}
+            >
               {brouillon || sujet.statut.code === 'REFUSE' ? 'Confirmer et soumettre' : 'Enregistrer les modifications'}
             </Button>
           </>

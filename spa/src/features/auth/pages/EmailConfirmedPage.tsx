@@ -24,10 +24,7 @@ export function EmailConfirmedPage() {
   } = useForm<ForgotValues>({ resolver: zodResolver(forgotSchema), defaultValues: { email: '' } })
 
   const lienConnexion = (
-    <Link
-      to="/connexion"
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-base font-bold text-on-primary hover:bg-forest-deep"
-    >
+    <Link to="/connexion" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-base font-bold text-on-primary hover:bg-forest-deep">
       <LogIn aria-hidden className="size-4" />
       {t('emailConfirme.allerConnexion')}
     </Link>

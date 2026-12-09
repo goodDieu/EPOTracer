@@ -71,14 +71,23 @@ export function JournalAuditPage() {
 
       <Card>
         <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-2 md:items-end lg:grid-cols-5">
-          <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Personne, objet ou IP" label="Rechercher dans le journal" />
+          <SearchInput
+            value={filtres.q}
+            onChange={(v) => {
+              changer('q', v)
+            }}
+            placeholder="Personne, objet ou IP"
+            label="Rechercher dans le journal"
+          />
           <Select
             id="filtre-action"
             label="Action"
             placeholder="Toutes les actions"
             options={actions.map((a) => ({ value: a.code, label: a.libelle }))}
             value={filtres.action}
-            onChange={(e) => { changer('action', e.target.value) }}
+            onChange={(e) => {
+              changer('action', e.target.value)
+            }}
           />
           <Select
             id="filtre-objet"
@@ -86,10 +95,28 @@ export function JournalAuditPage() {
             placeholder="Tous les objets"
             options={(options.data?.objets ?? []).map((o) => ({ value: o, label: OBJETS[o] ?? o }))}
             value={filtres.objet}
-            onChange={(e) => { changer('objet', e.target.value) }}
+            onChange={(e) => {
+              changer('objet', e.target.value)
+            }}
           />
-          <Input id="filtre-du" type="date" label="Du" value={filtres.du} onChange={(e) => { changer('du', e.target.value) }} />
-          <Input id="filtre-au" type="date" label="Au" value={filtres.au} onChange={(e) => { changer('au', e.target.value) }} />
+          <Input
+            id="filtre-du"
+            type="date"
+            label="Du"
+            value={filtres.du}
+            onChange={(e) => {
+              changer('du', e.target.value)
+            }}
+          />
+          <Input
+            id="filtre-au"
+            type="date"
+            label="Au"
+            value={filtres.au}
+            onChange={(e) => {
+              changer('au', e.target.value)
+            }}
+          />
         </div>
 
         {journal.isPending ? (
@@ -105,7 +132,14 @@ export function JournalAuditPage() {
             ))}
           </ol>
         )}
-        {journal.data ? <Pagination meta={journal.data.meta} onPage={(p) => { changer('page', p) }} /> : null}
+        {journal.data ? (
+          <Pagination
+            meta={journal.data.meta}
+            onPage={(p) => {
+              changer('page', p)
+            }}
+          />
+        ) : null}
       </Card>
     </div>
   )

@@ -16,7 +16,13 @@ export function EtablissementPage() {
   const client = useQueryClient()
   const [logo, setLogo] = useState<File | null>(null)
   const etablissement = useQuery({ queryKey: ['etablissement'], queryFn: () => adminApi.etablissement() })
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Champs>()
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<Champs>()
 
   useEffect(() => {
     if (etablissement.data) {
@@ -86,7 +92,13 @@ export function EtablissementPage() {
                 <Input id="direction" label="Direction" placeholder="Direction Générale" error={errors.direction?.message} {...register('direction')} />
               </div>
               <div className="sm:col-span-2">
-                <Input id="direction_adjointe" label="Direction adjointe" hint="Dernière ligne avant l'institut sur la fiche de projet." error={errors.direction_adjointe?.message} {...register('direction_adjointe')} />
+                <Input
+                  id="direction_adjointe"
+                  label="Direction adjointe"
+                  hint="Dernière ligne avant l'institut sur la fiche de projet."
+                  error={errors.direction_adjointe?.message}
+                  {...register('direction_adjointe')}
+                />
               </div>
               <Input id="pays" label="Pays" error={errors.pays?.message} {...register('pays')} />
               <Input id="devise" label="Devise nationale" placeholder="Unité - Progrès - Justice" error={errors.devise?.message} {...register('devise')} />
@@ -118,13 +130,7 @@ export function EtablissementPage() {
                 className="size-28 rounded-2xl border border-border object-contain"
               />
             </div>
-            <FileDropzone
-              accept="image/png,image/jpeg,image/webp"
-              label="Choisir un nouveau logo"
-              hint="PNG, JPEG ou WebP · 2 Mo au plus"
-              fichier={logo}
-              onFichier={setLogo}
-            />
+            <FileDropzone accept="image/png,image/jpeg,image/webp" label="Choisir un nouveau logo" hint="PNG, JPEG ou WebP · 2 Mo au plus" fichier={logo} onFichier={setLogo} />
             {envoiLogo.isError ? <Alert tone="danger">{messageErreur(envoiLogo.error)}</Alert> : null}
             <Button
               disabled={!logo}

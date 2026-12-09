@@ -5,6 +5,7 @@ import { Card, EmptyState, PageHeader, Pagination, SearchInput, Select, Spinner 
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { sujetsApi, type Portee } from '../api'
 import { SujetCarte } from '../components/SujetCarte'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 interface ListeSujetsPageProps {
   portee: Portee
@@ -18,6 +19,7 @@ interface ListeSujetsPageProps {
 
 /** Liste de sujets en cartes (catalogue, mes sujets, idées, département, évaluation). */
 export function ListeSujetsPage({ portee, eyebrow, titre, description, creation, vide, statuts }: ListeSujetsPageProps) {
+  const exportable = portee === 'departement' || portee === 'evaluation' || portee === 'miens'
   const { filtres, page, changer } = useFiltresUrl(['q', 'statut', 'type_projet'] as const)
   const liste = useQuery({
     queryKey: ['sujets', portee, filtres, page],
@@ -34,16 +36,29 @@ export function ListeSujetsPage({ portee, eyebrow, titre, description, creation,
         description={description}
         icon={<BookOpenText aria-hidden className="size-5" />}
         actions={
-          creation ? (
-            <Link to="/sujets/nouveau" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-forest bg-forest px-3.5 text-[0.9rem] font-bold text-on-primary hover:bg-forest-deep">
-              <Plus aria-hidden className="size-4" />
-              {creation}
-            </Link>
-          ) : undefined
+          <>
+            {exportable ? <ExportMenu type="sujets" /> : null}
+            {creation ? (
+              <Link
+                to="/sujets/nouveau"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-forest bg-forest px-3.5 text-[0.9rem] font-bold text-on-primary hover:bg-forest-deep"
+              >
+                <Plus aria-hidden className="size-4" />
+                {creation}
+              </Link>
+            ) : null}
+          </>
         }
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
-        <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Titre, description ou mot clé" label="Rechercher un sujet" />
+        <SearchInput
+          value={filtres.q}
+          onChange={(v) => {
+            changer('q', v)
+          }}
+          placeholder="Titre, description ou mot clé"
+          label="Rechercher un sujet"
+        />
         <Select
           id={`filtre-type-${portee}`}
           label="Type"
@@ -53,10 +68,21 @@ export function ListeSujetsPage({ portee, eyebrow, titre, description, creation,
             { value: 'PFE', label: "Projet de fin d'études (PFE)" },
           ]}
           value={filtres.type_projet}
-          onChange={(e) => { changer('type_projet', e.target.value) }}
+          onChange={(e) => {
+            changer('type_projet', e.target.value)
+          }}
         />
         {statuts ? (
-          <Select id={`filtre-statut-${portee}`} label="Statut" placeholder="Tous les statuts" options={statuts} value={filtres.statut} onChange={(e) => { changer('statut', e.target.value) }} />
+          <Select
+            id={`filtre-statut-${portee}`}
+            label="Statut"
+            placeholder="Tous les statuts"
+            options={statuts}
+            value={filtres.statut}
+            onChange={(e) => {
+              changer('statut', e.target.value)
+            }}
+          />
         ) : null}
       </div>
       {liste.isPending ? (
@@ -74,7 +100,12 @@ export function ListeSujetsPage({ portee, eyebrow, titre, description, creation,
       )}
       {liste.data && liste.data.meta.last_page > 1 ? (
         <Card>
-          <Pagination meta={liste.data.meta} onPage={(p) => { changer('page', p) }} />
+          <Pagination
+            meta={liste.data.meta}
+            onPage={(p) => {
+              changer('page', p)
+            }}
+          />
         </Card>
       ) : null}
     </div>

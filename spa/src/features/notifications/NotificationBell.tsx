@@ -79,7 +79,13 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="text-sm font-semibold text-fg">Notifications</p>
             {nonLues ? (
-              <button type="button" onClick={() => { toutLire.mutate() }} className="inline-flex items-center gap-1 text-xs font-medium text-forest hover:underline">
+              <button
+                type="button"
+                onClick={() => {
+                  toutLire.mutate()
+                }}
+                className="inline-flex items-center gap-1 text-xs font-medium text-forest hover:underline"
+              >
                 <CheckCheck aria-hidden className="size-3.5" />
                 Tout marquer comme lu
               </button>

@@ -46,13 +46,7 @@ export function ChangePasswordPage() {
         {erreurGenerale ? <Alert tone="danger">{messageErreur(changement.error)}</Alert> : null}
         <PasswordInput id="current_password" autoComplete="current-password" label={t('changer.actuel')} error={errors.current_password?.message} {...register('current_password')} />
         <PasswordInput id="password" autoComplete="new-password" label={t('champs.nouveau')} hint={t('champs.regles')} error={errors.password?.message} {...register('password')} />
-        <PasswordInput
-          id="password_confirmation"
-          autoComplete="new-password"
-          label={t('champs.confirmation')}
-          error={errors.password_confirmation?.message}
-          {...register('password_confirmation')}
-        />
+        <PasswordInput id="password_confirmation" autoComplete="new-password" label={t('champs.confirmation')} error={errors.password_confirmation?.message} {...register('password_confirmation')} />
         <Button type="submit" size="lg" loading={changement.isPending} icon={<ShieldCheck aria-hidden className="size-4" />}>
           {t('changer.action')}
         </Button>

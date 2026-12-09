@@ -76,6 +76,7 @@ export interface DocumentProjet {
   projet: { id: string; titre: string; equipe: string }
   avis: AvisDocument[]
   supprimable: boolean
+  partage_entreprise: boolean
 }
 
 export interface Soutenance {

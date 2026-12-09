@@ -19,8 +19,26 @@ function equipe(surcharges: Partial<Equipe> = {}): Equipe {
     classe: { id: 'ci1', nom: 'CI1 GI' },
     chef: { id: 'u-amadou', nom_complet: 'Amadou Ouedraogo' },
     membres: [
-      { id: 'm-1', utilisateur_id: 'u-amadou', nom_complet: 'Amadou Ouedraogo', prenom: 'Amadou', nom: 'Ouedraogo', role: { code: 'CHEF', libelle: "Chef d'équipe" }, depuis: '2026-11-02T10:00:00Z', moi: true },
-      { id: 'm-2', utilisateur_id: 'u-fatimata', nom_complet: 'Fatimata Kaboré', prenom: 'Fatimata', nom: 'Kaboré', role: { code: 'MEMBRE', libelle: 'Membre' }, depuis: '2026-11-03T10:00:00Z', moi: false },
+      {
+        id: 'm-1',
+        utilisateur_id: 'u-amadou',
+        nom_complet: 'Amadou Ouedraogo',
+        prenom: 'Amadou',
+        nom: 'Ouedraogo',
+        role: { code: 'CHEF', libelle: "Chef d'équipe" },
+        depuis: '2026-11-02T10:00:00Z',
+        moi: true,
+      },
+      {
+        id: 'm-2',
+        utilisateur_id: 'u-fatimata',
+        nom_complet: 'Fatimata Kaboré',
+        prenom: 'Fatimata',
+        nom: 'Kaboré',
+        role: { code: 'MEMBRE', libelle: 'Membre' },
+        depuis: '2026-11-03T10:00:00Z',
+        moi: false,
+      },
     ],
     invitations: [{ id: 'm-3', nom_complet: 'Drissa Yaméogo', envoyee_le: '2026-11-04T10:00:00Z' }],
     encadrants: [],
@@ -77,7 +95,14 @@ describe('Espace « Mes équipes »', () => {
           body: {
             data: acceptee
               ? []
-              : [{ id: 'inv-1', equipe: { id: 'eq-1', nom: 'Les Bâtisseurs', type_projet: "Projet de fin d'année", classe: 'CI1 GI', membres: ['Amadou Ouedraogo'] }, invite_par: 'Amadou Ouedraogo', envoyee_le: '2026-11-04T10:00:00Z' }],
+              : [
+                  {
+                    id: 'inv-1',
+                    equipe: { id: 'eq-1', nom: 'Les Bâtisseurs', type_projet: "Projet de fin d'année", classe: 'CI1 GI', membres: ['Amadou Ouedraogo'] },
+                    invite_par: 'Amadou Ouedraogo',
+                    envoyee_le: '2026-11-04T10:00:00Z',
+                  },
+                ],
           },
         }
       if (url.endsWith('/invitations/inv-1/reponse')) {

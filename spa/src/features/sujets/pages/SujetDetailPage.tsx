@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpenText, CheckCircle2, ClipboardCheck, FileDown, FileText, GraduationCap, Hand, History, MessageSquareText, Pencil, Send, Trash2, UserMinus, XCircle } from 'lucide-react'
+import { BookOpenText, FileStack, CheckCircle2, ClipboardCheck, FileDown, FileText, GraduationCap, Hand, History, MessageSquareText, Pencil, Send, Trash2, UserMinus, XCircle } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, FileDropzone, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { useUtilisateur } from '@/features/auth/hooks'
+import { entreprisesApi } from '@/features/entreprises/api'
+import { telecharger } from '@/lib/api'
 import { formatDateHeure } from '@/lib/format'
 import { sujetsApi } from '../api'
 import { FichePreview } from '../components/FichePreview'
@@ -120,14 +122,41 @@ function Detail({ sujet }: { sujet: Sujet }) {
         icon={<BookOpenText aria-hidden className="size-5" />}
         actions={
           <>
-            <Button variant="secondary" icon={<FileDown aria-hidden className="size-4" />} onClick={() => { exporter('pdf') }}>
+            <Button
+              variant="secondary"
+              icon={<FileDown aria-hidden className="size-4" />}
+              onClick={() => {
+                exporter('pdf')
+              }}
+            >
               PDF
             </Button>
-            <Button variant="secondary" icon={<FileText aria-hidden className="size-4" />} onClick={() => { exporter('docx') }}>
+            <Button
+              variant="secondary"
+              icon={<FileText aria-hidden className="size-4" />}
+              onClick={() => {
+                exporter('docx')
+              }}
+            >
               Word
             </Button>
+            {sujet.specification ? (
+              <Button
+                variant="secondary"
+                icon={<FileStack aria-hidden className="size-4" />}
+                onClick={() => {
+                  void telecharger(`/sujets/${sujet.id}/cahier-des-charges`, sujet.specification?.nom ?? 'cahier-des-charges.pdf')
+                }}
+              >
+                Cahier des charges
+              </Button>
+            ) : null}
+            {p?.specification ? <SpecificationUpload sujetId={sujet.id} remplace={sujet.specification !== null} /> : null}
             {p?.modifier ? (
-              <Link to={`/sujets/${sujet.id}/modifier`} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-forest bg-forest px-3.5 text-[0.9rem] font-bold text-on-primary hover:bg-forest-deep">
+              <Link
+                to={`/sujets/${sujet.id}/modifier`}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-forest bg-forest px-3.5 text-[0.9rem] font-bold text-on-primary hover:bg-forest-deep"
+              >
                 <Pencil aria-hidden className="size-4" />
                 Modifier la fiche
               </Link>
@@ -144,7 +173,11 @@ function Detail({ sujet }: { sujet: Sujet }) {
           {sujet.soumis_le ? ` · soumis le ${formatDateHeure(sujet.soumis_le)}` : ''}
         </span>
       </div>
-      {sujet.statut.code === 'REFUSE' && sujet.motif_refus ? <Alert tone="warning" title="Motif du refus">{sujet.motif_refus}</Alert> : null}
+      {sujet.statut.code === 'REFUSE' && sujet.motif_refus ? (
+        <Alert tone="warning" title="Motif du refus">
+          {sujet.motif_refus}
+        </Alert>
+      ) : null}
       {sujet.projet_source ? <Alert tone="info">Reprise du projet antérieur « {sujet.projet_source.titre} ».</Alert> : null}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
@@ -157,56 +190,114 @@ function Detail({ sujet }: { sujet: Sujet }) {
             <CardHeader title="Actions" icon={<ClipboardCheck aria-hidden className="size-4 text-forest" />} />
             <CardBody className="flex flex-col gap-2">
               {p?.soumettre ? (
-                <Button icon={<Send aria-hidden className="size-4" />} onClick={() => { setConfirmer('soumettre') }}>
+                <Button
+                  icon={<Send aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setConfirmer('soumettre')
+                  }}
+                >
                   Soumettre au département
                 </Button>
               ) : null}
               {p?.choisir ? (
-                <Button icon={<CheckCircle2 aria-hidden className="size-4" />} onClick={() => { setConfirmer('choisir') }}>
+                <Button
+                  icon={<CheckCircle2 aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setConfirmer('choisir')
+                  }}
+                >
                   Choisir ce sujet pour mon équipe
                 </Button>
               ) : null}
               {p?.evaluer && sujet.statut.code === 'SOUMIS' ? (
-                <Button icon={<ClipboardCheck aria-hidden className="size-4" />} onClick={() => { setConfirmer('evaluation') }}>
+                <Button
+                  icon={<ClipboardCheck aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setConfirmer('evaluation')
+                  }}
+                >
                   Ouvrir l'évaluation
                 </Button>
               ) : null}
               {p?.evaluer && sujet.statut.code === 'EN_EVALUATION' ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <Button icon={<CheckCircle2 aria-hidden className="size-4" />} onClick={() => { setConfirmer('accepter') }}>
+                  <Button
+                    icon={<CheckCircle2 aria-hidden className="size-4" />}
+                    onClick={() => {
+                      setConfirmer('accepter')
+                    }}
+                  >
                     Accepter
                   </Button>
-                  <Button variant="danger" icon={<XCircle aria-hidden className="size-4" />} onClick={() => { setRefus(true) }}>
+                  <Button
+                    variant="danger"
+                    icon={<XCircle aria-hidden className="size-4" />}
+                    onClick={() => {
+                      setRefus(true)
+                    }}
+                  >
                     Refuser
                   </Button>
                 </div>
               ) : null}
               {p?.encadrer && sujet.statut.code === 'EN_EVALUATION' && !p.evaluer ? (
-                <Button variant="secondary" icon={<MessageSquareText aria-hidden className="size-4" />} onClick={() => { setAvis(true) }}>
+                <Button
+                  variant="secondary"
+                  icon={<MessageSquareText aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setAvis(true)
+                  }}
+                >
                   Donner mon avis
                 </Button>
               ) : null}
               {p?.encadrer && !jEncadre && ['SOUMIS', 'EN_EVALUATION', 'DISPONIBLE', 'ATTRIBUE'].includes(sujet.statut.code) ? (
                 <>
                   {placeLibre('ENCADRANT') ? (
-                    <Button variant="secondary" icon={<Hand aria-hidden className="size-4" />} loading={action.isPending} onClick={() => { action.mutate('ENCADRANT') }}>
+                    <Button
+                      variant="secondary"
+                      icon={<Hand aria-hidden className="size-4" />}
+                      loading={action.isPending}
+                      onClick={() => {
+                        action.mutate('ENCADRANT')
+                      }}
+                    >
                       Encadrer ce sujet
                     </Button>
                   ) : null}
                   {placeLibre('CO_ENCADRANT') ? (
-                    <Button variant="secondary" icon={<Hand aria-hidden className="size-4" />} loading={action.isPending} onClick={() => { action.mutate('CO_ENCADRANT') }}>
+                    <Button
+                      variant="secondary"
+                      icon={<Hand aria-hidden className="size-4" />}
+                      loading={action.isPending}
+                      onClick={() => {
+                        action.mutate('CO_ENCADRANT')
+                      }}
+                    >
                       Me proposer comme co-encadrant
                     </Button>
                   ) : null}
                 </>
               ) : null}
               {jEncadre && moi.type_profil.code === 'ENSEIGNANT' ? (
-                <Button variant="ghost" icon={<UserMinus aria-hidden className="size-4" />} onClick={() => { setConfirmer('retirer-encadrement') }}>
+                <Button
+                  variant="ghost"
+                  icon={<UserMinus aria-hidden className="size-4" />}
+                  onClick={() => {
+                    setConfirmer('retirer-encadrement')
+                  }}
+                >
                   Me retirer de l'encadrement
                 </Button>
               ) : null}
               {p?.modifier && sujet.statut.code !== 'ATTRIBUE' ? (
-                <Button variant="ghost" icon={<Trash2 aria-hidden className="size-4 text-danger" />} onClick={() => { setConfirmer('retirer') }}>
+                <Button
+                  variant="ghost"
+                  icon={<Trash2 aria-hidden className="size-4 text-danger" />}
+                  onClick={() => {
+                    setConfirmer('retirer')
+                  }}
+                >
                   {sujet.statut.code === 'BROUILLON' && sujet.version === 0 ? 'Supprimer le brouillon' : 'Retirer le sujet'}
                 </Button>
               ) : null}
@@ -228,7 +319,11 @@ function Detail({ sujet }: { sujet: Sujet }) {
               ) : (
                 <p className="text-[0.86rem] text-fg-muted">Aucun encadrant pour l'instant.</p>
               )}
-              {sujet.equipe ? <p className="mt-3 text-[0.86rem] text-fg-muted">Équipe : <strong className="text-fg">{sujet.equipe.nom}</strong></p> : null}
+              {sujet.equipe ? (
+                <p className="mt-3 text-[0.86rem] text-fg-muted">
+                  Équipe : <strong className="text-fg">{sujet.equipe.nom}</strong>
+                </p>
+              ) : null}
             </CardBody>
           </Card>
 
@@ -265,8 +360,12 @@ function Detail({ sujet }: { sujet: Sujet }) {
           title={TITRES[confirmer]}
           confirmLabel={BOUTONS[confirmer]}
           loading={action.isPending}
-          onClose={() => { setConfirmer(null) }}
-          onConfirm={() => { action.mutate(confirmer) }}
+          onClose={() => {
+            setConfirmer(null)
+          }}
+          onConfirm={() => {
+            action.mutate(confirmer)
+          }}
         >
           <p>{TEXTES[confirmer]}</p>
         </ConfirmDialog>
@@ -275,31 +374,65 @@ function Detail({ sujet }: { sujet: Sujet }) {
       <Modal
         open={refus}
         title="Refuser le sujet"
-        onClose={() => { setRefus(false) }}
+        onClose={() => {
+          setRefus(false)
+        }}
         footer={
           <>
-            <Button variant="secondary" onClick={() => { setRefus(false) }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setRefus(false)
+              }}
+            >
               Annuler
             </Button>
-            <Button variant="danger" disabled={motif.trim().length < 5} loading={action.isPending} onClick={() => { action.mutate('refuser') }}>
+            <Button
+              variant="danger"
+              disabled={motif.trim().length < 5}
+              loading={action.isPending}
+              onClick={() => {
+                action.mutate('refuser')
+              }}
+            >
               Refuser
             </Button>
           </>
         }
       >
-        <Textarea id="motif" label="Motif communiqué à l'auteur" hint="5 caractères au moins. L'auteur pourra corriger sa fiche et la soumettre de nouveau." value={motif} onChange={(e) => { setMotif(e.target.value) }} />
+        <Textarea
+          id="motif"
+          label="Motif communiqué à l'auteur"
+          hint="5 caractères au moins. L'auteur pourra corriger sa fiche et la soumettre de nouveau."
+          value={motif}
+          onChange={(e) => {
+            setMotif(e.target.value)
+          }}
+        />
       </Modal>
 
       <Modal
         open={avis}
         title="Avis de pertinence"
-        onClose={() => { setAvis(false) }}
+        onClose={() => {
+          setAvis(false)
+        }}
         footer={
           <>
-            <Button variant="secondary" onClick={() => { setAvis(false) }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setAvis(false)
+              }}
+            >
               Annuler
             </Button>
-            <Button loading={action.isPending} onClick={() => { action.mutate('avis') }}>
+            <Button
+              loading={action.isPending}
+              onClick={() => {
+                action.mutate('avis')
+              }}
+            >
               Enregistrer mon avis
             </Button>
           </>
@@ -315,9 +448,18 @@ function Detail({ sujet }: { sujet: Sujet }) {
               { value: 'DEFAVORABLE', label: 'Défavorable' },
             ]}
             value={sens}
-            onChange={(e) => { setSens(e.target.value) }}
+            onChange={(e) => {
+              setSens(e.target.value)
+            }}
           />
-          <Textarea id="commentaire" label="Commentaire (facultatif)" value={commentaire} onChange={(e) => { setCommentaire(e.target.value) }} />
+          <Textarea
+            id="commentaire"
+            label="Commentaire (facultatif)"
+            value={commentaire}
+            onChange={(e) => {
+              setCommentaire(e.target.value)
+            }}
+          />
         </div>
       </Modal>
     </div>
@@ -340,4 +482,56 @@ const TEXTES = {
   evaluation: 'Les enseignants du département seront invités à donner leur avis de pertinence.',
   accepter: "Le sujet rejoindra le catalogue du département (ou sera attribué à l'équipe qui l'a proposé, s'il s'agit d'une idée d'étudiants).",
   'retirer-encadrement': "Votre place d'encadrement sera libérée.",
+}
+
+function SpecificationUpload({ sujetId, remplace }: { sujetId: string; remplace: boolean }) {
+  const toast = useToast()
+  const client = useQueryClient()
+  const [ouvert, setOuvert] = useState(false)
+  const [fichier, setFichier] = useState<File | null>(null)
+  const depot = useMutation({
+    mutationFn: (f: File) => entreprisesApi.deposerSpecification(sujetId, f),
+    onSuccess: (r) => {
+      toast.show(r.message, 'success')
+      void client.invalidateQueries({ queryKey: ['sujet', sujetId] })
+      void client.invalidateQueries({ queryKey: ['sujets'] })
+      setOuvert(false)
+    },
+  })
+  return (
+    <>
+      <Button
+        variant="secondary"
+        icon={<FileStack aria-hidden className="size-4" />}
+        onClick={() => {
+          setOuvert(true)
+        }}
+      >
+        {remplace ? 'Remplacer le cahier des charges' : 'Joindre le cahier des charges'}
+      </Button>
+      <Modal
+        open={ouvert}
+        title="Cahier des charges"
+        onClose={() => {
+          setOuvert(false)
+        }}
+        footer={
+          <Button
+            loading={depot.isPending}
+            disabled={!fichier}
+            onClick={() => {
+              if (fichier) depot.mutate(fichier)
+            }}
+          >
+            Déposer
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          {depot.isError ? <Alert tone="danger">{messageErreur(depot.error)}</Alert> : null}
+          <FileDropzone accept=".pdf,.docx,.odt" label="Glissez le cahier des charges ici" hint="PDF, Word ou OpenDocument, 20 Mo au plus." fichier={fichier} onFichier={setFichier} />
+        </div>
+      </Modal>
+    </>
+  )
 }

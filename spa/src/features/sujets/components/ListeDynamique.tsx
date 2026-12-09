@@ -71,13 +71,30 @@ export function ListeDynamique({ label, aide, placeholder, elements, onChange, m
               />
             )}
             <div className="flex shrink-0">
-              <IconButton label={`Monter l'élément ${index + 1}`} disabled={index === 0} onClick={() => { deplacer(index, -1) }}>
+              <IconButton
+                label={`Monter l'élément ${index + 1}`}
+                disabled={index === 0}
+                onClick={() => {
+                  deplacer(index, -1)
+                }}
+              >
                 <ArrowUp aria-hidden className="size-4" />
               </IconButton>
-              <IconButton label={`Descendre l'élément ${index + 1}`} disabled={index === elements.length - 1} onClick={() => { deplacer(index, 1) }}>
+              <IconButton
+                label={`Descendre l'élément ${index + 1}`}
+                disabled={index === elements.length - 1}
+                onClick={() => {
+                  deplacer(index, 1)
+                }}
+              >
                 <ArrowDown aria-hidden className="size-4" />
               </IconButton>
-              <IconButton label={`Supprimer l'élément ${index + 1}`} onClick={() => { onChange(elements.filter((_, i) => i !== index)) }}>
+              <IconButton
+                label={`Supprimer l'élément ${index + 1}`}
+                onClick={() => {
+                  onChange(elements.filter((_, i) => i !== index))
+                }}
+              >
                 <Trash2 aria-hidden className="size-4 text-danger" />
               </IconButton>
             </div>
@@ -85,7 +102,14 @@ export function ListeDynamique({ label, aide, placeholder, elements, onChange, m
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-3 pl-9">
-        <Button size="sm" variant="secondary" icon={<Plus aria-hidden className="size-4" />} onClick={() => { onChange([...elements, '']) }}>
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<Plus aria-hidden className="size-4" />}
+          onClick={() => {
+            onChange([...elements, ''])
+          }}
+        >
           Ajouter
         </Button>
         <span role={error ? 'alert' : 'status'} className={cn('flex items-center gap-1 text-xs font-semibold', error || manque ? 'text-warning' : 'text-success')}>

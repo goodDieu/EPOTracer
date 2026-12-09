@@ -11,7 +11,11 @@ import { enOptions, useClassesOptions, useDepartementsOptions } from '../hooks'
 import type { EtudiantAutorise } from '../types'
 
 const schema = z.object({
-  ine: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6,30}$/, "L'INE ne contient que des lettres et des chiffres (6 à 30 caractères)."),
+  ine: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{6,30}$/, "L'INE ne contient que des lettres et des chiffres (6 à 30 caractères)."),
   email: z.string().trim().min(1, "Saisissez l'adresse e-mail.").pipe(z.email('Adresse e-mail invalide.')),
   departement_id: z.string().min(1, 'Choisissez le département.'),
   classe_id: z.string(),
@@ -39,11 +43,7 @@ export function EtudiantAutoriseModal({ open, ligne, onClose }: Props) {
 
   useEffect(() => {
     if (open) {
-      reset(
-        ligne
-          ? { ine: ligne.ine, email: ligne.email, departement_id: ligne.departement.id, classe_id: ligne.classe?.id ?? '' }
-          : { ine: '', email: '', departement_id: '', classe_id: '' },
-      )
+      reset(ligne ? { ine: ligne.ine, email: ligne.email, departement_id: ligne.departement.id, classe_id: ligne.classe?.id ?? '' } : { ine: '', email: '', departement_id: '', classe_id: '' })
     }
   }, [open, ligne, reset])
 

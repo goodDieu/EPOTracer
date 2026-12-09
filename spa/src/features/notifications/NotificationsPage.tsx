@@ -24,7 +24,14 @@ export function NotificationsPage() {
         title="Notifications"
         icon={<Bell aria-hidden className="size-5" />}
         actions={
-          <Button variant="secondary" icon={<CheckCheck aria-hidden className="size-4" />} loading={toutLire.isPending} onClick={() => { toutLire.mutate() }}>
+          <Button
+            variant="secondary"
+            icon={<CheckCheck aria-hidden className="size-4" />}
+            loading={toutLire.isPending}
+            onClick={() => {
+              toutLire.mutate()
+            }}
+          >
             Tout marquer comme lu
           </Button>
         }
@@ -73,7 +80,13 @@ export function NotificationsPage() {
                         </button>
                       ) : null}
                       {!n.lue ? (
-                        <button type="button" className="font-medium hover:underline" onClick={() => { lire.mutate(n.id) }}>
+                        <button
+                          type="button"
+                          className="font-medium hover:underline"
+                          onClick={() => {
+                            lire.mutate(n.id)
+                          }}
+                        >
                           Marquer comme lue
                         </button>
                       ) : null}

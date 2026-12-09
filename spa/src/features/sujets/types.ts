@@ -32,7 +32,8 @@ export interface Sujet {
   avis?: { enseignant: string; sens: CodeLibelle<'FAVORABLE' | 'RESERVE' | 'DEFAVORABLE'>; commentaire: string | null; date: string }[]
   soumis_le: string | null
   modifie_le: string
-  permissions: { modifier: boolean; soumettre: boolean; evaluer: boolean; encadrer: boolean; choisir: boolean } | null
+  specification: { nom: string } | null
+  permissions: { modifier: boolean; soumettre: boolean; evaluer: boolean; encadrer: boolean; choisir: boolean; specification: boolean } | null
 }
 
 export interface EvenementHistorique {

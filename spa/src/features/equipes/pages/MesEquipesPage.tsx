@@ -89,7 +89,12 @@ export function MesEquipesPage() {
         icon={<UsersRound aria-hidden className="size-5" />}
         actions={
           liste.length === 0 ? (
-            <Button icon={<Plus aria-hidden className="size-4" />} onClick={() => { setFormulaire({ ouvert: true, equipe: null }) }}>
+            <Button
+              icon={<Plus aria-hidden className="size-4" />}
+              onClick={() => {
+                setFormulaire({ ouvert: true, equipe: null })
+              }}
+            >
               Créer une équipe
             </Button>
           ) : undefined
@@ -119,11 +124,20 @@ export function MesEquipesPage() {
                     variant="secondary"
                     icon={<X aria-hidden className="size-4" />}
                     disabled={reponse.isPending}
-                    onClick={() => { reponse.mutate({ id: i.id, accepter: false }) }}
+                    onClick={() => {
+                      reponse.mutate({ id: i.id, accepter: false })
+                    }}
                   >
                     Refuser
                   </Button>
-                  <Button size="sm" icon={<Check aria-hidden className="size-4" />} disabled={reponse.isPending} onClick={() => { reponse.mutate({ id: i.id, accepter: true }) }}>
+                  <Button
+                    size="sm"
+                    icon={<Check aria-hidden className="size-4" />}
+                    disabled={reponse.isPending}
+                    onClick={() => {
+                      reponse.mutate({ id: i.id, accepter: true })
+                    }}
+                  >
                     Rejoindre
                   </Button>
                 </div>
@@ -142,7 +156,12 @@ export function MesEquipesPage() {
             title="Vous n'avez pas encore d'équipe"
             description={recues.length ? 'Acceptez une invitation ci-dessus ou créez votre propre équipe.' : 'Créez votre équipe puis invitez vos camarades, ou attendez leur invitation.'}
             action={
-              <Button icon={<Plus aria-hidden className="size-4" />} onClick={() => { setFormulaire({ ouvert: true, equipe: null }) }}>
+              <Button
+                icon={<Plus aria-hidden className="size-4" />}
+                onClick={() => {
+                  setFormulaire({ ouvert: true, equipe: null })
+                }}
+              >
                 Créer une équipe
               </Button>
             }
@@ -156,8 +175,19 @@ export function MesEquipesPage() {
         </div>
       )}
 
-      <EquipeFormModal open={formulaire.ouvert} equipe={formulaire.equipe} onClose={() => { setFormulaire({ ouvert: false, equipe: null }) }} />
-      <InviterModal equipe={aInviter} onClose={() => { setAInviter(null) }} />
+      <EquipeFormModal
+        open={formulaire.ouvert}
+        equipe={formulaire.equipe}
+        onClose={() => {
+          setFormulaire({ ouvert: false, equipe: null })
+        }}
+      />
+      <InviterModal
+        equipe={aInviter}
+        onClose={() => {
+          setAInviter(null)
+        }}
+      />
       {aConfirmer ? (
         <ConfirmDialog
           open
@@ -165,8 +195,12 @@ export function MesEquipesPage() {
           confirmLabel={BOUTONS[aConfirmer.type]}
           danger={aConfirmer.type !== 'chef'}
           loading={execution.isPending}
-          onClose={() => { setAConfirmer(null) }}
-          onConfirm={() => { execution.mutate(aConfirmer) }}
+          onClose={() => {
+            setAConfirmer(null)
+          }}
+          onConfirm={() => {
+            execution.mutate(aConfirmer)
+          }}
         >
           <p>{texte(aConfirmer)}</p>
         </ConfirmDialog>

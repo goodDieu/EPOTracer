@@ -134,6 +134,23 @@ export const routes: RouteObject[] = [
               { path: '/remises', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).RemisesPage })) },
             ],
           },
+          {
+            element: <RequireProfil profils={['ENTREPRISE']} />,
+            children: [
+              { path: '/projets-disponibles', lazy: page(async () => ({ default: (await import('@/features/entreprises/pages/EntreprisePages')).ProjetsDisponiblesPage })) },
+              { path: '/projets-suivis', lazy: page(async () => ({ default: (await import('@/features/entreprises/pages/EntreprisePages')).ProjetsSuivisPage })) },
+              { path: '/documents-partages', lazy: page(async () => ({ default: (await import('@/features/entreprises/pages/EntreprisePages')).DocumentsPartagesPage })) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
+            children: [{ path: '/parrainages', lazy: page(() => import('@/features/entreprises/pages/ParrainagesPage')) }],
+          },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} />,
+            children: [{ path: '/grilles-evaluation', lazy: page(() => import('@/features/entreprises/pages/GrillesPage')) }],
+          },
+          { path: '/exports', lazy: page(() => import('@/features/rapports/RapportsPage')) },
           { path: '/profil', lazy: page(async () => ({ default: (await import('@/features/profil/ProfilPage')).ProfilPage })) },
           { path: '/notifications', lazy: page(async () => ({ default: (await import('@/features/notifications/NotificationsPage')).NotificationsPage })) },
           {

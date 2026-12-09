@@ -1,20 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MailPlus, Pencil, Trash2, UserCheck, UserCog, UserPlus, UserX } from 'lucide-react'
-import {
-  Badge,
-  Button,
-  Card,
-  ConfirmDialog,
-  IconButton,
-  DataTable,
-  PageHeader,
-  Pagination,
-  SearchInput,
-  Select,
-  useToast,
-  type Colonne,
-} from '@/components/ui'
+import { Badge, Button, Card, ConfirmDialog, IconButton, DataTable, PageHeader, Pagination, SearchInput, Select, useToast, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { useUtilisateur } from '@/features/auth/hooks'
 import { formatDateCourte } from '@/lib/format'
@@ -24,6 +11,7 @@ import { CompteFormModal } from '../components/CompteFormModal'
 import { enOptions, useDepartementsOptions } from '../hooks'
 import { PROFILS, STATUTS, tonStatut } from '../libelles'
 import type { Compte } from '../types'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 interface ActionCompte {
   type: 'activer' | 'desactiver' | 'supprimer' | 'inviter'
@@ -98,8 +86,7 @@ export function UtilisateursPage() {
     {
       cle: 'rattachement',
       titre: 'Rattachement',
-      rendu: (c) =>
-        c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">—</span>,
+      rendu: (c) => c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">—</span>,
     },
     {
       cle: 'statut',
@@ -121,25 +108,50 @@ export function UtilisateursPage() {
         return (
           <div className="flex justify-end gap-1">
             {c.statut.code !== 'ACTIF' && !estMoi ? (
-              <IconButton label={`Activer le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'activer', compte: c }) }}>
+              <IconButton
+                label={`Activer le compte de ${c.nom_complet}`}
+                onClick={() => {
+                  setAction({ type: 'activer', compte: c })
+                }}
+              >
                 <UserCheck aria-hidden className="size-4 text-success" />
               </IconButton>
             ) : null}
             {c.invitation_en_cours ? (
-              <IconButton label={`Renvoyer l'invitation à ${c.nom_complet}`} onClick={() => { setAction({ type: 'inviter', compte: c }) }}>
+              <IconButton
+                label={`Renvoyer l'invitation à ${c.nom_complet}`}
+                onClick={() => {
+                  setAction({ type: 'inviter', compte: c })
+                }}
+              >
                 <MailPlus aria-hidden className="size-4" />
               </IconButton>
             ) : null}
-            <IconButton label={`Modifier le compte de ${c.nom_complet}`} onClick={() => { setFormulaire({ ouvert: true, compte: c }) }}>
+            <IconButton
+              label={`Modifier le compte de ${c.nom_complet}`}
+              onClick={() => {
+                setFormulaire({ ouvert: true, compte: c })
+              }}
+            >
               <Pencil aria-hidden className="size-4" />
             </IconButton>
             {c.statut.code === 'ACTIF' && !estMoi ? (
-              <IconButton label={`Désactiver le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'desactiver', compte: c }) }}>
+              <IconButton
+                label={`Désactiver le compte de ${c.nom_complet}`}
+                onClick={() => {
+                  setAction({ type: 'desactiver', compte: c })
+                }}
+              >
                 <UserX aria-hidden className="size-4 text-warning" />
               </IconButton>
             ) : null}
             {!estMoi ? (
-              <IconButton label={`Supprimer le compte de ${c.nom_complet}`} onClick={() => { setAction({ type: 'supprimer', compte: c }) }}>
+              <IconButton
+                label={`Supprimer le compte de ${c.nom_complet}`}
+                onClick={() => {
+                  setAction({ type: 'supprimer', compte: c })
+                }}
+              >
                 <Trash2 aria-hidden className="size-4 text-danger" />
               </IconButton>
             ) : null}
@@ -157,9 +169,17 @@ export function UtilisateursPage() {
         description="Créez les comptes, activez les inscriptions en attente et suivez les invitations."
         icon={<UserCog aria-hidden className="size-5" />}
         actions={
-          <Button icon={<UserPlus aria-hidden className="size-4" />} onClick={() => { setFormulaire({ ouvert: true, compte: null }) }}>
-            Créer un compte
-          </Button>
+          <>
+            <ExportMenu type="comptes" />
+            <Button
+              icon={<UserPlus aria-hidden className="size-4" />}
+              onClick={() => {
+                setFormulaire({ ouvert: true, compte: null })
+              }}
+            >
+              Créer un compte
+            </Button>
+          </>
         }
       />
 
@@ -180,9 +200,34 @@ export function UtilisateursPage() {
 
       <Card>
         <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4 md:items-end">
-          <SearchInput value={filtres.q} onChange={(v) => { changer('q', v) }} placeholder="Nom, e-mail ou INE" label="Rechercher un utilisateur" />
-          <Select id="filtre-profil" label="Profil" placeholder="Tous les profils" options={PROFILS} value={filtres.profil} onChange={(e) => { changer('profil', e.target.value) }} />
-          <Select id="filtre-statut" label="Statut" placeholder="Tous les statuts" options={STATUTS} value={filtres.statut} onChange={(e) => { changer('statut', e.target.value) }} />
+          <SearchInput
+            value={filtres.q}
+            onChange={(v) => {
+              changer('q', v)
+            }}
+            placeholder="Nom, e-mail ou INE"
+            label="Rechercher un utilisateur"
+          />
+          <Select
+            id="filtre-profil"
+            label="Profil"
+            placeholder="Tous les profils"
+            options={PROFILS}
+            value={filtres.profil}
+            onChange={(e) => {
+              changer('profil', e.target.value)
+            }}
+          />
+          <Select
+            id="filtre-statut"
+            label="Statut"
+            placeholder="Tous les statuts"
+            options={STATUTS}
+            value={filtres.statut}
+            onChange={(e) => {
+              changer('statut', e.target.value)
+            }}
+          />
           <Select
             id="filtre-departement"
             label="Département"
@@ -202,10 +247,23 @@ export function UtilisateursPage() {
           chargement={liste.isPending}
           vide={{ titre: 'Aucun utilisateur ne correspond', description: 'Modifiez la recherche ou les filtres.' }}
         />
-        {liste.data ? <Pagination meta={liste.data.meta} onPage={(p) => { changer('page', p) }} /> : null}
+        {liste.data ? (
+          <Pagination
+            meta={liste.data.meta}
+            onPage={(p) => {
+              changer('page', p)
+            }}
+          />
+        ) : null}
       </Card>
 
-      <CompteFormModal open={formulaire.ouvert} compte={formulaire.compte} onClose={() => { setFormulaire({ ouvert: false, compte: null }) }} />
+      <CompteFormModal
+        open={formulaire.ouvert}
+        compte={formulaire.compte}
+        onClose={() => {
+          setFormulaire({ ouvert: false, compte: null })
+        }}
+      />
 
       {action ? (
         <ConfirmDialog
@@ -214,8 +272,12 @@ export function UtilisateursPage() {
           confirmLabel={BOUTONS[action.type]}
           danger={action.type === 'supprimer' || action.type === 'desactiver'}
           loading={execution.isPending}
-          onClose={() => { setAction(null) }}
-          onConfirm={() => { execution.mutate(action) }}
+          onClose={() => {
+            setAction(null)
+          }}
+          onConfirm={() => {
+            execution.mutate(action)
+          }}
         >
           <p>{texteConfirmation(action)}</p>
         </ConfirmDialog>

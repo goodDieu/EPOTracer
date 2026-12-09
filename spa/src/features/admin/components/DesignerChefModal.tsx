@@ -42,22 +42,23 @@ function Contenu({ departement, onClose }: { departement: Departement; onClose: 
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
-          <Button disabled={!enseignant} loading={designation.isPending} icon={<Crown aria-hidden className="size-4" />} onClick={() => { designation.mutate() }}>
+          <Button
+            disabled={!enseignant}
+            loading={designation.isPending}
+            icon={<Crown aria-hidden className="size-4" />}
+            onClick={() => {
+              designation.mutate()
+            }}
+          >
             Désigner
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {departement.chef ? (
-          <Alert tone="info">
-            Chef actuel : {departement.chef.nom_complet}. Sa fonction prendra fin à la date choisie ci-dessous.
-          </Alert>
-        ) : null}
+        {departement.chef ? <Alert tone="info">Chef actuel : {departement.chef.nom_complet}. Sa fonction prendra fin à la date choisie ci-dessous.</Alert> : null}
         {designation.isError ? <Alert tone="danger">{messageErreur(designation.error)}</Alert> : null}
-        {enseignants.data?.length === 0 ? (
-          <Alert tone="warning">Aucun enseignant actif n'est rattaché à ce département. Créez d'abord son compte depuis « Utilisateurs ».</Alert>
-        ) : null}
+        {enseignants.data?.length === 0 ? <Alert tone="warning">Aucun enseignant actif n'est rattaché à ce département. Créez d'abord son compte depuis « Utilisateurs ».</Alert> : null}
         <Select
           id="chef-enseignant"
           label="Enseignant"
@@ -68,7 +69,15 @@ function Contenu({ departement, onClose }: { departement: Departement; onClose: 
             setEnseignant(e.target.value)
           }}
         />
-        <Input id="chef-date" type="date" label="À partir du" value={date} onChange={(e) => { setDate(e.target.value) }} />
+        <Input
+          id="chef-date"
+          type="date"
+          label="À partir du"
+          value={date}
+          onChange={(e) => {
+            setDate(e.target.value)
+          }}
+        />
       </div>
     </Modal>
   )

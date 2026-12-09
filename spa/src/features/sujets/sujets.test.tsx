@@ -62,7 +62,8 @@ function sujet(surcharges: Partial<Sujet> = {}): Sujet {
     projet_source: null,
     soumis_le: null,
     modifie_le: '2026-12-09T08:00:00Z',
-    permissions: { modifier: true, soumettre: true, evaluer: false, encadrer: true, choisir: false },
+    specification: null,
+    permissions: { modifier: true, soumettre: true, evaluer: false, encadrer: true, choisir: false, specification: false },
     ...surcharges,
   }
 }
@@ -73,7 +74,23 @@ describe('Fiche de projet', () => {
     let soumis = false
     const appels = simulerApi((url, init) => {
       if (url.endsWith('/me')) return { status: 200, body: { data: enseignant } }
-      if (url.endsWith('/etablissement')) return { status: 200, body: { data: { nom: 'École Polytechnique de Ouagadougou', ministere: "Ministère de l'Enseignement supérieur", secretariat: 'Secrétariat Général', direction: 'Direction Générale', direction_adjointe: null, pays: 'Burkina Faso', devise: 'Unité - Progrès - Justice', logo_url: null, annee_ouverte: '2025-2026' } } }
+      if (url.endsWith('/etablissement'))
+        return {
+          status: 200,
+          body: {
+            data: {
+              nom: 'École Polytechnique de Ouagadougou',
+              ministere: "Ministère de l'Enseignement supérieur",
+              secretariat: 'Secrétariat Général',
+              direction: 'Direction Générale',
+              direction_adjointe: null,
+              pays: 'Burkina Faso',
+              devise: 'Unité - Progrès - Justice',
+              logo_url: null,
+              annee_ouverte: '2025-2026',
+            },
+          },
+        }
       if (url.endsWith('/sujets/sujet-1/soumettre')) {
         soumis = true
         return { status: 200, body: { message: 'Fiche soumise au département.', data: sujet({ statut: { code: 'SOUMIS', libelle: 'Soumis' } }) } }
@@ -108,8 +125,7 @@ describe('Fiche de projet', () => {
   it("la prévisualisation reste bloquée tant qu'une rubrique manque", async () => {
     simulerApi((url) => {
       if (url.endsWith('/me')) return { status: 200, body: { data: enseignant } }
-      if (url.endsWith('/sujets/sujet-1'))
-        return { status: 200, body: { data: sujet({ fiche: { ...sujet().fiche, bibliographies: ['Une seule référence.'] } }) } }
+      if (url.endsWith('/sujets/sujet-1')) return { status: 200, body: { data: sujet({ fiche: { ...sujet().fiche, bibliographies: ['Une seule référence.'] } }) } }
       return { status: 200, body: { data: [] } }
     })
     rendreApplication('/sujets/sujet-1/modifier')

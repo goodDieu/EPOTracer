@@ -94,11 +94,21 @@ export function CrudSection<T extends { id: string }>(props: CrudSectionProps<T>
       rendu: (e) => (
         <div className="flex justify-end gap-1">
           {actions?.(e)}
-          <IconButton label={`Modifier ${libelle(e)}`} onClick={() => { setFormulaire({ ouvert: true, element: e }) }}>
+          <IconButton
+            label={`Modifier ${libelle(e)}`}
+            onClick={() => {
+              setFormulaire({ ouvert: true, element: e })
+            }}
+          >
             <Pencil aria-hidden className="size-4" />
           </IconButton>
-          {suppressible?.(e) ?? true ? (
-            <IconButton label={`Supprimer ${libelle(e)}`} onClick={() => { setASupprimer(e) }}>
+          {(suppressible?.(e) ?? true) ? (
+            <IconButton
+              label={`Supprimer ${libelle(e)}`}
+              onClick={() => {
+                setASupprimer(e)
+              }}
+            >
               <Trash2 aria-hidden className="size-4 text-danger" />
             </IconButton>
           ) : null}
@@ -114,7 +124,12 @@ export function CrudSection<T extends { id: string }>(props: CrudSectionProps<T>
           {recherche ? <SearchInput value={q} onChange={setQ} placeholder="Rechercher" label={`Rechercher ${article.un}`} /> : null}
           {filtres}
         </div>
-        <Button icon={<Plus aria-hidden className="size-4" />} onClick={() => { setFormulaire({ ouvert: true, element: null }) }}>
+        <Button
+          icon={<Plus aria-hidden className="size-4" />}
+          onClick={() => {
+            setFormulaire({ ouvert: true, element: null })
+          }}
+        >
           Ajouter {article.un}
         </Button>
       </div>
@@ -136,7 +151,9 @@ export function CrudSection<T extends { id: string }>(props: CrudSectionProps<T>
         libelle={libelle}
         valeurs={valeurs}
         defauts={parametres}
-        onClose={() => { setFormulaire({ ouvert: false, element: null }) }}
+        onClose={() => {
+          setFormulaire({ ouvert: false, element: null })
+        }}
         enregistrer={(donnees) => (formulaire.element ? api.modifier(formulaire.element.id, donnees) : api.creer(donnees))}
         onSucces={() => {
           toast.show(formulaire.element ? 'Modifications enregistrées.' : `${capitaliser(article.un)} a été ajouté(e).`, 'success')
@@ -151,8 +168,12 @@ export function CrudSection<T extends { id: string }>(props: CrudSectionProps<T>
           title={`Supprimer ${article.un}`}
           confirmLabel="Supprimer"
           loading={suppression.isPending}
-          onClose={() => { setASupprimer(null) }}
-          onConfirm={() => { suppression.mutate(aSupprimer.id) }}
+          onClose={() => {
+            setASupprimer(null)
+          }}
+          onConfirm={() => {
+            suppression.mutate(aSupprimer.id)
+          }}
         >
           <p>« {libelle(aSupprimer)} » sera supprimé(e). La suppression est refusée si des éléments y sont encore rattachés.</p>
         </ConfirmDialog>
@@ -177,7 +198,13 @@ interface FormulaireCrudProps<T> {
 function FormulaireCrud<T>({ ouvert, element, champs, article, libelle, valeurs, defauts, onClose, enregistrer, onSucces }: FormulaireCrudProps<T>) {
   const visibles = champs.filter((c) => !(element && c.creationSeulement))
   const vides = Object.fromEntries(champs.map((c) => [c.nom, defauts[c.nom] ?? '']))
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Record<string, string>>({ defaultValues: vides })
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<Record<string, string>>({ defaultValues: vides })
 
   useEffect(() => {
     if (ouvert) reset(element ? { ...vides, ...valeurs(element) } : vides)
@@ -195,7 +222,11 @@ function FormulaireCrud<T>({ ouvert, element, champs, article, libelle, valeurs,
     },
     onSuccess: onSucces,
     onError: (e) => {
-      appliquerErreursChamps(e, setError, visibles.map((c) => c.nom))
+      appliquerErreursChamps(
+        e,
+        setError,
+        visibles.map((c) => c.nom),
+      )
     },
   })
 

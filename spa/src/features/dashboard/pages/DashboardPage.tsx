@@ -2,6 +2,8 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
+  Award,
+  FileStack,
   CalendarRange,
   Boxes,
   Briefcase,
@@ -153,8 +155,31 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
       ]
     case 'ENTREPRISE':
       return [
-        { label: 'Sujets proposés', valeur: '—', detail: 'Phase 7', icone: <Briefcase aria-hidden className="size-5" /> },
-        { label: 'Projets suivis', valeur: '—', detail: 'Phase 7', icone: <ClipboardList aria-hidden className="size-5" />, ton: 'info' },
+        { label: 'Sujets proposés', valeur: compte(metier.sujets_proposes), detail: 'Propositions de votre entreprise', icone: <Briefcase aria-hidden className="size-5" />, lien: '/propositions' },
+        {
+          label: 'Projets suivis',
+          valeur: compte(metier.projets_parraines),
+          detail: `${compte(metier.demandes_en_attente)} demande(s) de parrainage en attente`,
+          icone: <ClipboardList aria-hidden className="size-5" />,
+          ton: 'info',
+          lien: '/projets-suivis',
+        },
+        {
+          label: 'Livrables partagés',
+          valeur: compte(metier.livrables_partages),
+          detail: 'Ouverts par les départements',
+          icone: <FileStack aria-hidden className="size-5" />,
+          ton: 'violet',
+          lien: '/documents-partages',
+        },
+        {
+          label: 'Évaluations à faire',
+          valeur: compte(metier.evaluations_a_faire),
+          detail: 'Projets soutenus à évaluer',
+          icone: <Award aria-hidden className="size-5" />,
+          ton: 'warning',
+          lien: '/projets-suivis',
+        },
       ]
     case 'ADMINISTRATEUR':
       return []

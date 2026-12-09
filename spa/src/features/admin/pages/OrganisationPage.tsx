@@ -105,17 +105,37 @@ function Departements() {
         ]}
         actions={(d) => (
           <>
-            <IconButton label={`Taille des équipes du département ${d.nom}`} onClick={() => { setRegles(d) }}>
+            <IconButton
+              label={`Taille des équipes du département ${d.nom}`}
+              onClick={() => {
+                setRegles(d)
+              }}
+            >
               <SlidersHorizontal aria-hidden className="size-4" />
             </IconButton>
-            <IconButton label={`Désigner le chef du département ${d.nom}`} onClick={() => { setChef(d) }}>
+            <IconButton
+              label={`Désigner le chef du département ${d.nom}`}
+              onClick={() => {
+                setChef(d)
+              }}
+            >
               <Crown aria-hidden className="size-4 text-warning" />
             </IconButton>
           </>
         )}
       />
-      <DesignerChefModal departement={chef} onClose={() => { setChef(null) }} />
-      <ReglesModal departement={regles} onClose={() => { setRegles(null) }} />
+      <DesignerChefModal
+        departement={chef}
+        onClose={() => {
+          setChef(null)
+        }}
+      />
+      <ReglesModal
+        departement={regles}
+        onClose={() => {
+          setRegles(null)
+        }}
+      />
     </>
   )
 }
@@ -210,8 +230,7 @@ function Annees() {
   const toast = useToast()
   const client = useQueryClient()
   const transition = useMutation({
-    mutationFn: ({ annee, action }: { annee: AnneeAcademique; action: 'ouvrir' | 'cloturer' }) =>
-      action === 'ouvrir' ? adminApi.annees.ouvrir(annee.id) : adminApi.annees.cloturer(annee.id),
+    mutationFn: ({ annee, action }: { annee: AnneeAcademique; action: 'ouvrir' | 'cloturer' }) => (action === 'ouvrir' ? adminApi.annees.ouvrir(annee.id) : adminApi.annees.cloturer(annee.id)),
     onSuccess: (a) => {
       toast.show(`Année ${a.libelle} : ${a.statut.libelle.toLowerCase()}.`, 'success')
       void client.invalidateQueries({ queryKey: ['admin'] })
@@ -247,11 +266,21 @@ function Annees() {
       ]}
       actions={(a) =>
         a.statut.code === 'PREPARATION' ? (
-          <IconButton label={`Ouvrir l'année ${a.libelle} (l'année en cours sera clôturée)`} onClick={() => { transition.mutate({ annee: a, action: 'ouvrir' }) }}>
+          <IconButton
+            label={`Ouvrir l'année ${a.libelle} (l'année en cours sera clôturée)`}
+            onClick={() => {
+              transition.mutate({ annee: a, action: 'ouvrir' })
+            }}
+          >
             <CalendarCheck aria-hidden className="size-4 text-success" />
           </IconButton>
         ) : a.statut.code === 'OUVERTE' ? (
-          <IconButton label={`Clôturer l'année ${a.libelle}`} onClick={() => { transition.mutate({ annee: a, action: 'cloturer' }) }}>
+          <IconButton
+            label={`Clôturer l'année ${a.libelle}`}
+            onClick={() => {
+              transition.mutate({ annee: a, action: 'cloturer' })
+            }}
+          >
             <CalendarX aria-hidden className="size-4 text-warning" />
           </IconButton>
         ) : null
@@ -291,17 +320,26 @@ function Laboratoires() {
           {
             cle: 'responsables',
             titre: 'Responsables',
-            rendu: (l) =>
-              l.responsables.length ? l.responsables.map((r) => r.nom_complet).join(', ') : <Badge tone="warning">Aucun responsable</Badge>,
+            rendu: (l) => (l.responsables.length ? l.responsables.map((r) => r.nom_complet).join(', ') : <Badge tone="warning">Aucun responsable</Badge>),
           },
         ]}
         actions={(l) => (
-          <IconButton label={`Affecter les responsables de ${l.nom}`} onClick={() => { setResponsables(l) }}>
+          <IconButton
+            label={`Affecter les responsables de ${l.nom}`}
+            onClick={() => {
+              setResponsables(l)
+            }}
+          >
             <UsersRound aria-hidden className="size-4" />
           </IconButton>
         )}
       />
-      <ResponsablesModal laboratoire={responsables} onClose={() => { setResponsables(null) }} />
+      <ResponsablesModal
+        laboratoire={responsables}
+        onClose={() => {
+          setResponsables(null)
+        }}
+      />
     </>
   )
 }
@@ -309,7 +347,16 @@ function Laboratoires() {
 function FiltreDepartement({ valeur, onChange, options }: { valeur: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
     <div className="w-full md:max-w-xs">
-      <Select id="filtre-org-departement" label="Département" placeholder="Tous les départements" options={options} value={valeur} onChange={(e) => { onChange(e.target.value) }} />
+      <Select
+        id="filtre-org-departement"
+        label="Département"
+        placeholder="Tous les départements"
+        options={options}
+        value={valeur}
+        onChange={(e) => {
+          onChange(e.target.value)
+        }}
+      />
     </div>
   )
 }

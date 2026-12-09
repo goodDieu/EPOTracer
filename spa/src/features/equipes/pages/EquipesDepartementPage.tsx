@@ -7,6 +7,7 @@ import { useUtilisateur } from '@/features/auth/hooks'
 import { equipesApi } from '../api'
 import { EquipeCard } from '../components/EquipeCard'
 import { grilleEquipes } from '../grille'
+import { ExportMenu } from '@/features/rapports/ExportMenu'
 
 /** Équipes d'un département, en lecture : chef de département (le sien) ou administration (tous). */
 export function EquipesDepartementPage() {
@@ -34,9 +35,18 @@ export function EquipesDepartementPage() {
         title={admin ? 'Équipes' : 'Équipes du département'}
         description="Les équipes formées cette année, leurs membres et leur chef."
         icon={<UsersRound aria-hidden className="size-5" />}
+        actions={<ExportMenu type="equipes" />}
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
-        <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1) }} placeholder="Équipe ou étudiant" label="Rechercher une équipe" />
+        <SearchInput
+          value={q}
+          onChange={(v) => {
+            setQ(v)
+            setPage(1)
+          }}
+          placeholder="Équipe ou étudiant"
+          label="Rechercher une équipe"
+        />
         {admin ? (
           <Select
             id="filtre-dep-equipes"
@@ -44,7 +54,11 @@ export function EquipesDepartementPage() {
             placeholder="Tous les départements"
             options={enOptions(departements.data)}
             value={departement}
-            onChange={(e) => { setDepartement(e.target.value); setClasse(''); setPage(1) }}
+            onChange={(e) => {
+              setDepartement(e.target.value)
+              setClasse('')
+              setPage(1)
+            }}
           />
         ) : null}
         <Select
@@ -54,7 +68,10 @@ export function EquipesDepartementPage() {
           disabled={!departementId}
           options={enOptions(classes.data)}
           value={classe}
-          onChange={(e) => { setClasse(e.target.value); setPage(1) }}
+          onChange={(e) => {
+            setClasse(e.target.value)
+            setPage(1)
+          }}
         />
       </div>
       {equipes.isPending ? (

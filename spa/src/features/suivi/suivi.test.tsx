@@ -113,10 +113,26 @@ describe('Soutenances', () => {
       if (url.includes('/projets')) {
         return {
           status: 200,
-          body: page([{ id: 'p-1', titre: 'Station météo connectée', statut: { code: 'REALISATION', libelle: 'En réalisation', avancement: 70 }, equipe: { id: 'e', nom: 'Les Bâtisseurs', classe: null, membres: [] } }]),
+          body: page([
+            {
+              id: 'p-1',
+              titre: 'Station météo connectée',
+              statut: { code: 'REALISATION', libelle: 'En réalisation', avancement: 70 },
+              equipe: { id: 'e', nom: 'Les Bâtisseurs', classe: null, membres: [] },
+            },
+          ]),
         }
       }
-      if (url.includes('/references/enseignants')) return { status: 200, body: { data: [{ id: 'ens-1', libelle: 'Awa Traoré' }, { id: 'ens-2', libelle: 'Paul Zongo' }] } }
+      if (url.includes('/references/enseignants'))
+        return {
+          status: 200,
+          body: {
+            data: [
+              { id: 'ens-1', libelle: 'Awa Traoré' },
+              { id: 'ens-2', libelle: 'Paul Zongo' },
+            ],
+          },
+        }
       return { status: 200, body: { data: [] } }
     })
     rendreApplication('/soutenances')

@@ -16,7 +16,11 @@ function Contenu({ departement, onClose }: { departement: Departement; onClose: 
   const client = useQueryClient()
   const [valeurs, setValeurs] = useState(() => Object.fromEntries((departement.regles ?? []).map((r) => [r.type_projet, String(r.taille_equipe_max)])))
   const enregistrement = useMutation({
-    mutationFn: () => adminApi.departements.regles(departement.id, Object.entries(valeurs).map(([type_projet, v]) => ({ type_projet, taille_equipe_max: Number(v) }))),
+    mutationFn: () =>
+      adminApi.departements.regles(
+        departement.id,
+        Object.entries(valeurs).map(([type_projet, v]) => ({ type_projet, taille_equipe_max: Number(v) })),
+      ),
     onSuccess: () => {
       toast.show('Règles des équipes enregistrées.', 'success')
       void client.invalidateQueries({ queryKey: ['admin'] })
@@ -34,7 +38,13 @@ function Contenu({ departement, onClose }: { departement: Departement; onClose: 
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
-          <Button loading={enregistrement.isPending} icon={<Save aria-hidden className="size-4" />} onClick={() => { enregistrement.mutate() }}>
+          <Button
+            loading={enregistrement.isPending}
+            icon={<Save aria-hidden className="size-4" />}
+            onClick={() => {
+              enregistrement.mutate()
+            }}
+          >
             Enregistrer
           </Button>
         </>
