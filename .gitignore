@@ -1,0 +1,31 @@
+# Secrets : seuls les modèles .env.example sont versionnés.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dépendances et builds
+vendor/
+node_modules/
+dist/
+dist-ssr/
+api/public/build/
+api/public/hot
+api/public/storage
+
+# Journaux, caches, rapports
+*.log
+api/storage/logs/*
+!api/storage/logs/.gitignore
+.phpunit.cache/
+.phpunit.result.cache
+test-results/
+playwright-report/
+
+# Éditeurs et systèmes
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
