@@ -53,9 +53,12 @@ class ProjetsSimilaires
             ->where('sujets.statut', '!=', StatutSujet::Brouillon->value)
             ->when($exclure !== null, fn (Builder $q) => $q->where('sujets.id', '!=', $exclure));
 
-        if ($moi->type_profil === TypeProfil::Entreprise) {
+        // Étudiants et entreprises : seulement les sujets ouverts aux équipes (comme le catalogue).
+        if (in_array($moi->type_profil, [TypeProfil::Entreprise, TypeProfil::Etudiant], true)) {
             $requete->whereIn('sujets.statut', [StatutSujet::Disponible->value, StatutSujet::Attribue->value]);
-        } elseif (! $moi->estAdministrateur()) {
+        }
+        // Département de l'utilisateur ; tous pour l'administration et les entreprises.
+        if ($moi->type_profil !== TypeProfil::Entreprise && ! $moi->estAdministrateur()) {
             $departement = $moi->departementId() ?? $moi->departementDirigeId();
             if ($departement === null) {
                 return [];

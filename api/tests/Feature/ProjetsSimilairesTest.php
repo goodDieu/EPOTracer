@@ -10,6 +10,7 @@ use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\Entreprise;
 use App\Models\Equipe;
+use App\Models\Etudiant;
 use App\Models\Projet;
 use App\Models\RepresentantEntreprise;
 use App\Models\Sujet;
@@ -40,6 +41,7 @@ class ProjetsSimilairesTest extends TestCase
         $this->meteo = $sujet($this->gi, 'Station météo connectée pour l’agriculture', 'DISPONIBLE', ['Météo', 'IoT'], 'Capteurs de température et d’humidité reliés en LoRa.');
         $sujet($this->gi, 'Gestion de la bibliothèque', 'DISPONIBLE', ['Livres']);
         $sujet($this->gi, 'Station météo brouillon', 'BROUILLON', ['Météo']);
+        $sujet($this->gi, 'Station météo en évaluation', 'EN_EVALUATION', ['Météo']);
         $sujet($autre, 'Station météo du département voisin', 'DISPONIBLE', ['Météo']);
 
         // Projet publié l'an dernier, dans la base de connaissances.
@@ -66,6 +68,20 @@ class ProjetsSimilairesTest extends TestCase
         $this->assertNotContains('Station météo du département voisin', $titres, 'Autre département');
 
         $reponse->assertJsonPath('data.projets.0.titre', 'Station météorologique solaire')->assertJsonPath('data.projets.0.annee', '2024-2025');
+        $this->assertContains('Station météo en évaluation', $titres, 'Visible par les enseignants du département');
+
+        // Un étudiant ne voit que les sujets ouverts aux équipes, comme dans le catalogue.
+        $this->postJson('/api/v1/auth/logout');
+        $this->app['auth']->forgetGuards();
+        $etudiant = Utilisateur::factory()->create();
+        Etudiant::create(['utilisateur_id' => $etudiant->id, 'ine' => 'N12345678901', 'departement_id' => $this->gi->id]);
+        $this->connecter($etudiant);
+        $titresEtudiant = collect((array) $this->getJson('/api/v1/sujets/similaires?'.http_build_query(['titre' => 'Station meteo', 'mots_cles' => ['Météo']]))->assertOk()->json('data.sujets'))->pluck('titre')->all();
+        $this->assertContains('Station météo connectée pour l’agriculture', $titresEtudiant);
+        $this->assertNotContains('Station météo en évaluation', $titresEtudiant);
+        $this->postJson('/api/v1/auth/logout');
+        $this->app['auth']->forgetGuards();
+        $this->connecter($this->enseignant);
 
         // Rien à proposer pour un texte trop court ou sans rapport.
         $this->getJson('/api/v1/sujets/similaires?titre=Sta')->assertOk()->assertJsonCount(0, 'data.sujets');
