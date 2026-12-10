@@ -1,0 +1,50 @@
+# Blueprint Render : un seul service web Docker (plan gratuit) qui sert l'interface et l'API.
+# Les secrets ne sont jamais écrits ici : « sync: false » les fait saisir dans le tableau de bord.
+# Guide complet : docs/DEPLOIEMENT_RENDER.md
+services:
+  - type: web
+    name: epotracer
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # Clé de chiffrement de l'application : générée par Render, convertie au démarrage.
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_NAME
+        value: EPOTracer
+      # Base Neon : chaîne de connexion DIRECTE (sans « pooler »), terminée par ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # E-mails par l'API Brevo (le SMTP est bloqué sur le plan gratuit de Render)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: EPOTracer
+      # Fichiers : Supabase Storage (S3), bucket privé « epotracer »
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: AWS_BUCKET
+        value: epotracer
+      # Premier administrateur (créé au premier démarrage, mot de passe à changer à la connexion)
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: INITIAL_ADMIN_NOM
+        sync: false
+      - key: INITIAL_ADMIN_PRENOM
+        sync: false

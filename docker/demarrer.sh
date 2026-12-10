@@ -1,0 +1,34 @@
+#!/bin/sh
+# Démarrage du conteneur : configuration, migrations, premier administrateur, puis services.
+set -e
+cd /var/www/api
+
+# Adresse publique : celle fournie par Render si elle n'est pas renseignée.
+export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost:${PORT:-10000}}}"
+export FRONTEND_URL="${FRONTEND_URL:-$APP_URL}"
+export CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS:-$APP_URL}"
+HOTE="$(printf '%s' "$APP_URL" | sed -E 's#^https?://##; s#/.*$##')"
+export SANCTUM_STATEFUL_DOMAINS="${SANCTUM_STATEFUL_DOMAINS:-$HOTE}"
+
+# APP_KEY : une valeur générée par l'hébergeur est convertie en clé AES-256 valide (32 octets).
+if [ -z "$APP_KEY" ]; then
+    echo "APP_KEY manquante : renseignez-la dans les variables d'environnement." >&2
+    exit 1
+fi
+case "$APP_KEY" in
+    base64:*) ;;
+    *) APP_KEY="$(php -r 'echo "base64:".base64_encode(hash("sha256", getenv("APP_KEY"), true));')"; export APP_KEY ;;
+esac
+
+sed "s/__PORT__/${PORT:-10000}/" /etc/nginx/epotracer.conf.modele > /etc/nginx/http.d/epotracer.conf
+
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
+chown -R www-data:www-data storage bootstrap/cache
+
+php artisan migrate --force
+php artisan app:initialiser || echo "Initialisation incomplète : voir le message ci-dessus." >&2
+
+exec supervisord -c /etc/supervisord.conf
