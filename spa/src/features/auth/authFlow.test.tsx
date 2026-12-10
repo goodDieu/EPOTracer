@@ -80,7 +80,7 @@ describe('Parcours d’authentification', () => {
     await user.type(await screen.findByLabelText('Adresse e-mail'), 'quelquun@exemple.bf')
     await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }))
 
-    expect(await screen.findByText(/un lien de réinitialisation vient d'être envoyé/)).toBeInTheDocument()
+    expect(await screen.findByText(/un lien de réinitialisation part dans quelques instants/)).toBeInTheDocument()
     expect(tentatives).toBe(2)
     const appelsCsrf = appels.filter(({ url }) => url.includes('/sanctum/csrf-cookie'))
     expect(appelsCsrf.length).toBeGreaterThanOrEqual(2)

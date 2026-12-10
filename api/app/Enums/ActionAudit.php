@@ -124,6 +124,7 @@ enum ActionAudit: string
     case ModificationProfil = 'MODIFICATION_PROFIL';
     case ModificationPreferences = 'MODIFICATION_PREFERENCES';
     case TestCourriel = 'TEST_COURRIEL';
+    case RelanceCourriels = 'RELANCE_COURRIELS';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -249,6 +250,7 @@ enum ActionAudit: string
             self::ModificationProfil => 'Profil modifié',
             self::ModificationPreferences => 'Préférences modifiées',
             self::TestCourriel => 'Test d\'envoi d\'e-mail',
+            self::RelanceCourriels => 'Relance des e-mails en échec',
         };
     }
 
@@ -376,6 +378,7 @@ enum ActionAudit: string
             self::ModificationProfil => 'a modifié le profil de',
             self::ModificationPreferences => 'a modifié les préférences de',
             self::TestCourriel => 'a testé l\'envoi d\'e-mail',
+            self::RelanceCourriels => 'a relancé les e-mails en échec',
         };
     }
 

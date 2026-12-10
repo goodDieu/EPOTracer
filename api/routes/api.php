@@ -294,6 +294,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('etablissement/logo', [EtablissementController::class, 'televerserLogo'])->name('etablissement.logo');
             Route::get('courriel', [CourrielController::class, 'show'])->name('courriel.show');
             Route::post('courriel/test', [CourrielController::class, 'tester'])->middleware('throttle:5,10')->name('courriel.test');
+            Route::post('courriel/relancer', [CourrielController::class, 'relancer'])->middleware('throttle:5,10')->name('courriel.relancer');
 
             Route::apiResource('instituts', InstitutController::class)->except('show');
             Route::apiResource('departements', DepartementController::class)->except('show');

@@ -75,7 +75,7 @@ class CompteController extends Controller
         $compte = $creer($request->validated(), $this->acteur($request));
 
         return (new CompteResource($compte->load(CompteResource::relations())))
-            ->additional(['message' => 'Compte créé. Une invitation a été envoyée à '.$compte->email.'.'])
+            ->additional(['message' => 'Compte créé. L\'invitation part dans quelques instants vers '.$compte->email.'.'])
             ->response()->setStatusCode(201);
     }
 

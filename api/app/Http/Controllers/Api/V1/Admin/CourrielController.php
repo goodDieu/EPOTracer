@@ -10,6 +10,7 @@ use App\Support\Courriels\Courriel;
 use App\Support\Courriels\EssaiEnvoi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 
 /** Configuration d'envoi des e-mails (sans secret) et e-mail de test, réservés à l'administration. */
 class CourrielController extends Controller
@@ -18,7 +19,19 @@ class CourrielController extends Controller
 
     public function show(): JsonResponse
     {
-        return response()->json(['data' => EssaiEnvoi::configuration()]);
+        return response()->json(['data' => [...EssaiEnvoi::configuration(), 'file' => EssaiEnvoi::file()]]);
+    }
+
+    /** Remet en file tous les envois en échec (après correction de la cause, par exemple une clé). */
+    public function relancer(Request $request): JsonResponse
+    {
+        $admin = $request->user();
+        assert($admin instanceof Utilisateur);
+        $echecs = EssaiEnvoi::file()['echecs'];
+        Artisan::call('queue:retry', ['id' => ['all']]);
+        $this->journal->enregistrer(ActionAudit::RelanceCourriels, $admin, sujetLibelle: $echecs.' envoi(s) relancé(s)');
+
+        return response()->json(['data' => EssaiEnvoi::file(), 'message' => $echecs.' envoi(s) remis dans la file d\'attente.']);
     }
 
     public function tester(Request $request): JsonResponse

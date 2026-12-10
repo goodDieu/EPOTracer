@@ -3,6 +3,9 @@
 namespace App\Support\Courriels;
 
 use App\Notifications\CourrielTest;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
 
@@ -12,6 +15,31 @@ use Throwable;
  */
 final class EssaiEnvoi
 {
+    /** Clé de cache du dernier passage du worker de la file d'attente. */
+    public const BATTEMENT = 'file-attente:battement';
+
+    /**
+     * État de la file d'envoi : e-mails en attente, envois en échec (dernière erreur, sans secret)
+     * et dernier passage du worker (actif s'il s'est manifesté depuis moins de 5 minutes).
+     *
+     * @return array{en_attente: int, echecs: int, derniere_erreur: string|null, dernier_echec: string|null, dernier_passage: string|null, actif: bool}
+     */
+    public static function file(): array
+    {
+        $echec = DB::table('failed_jobs')->latest('failed_at')->first(['exception', 'failed_at']);
+        $battement = Cache::get(self::BATTEMENT);
+        $passage = is_numeric($battement) ? (int) $battement : null;
+
+        return [
+            'en_attente' => DB::table('jobs')->count(),
+            'echecs' => DB::table('failed_jobs')->count(),
+            'derniere_erreur' => $echec !== null ? Courriel::assainir(strtok((string) $echec->exception, "\n") ?: '') : null,
+            'dernier_echec' => $echec !== null ? Carbon::parse((string) $echec->failed_at)->toIso8601String() : null,
+            'dernier_passage' => $passage !== null ? Carbon::createFromTimestamp($passage)->toIso8601String() : null,
+            'actif' => $passage !== null && time() - $passage < 300,
+        ];
+    }
+
     /**
      * Configuration actuelle, sans aucun secret.
      *

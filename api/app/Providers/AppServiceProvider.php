@@ -42,11 +42,14 @@ use App\Models\Sujet;
 use App\Models\Transmission;
 use App\Models\Utilisateur;
 use App\Policies\AdministrationPolicy;
+use App\Support\Courriels\EssaiEnvoi;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -68,6 +71,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Brevo par API HTTPS (port 443) : seule option quand l'hébergeur bloque le SMTP (Render gratuit).
+        // Battement de cœur de la file d'attente (au plus une écriture par minute) : l'écran
+        // Établissement indique ainsi si les e-mails sont réellement traités.
+        Queue::looping(function (): void {
+            static $dernier = 0;
+            if (time() - $dernier >= 60) {
+                $dernier = time();
+                Cache::put(EssaiEnvoi::BATTEMENT, time(), 3600);
+            }
+        });
+
         Mail::extend('brevo', fn (array $config): TransportInterface => (new BrevoTransportFactory(null, $this->app->make(HttpClientInterface::class)))
             ->create(new Dsn('brevo+api', 'default', (string) ($config['key'] ?? ''))));
 

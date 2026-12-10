@@ -14,7 +14,7 @@ describe('Test d’envoi d’e-mail', () => {
         return {
           status: 200,
           body: {
-            data: { service: 'smtp', hote: 'smtp-relay.brevo.com', port: 587, chiffrement: 'STARTTLS obligatoire', identifiant_renseigne: true, cle_renseignee: true, expediteur: 'expediteur@exemple.bf', nom_expediteur: 'EPOTracer', reponse: null, envoi_reel: true },
+            data: { service: 'smtp', hote: 'smtp-relay.brevo.com', port: 587, chiffrement: 'STARTTLS obligatoire', identifiant_renseigne: true, cle_renseignee: true, expediteur: 'expediteur@exemple.bf', nom_expediteur: 'EPOTracer', reponse: null, envoi_reel: true, file: { en_attente: 2, echecs: 1, derniere_erreur: 'Unauthorized', dernier_echec: null, dernier_passage: null, actif: false } },
           },
         }
       }
@@ -27,6 +27,9 @@ describe('Test d’envoi d’e-mail', () => {
     rendreApplication('/etablissement')
     expect(await screen.findByText('SMTP · smtp-relay.brevo.com:587')).toBeInTheDocument()
     expect(screen.getByText('STARTTLS obligatoire')).toBeInTheDocument()
+    expect(screen.getByText('2 en attente · 1 en échec')).toBeInTheDocument()
+    expect(screen.getByText(/ne s'est pas manifesté depuis plus de 5 minutes/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Relancer les envois en échec' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Adresse de réception'), 'moi@exemple.bf')
     await user.click(screen.getByRole('button', { name: 'Envoyer un e-mail de test' }))
     expect(await screen.findByText("Échec de l'envoi")).toBeInTheDocument()

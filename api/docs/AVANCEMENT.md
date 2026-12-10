@@ -213,3 +213,17 @@ Visibles sur le tableau de bord de l'administration ; économies également sur 
   (le propriétaire de la base y a droit, en local comme sur Neon).
 - Portée : le département de l'utilisateur (tous pour l'administration). Les brouillons ne sont jamais proposés.
   Une entreprise voit les sujets ouverts aux équipes, pas les projets des départements.
+
+### Correctif : e-mails restés en file d'attente en production
+
+- **Cause** : dans le conteneur, la file d'attente et le planificateur tournent sous `www-data`, mais héritaient de
+  `HOME=/root`. Avec une connexion PostgreSQL chiffrée (Neon), libpq tentait de lire un certificat client dans
+  `/root/.postgresql/` : « Permission denied », connexion refusée, worker qui redémarre en boucle. Le site (PHP-FPM)
+  et le bouton de test (envoi immédiat) marchaient, mais aucun e-mail mis en file ne partait.
+- **Correctif** : `HOME=/home/www-data` pour ces deux programmes (supervisord), `PGSSLCERT`/`PGSSLKEY` vers un
+  chemin inexistant mais lisible (défense en profondeur), et au démarrage une vérification de la connexion
+  **sous l'utilisateur du worker** : en cas d'échec, le conteneur s'arrête avec un message clair et Render garde
+  la version précédente.
+- **Visibilité** : l'écran Établissement affiche la file d'envoi (en attente, en échec, dernière erreur sans secret,
+  dernier passage du worker) et permet de relancer les envois en échec. Les messages de l'interface indiquent que
+  l'e-mail « part dans quelques instants ».

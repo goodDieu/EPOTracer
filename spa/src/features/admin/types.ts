@@ -190,6 +190,17 @@ export interface ConfigurationCourriel {
   nom_expediteur: string
   reponse: string | null
   envoi_reel: boolean
+  file: EtatFileEnvoi
+}
+
+/** File d'envoi des e-mails : en attente, en échec, et activité du worker. */
+export interface EtatFileEnvoi {
+  en_attente: number
+  echecs: number
+  derniere_erreur: string | null
+  dernier_echec: string | null
+  dernier_passage: string | null
+  actif: boolean
 }
 
 export interface ResultatTestCourriel {

@@ -10,10 +10,14 @@ use App\Notifications\InscriptionEnregistree;
 use App\Notifications\InvitationCompte;
 use App\Notifications\MotDePasseModifie;
 use App\Support\Courriels\Apercus;
+use App\Support\Courriels\EssaiEnvoi;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use RuntimeException;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -226,5 +230,30 @@ class CourrielsTest extends TestCase
         $config = $this->artisan('app:test-mail', ['destinataire' => 'test@exemple.bf']);
         $this->assertInstanceOf(PendingCommand::class, $config);
         $config->expectsOutputToContain('API Brevo')->doesntExpectOutputToContain('cle-api-de-test')->assertExitCode(0)->run();
+    }
+
+    public function test_etat_de_la_file_d_envoi_et_relance_des_echecs(): void
+    {
+        config()->set('mail.mailers.brevo.key', 'cle-api-secrete');
+        $this->connecterAdmin();
+
+        // Aucun passage du worker : l'écran le signale.
+        $this->getJson('/api/v1/admin/courriel')->assertOk()
+            ->assertJsonPath('data.file.actif', false)->assertJsonPath('data.file.echecs', 0)->assertJsonPath('data.file.derniere_erreur', null);
+
+        DB::table('failed_jobs')->insert([
+            'uuid' => (string) Str::uuid(), 'connection' => 'database', 'queue' => 'default',
+            'payload' => json_encode(['uuid' => (string) Str::uuid(), 'displayName' => 'App\\Notifications\\InvitationCompte', 'job' => 'Illuminate\\Queue\\CallQueuedHandler@call', 'data' => [], 'attempts' => 5]),
+            'exception' => "Symfony\\Component\\Mailer\\Exception\\HttpTransportException: Unauthorized (cle-api-secrete)\n#0 trace", 'failed_at' => now(),
+        ]);
+        Cache::put(EssaiEnvoi::BATTEMENT, time(), 3600);
+
+        $etat = $this->getJson('/api/v1/admin/courriel')->assertOk()
+            ->assertJsonPath('data.file.actif', true)->assertJsonPath('data.file.echecs', 1);
+        $this->assertStringContainsString('Unauthorized', (string) $etat->json('data.file.derniere_erreur'));
+        $this->assertStringNotContainsString('cle-api-secrete', (string) $etat->getContent());
+
+        $this->postJson('/api/v1/admin/courriel/relancer')->assertOk()->assertJsonPath('data.echecs', 0)->assertJsonPath('data.en_attente', 1);
+        $this->assertDatabaseHas('journal_audit', ['action' => 'RELANCE_COURRIELS']);
     }
 }

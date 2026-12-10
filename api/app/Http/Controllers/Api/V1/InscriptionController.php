@@ -18,7 +18,7 @@ class InscriptionController extends Controller
         $inscrire($donnees);
 
         return response()->json([
-            'message' => 'Compte créé. Un lien de confirmation valable 24 heures vient d\'être envoyé à '.$donnees['email'].'.',
+            'message' => 'Compte créé. Un lien de confirmation valable 24 heures part dans quelques instants vers '.$donnees['email'].'. Pensez à regarder dans les indésirables ; sans nouvelles, demandez un nouveau lien depuis la page de connexion.',
         ], 201);
     }
 

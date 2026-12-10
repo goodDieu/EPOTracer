@@ -15,7 +15,7 @@
     "titre": "Mot de passe oublié",
     "sousTitre": "Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
     "action": "Envoyer le lien",
-    "envoye": "Si un compte correspond à cette adresse, un lien de réinitialisation vient d'être envoyé. Pensez à vérifier vos courriers indésirables.",
+    "envoye": "Si un compte correspond à cette adresse, un lien de réinitialisation part dans quelques instants. Pensez à vérifier vos courriers indésirables.",
     "retourConnexion": "Retour à la connexion"
   },
   "reinitialiser": {
@@ -40,7 +40,7 @@
     "titreInvalide": "Lien invalide ou expiré",
     "texteInvalide": "Ce lien de confirmation n'est plus valable. Saisissez votre adresse pour en recevoir un nouveau.",
     "renvoyer": "Recevoir un nouveau lien",
-    "renvoye": "Si un compte non confirmé correspond à cette adresse, un nouveau lien vient d'être envoyé.",
+    "renvoye": "Si un compte non confirmé correspond à cette adresse, un nouveau lien part dans quelques instants.",
     "allerConnexion": "Aller à la page de connexion"
   },
   "champs": {
@@ -83,7 +83,7 @@
     "telephone": "Téléphone (facultatif)",
     "action": "Créer mon compte",
     "succesTitre": "Vérifiez votre boîte e-mail",
-    "succes": "Un lien de confirmation valable 24 heures vient d'être envoyé à {{email}}. Cliquez dessus pour activer votre compte.",
+    "succes": "Un lien de confirmation valable 24 heures part dans quelques instants vers {{email}}. Cliquez dessus pour activer votre compte ; pensez à regarder dans les indésirables.",
     "dejaCompte": "Déjà un compte ? Se connecter"
   },
   "entreprise": {
