@@ -122,14 +122,19 @@ final class Courriel
     }
 
     /**
-     * Source du logo : pièce jointe en ligne (CID) quand le message est réellement envoyé,
-     * image intégrée (data URI) pour les aperçus. Aucune dépendance à une URL publique :
-     * le logo s'affiche même si l'application n'est accessible qu'en interne.
+     * Source du logo.
+     * - En SMTP : pièce jointe en ligne (CID), qui s'affiche même si l'application n'est accessible qu'en interne.
+     * - Avec l'API Brevo (qui ne gère pas les images en ligne) : URL publique de l'application (APP_URL).
+     * - Pour les aperçus : image intégrée (data URI).
+     * MAIL_LOGO=integre|url force l'un des deux modes.
      */
     public static function logo(?Message $message = null): string
     {
-        $fichier = resource_path(self::LOGO);
+        $fichier = public_path(self::LOGO);
 
+        if ($message !== null && self::logoParUrl()) {
+            return rtrim((string) config('app.url'), '/').'/'.self::LOGO;
+        }
         if ($message !== null) {
             return $message->embed($fichier);
         }
@@ -137,10 +142,17 @@ final class Courriel
         return 'data:image/jpeg;base64,'.base64_encode((string) file_get_contents($fichier));
     }
 
+    private static function logoParUrl(): bool
+    {
+        $mode = (string) config('mail.logo');
+
+        return $mode === 'url' || ($mode !== 'integre' && config('mail.default') === 'brevo');
+    }
+
     /** Retire d'un message d'erreur SMTP tout ce qui pourrait trahir un secret (identifiant, clé). */
     public static function assainir(string $texte): string
     {
-        foreach (['mail.mailers.smtp.username', 'mail.mailers.smtp.password'] as $cle) {
+        foreach (['mail.mailers.smtp.username', 'mail.mailers.smtp.password', 'mail.mailers.brevo.key'] as $cle) {
             $secret = (string) config($cle);
             if ($secret !== '') {
                 $texte = str_replace($secret, '***', $texte);

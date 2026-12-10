@@ -53,6 +53,12 @@ return [
             'require_tls' => (bool) env('MAIL_REQUIRE_TLS', true),
         ],
 
+        // Brevo par API HTTPS (production sur Render, où le SMTP est bloqué) : MAIL_MAILER=brevo.
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
@@ -124,6 +130,13 @@ return [
     | « Message automatique, merci de ne pas y répondre », sauf si un e-mail
     | de réponse est renseigné dans les réglages de l'établissement.
     */
+
+    /*
+    | Logo des e-mails : « integre » (pièce jointe en ligne, pour le SMTP) ou « url »
+    | (APP_URL/courriels/logo.jpeg, utilisé automatiquement avec l'API Brevo).
+    */
+
+    'logo' => env('MAIL_LOGO'),
 
     'reply_to' => [
         'address' => env('MAIL_REPLY_TO_ADDRESS'),

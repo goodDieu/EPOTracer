@@ -19,12 +19,12 @@ export function TestCourriel() {
         {c ? (
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             <dt className="text-fg-muted">Service</dt>
-            <dd className="font-semibold">{c.service === 'smtp' ? `SMTP · ${c.hote ?? ''}:${c.port ?? ''}` : c.service}</dd>
-            {c.service === 'smtp' ? (
+            <dd className="font-semibold">{c.service === 'smtp' ? `SMTP · ${c.hote ?? ''}:${c.port ?? ''}` : c.service === 'brevo' ? 'API Brevo (HTTPS)' : c.service}</dd>
+            {c.service === 'smtp' || c.service === 'brevo' ? (
               <>
                 <dt className="text-fg-muted">Chiffrement</dt>
                 <dd>{c.chiffrement}</dd>
-                <dt className="text-fg-muted">Identifiants</dt>
+                <dt className="text-fg-muted">{c.service === 'brevo' ? 'Clé API' : 'Identifiants'}</dt>
                 <dd>{c.identifiant_renseigne && c.cle_renseignee ? 'renseignés' : 'incomplets'}</dd>
               </>
             ) : null}

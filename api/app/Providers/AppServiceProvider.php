@@ -46,20 +46,31 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Client HTTP des services d'e-mail par API (remplaçable dans les tests).
+        $this->app->bind(HttpClientInterface::class, fn (): HttpClientInterface => HttpClient::create(['timeout' => 20]));
     }
 
     public function boot(): void
     {
+        // Brevo par API HTTPS (port 443) : seule option quand l'hébergeur bloque le SMTP (Render gratuit).
+        Mail::extend('brevo', fn (array $config): TransportInterface => (new BrevoTransportFactory(null, $this->app->make(HttpClientInterface::class)))
+            ->create(new Dsn('brevo+api', 'default', (string) ($config['key'] ?? ''))));
+
         Model::shouldBeStrict(! $this->app->isProduction());
 
         foreach ([Institut::class, Departement::class, Filiere::class, Classe::class, AnneeAcademique::class,

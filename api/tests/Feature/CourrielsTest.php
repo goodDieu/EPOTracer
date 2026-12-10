@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\PendingCommand;
 use RuntimeException;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Tests\TestCase;
 
 class CourrielsTest extends TestCase
@@ -188,5 +191,40 @@ class CourrielsTest extends TestCase
         $this->postJson('/api/v1/admin/courriel/test', ['destinataire' => 'test@exemple.bf'])->assertOk()->assertJsonPath('data.envoye', true);
         $this->assertCount(1, $this->envoyes());
         $this->assertDatabaseHas('journal_audit', ['action' => 'TEST_COURRIEL', 'utilisateur_id' => $admin->id, 'sujet_libelle' => 'E-mail de test vers t***@exemple.bf']);
+    }
+
+    public function test_envoi_par_l_api_brevo_en_https_sans_smtp(): void
+    {
+        $requetes = [];
+        $this->app->instance(HttpClientInterface::class, new MockHttpClient(function (string $methode, string $url, array $options) use (&$requetes): MockResponse {
+            $requetes[] = ['methode' => $methode, 'url' => $url, 'options' => $options];
+
+            return new MockResponse('{"messageId":"<id@smtp-relay.mailin.fr>"}', ['http_code' => 201]);
+        }));
+        config()->set('mail.default', 'brevo');
+        config()->set('mail.mailers.brevo.key', 'cle-api-de-test');
+        config()->set('mail.from.address', 'expediteur@exemple.bf');
+        config()->set('app.url', 'https://epotracer.onrender.com');
+        app('mail.manager')->forgetMailers();
+        $u = Utilisateur::factory()->create(['prenom' => 'Awa']);
+
+        $u->notify(new InvitationCompte);
+
+        $this->assertCount(1, $requetes);
+        $this->assertSame('POST', $requetes[0]['methode']);
+        $this->assertSame('https://api.brevo.com/v3/smtp/email', $requetes[0]['url']);
+        $this->assertContains('api-key: cle-api-de-test', $requetes[0]['options']['headers']);
+        $corps = json_decode((string) $requetes[0]['options']['body'], true);
+        $this->assertSame('[EPOTracer] Votre compte a été créé', $corps['subject']);
+        $this->assertSame($u->email, $corps['to'][0]['email']);
+        $this->assertStringContainsString('Bonjour Awa,', $corps['htmlContent']);
+        $this->assertStringContainsString('Bonjour Awa,', $corps['textContent']);
+        // Pas d'image en ligne avec l'API : le logo vient de l'adresse publique de l'application.
+        $this->assertStringContainsString('https://epotracer.onrender.com/courriels/logo.jpeg', $corps['htmlContent']);
+        $this->assertArrayNotHasKey('attachment', $corps);
+
+        $config = $this->artisan('app:test-mail', ['destinataire' => 'test@exemple.bf']);
+        $this->assertInstanceOf(PendingCommand::class, $config);
+        $config->expectsOutputToContain('API Brevo')->doesntExpectOutputToContain('cle-api-de-test')->assertExitCode(0)->run();
     }
 }

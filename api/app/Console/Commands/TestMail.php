@@ -30,6 +30,10 @@ class TestMail extends Command
             $this->components->twoColumnDetail('Identifiant SMTP', $config['identifiant_renseigne'] ? 'renseigné' : '<fg=red>manquant</>');
             $this->components->twoColumnDetail('Clé SMTP', $config['cle_renseignee'] ? 'renseignée' : '<fg=red>manquante</>');
         }
+        if ($config['service'] === 'brevo') {
+            $this->components->twoColumnDetail('Serveur', 'API Brevo (HTTPS, port 443)');
+            $this->components->twoColumnDetail('Clé API Brevo', $config['cle_renseignee'] ? 'renseignée' : '<fg=red>manquante</>');
+        }
         $this->components->twoColumnDetail('Expéditeur', $config['nom_expediteur'].' <'.$config['expediteur'].'>');
 
         $this->newLine();

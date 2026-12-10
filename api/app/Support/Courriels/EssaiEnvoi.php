@@ -21,17 +21,22 @@ final class EssaiEnvoi
     {
         $service = (string) config('mail.default');
         $smtp = $service === 'smtp';
-        $port = $smtp ? (int) config('mail.mailers.smtp.port') : null;
+        $brevo = $service === 'brevo';
+        $port = $smtp ? (int) config('mail.mailers.smtp.port') : ($brevo ? 443 : null);
 
         return [
             'service' => $service,
-            'hote' => $smtp ? (string) config('mail.mailers.smtp.host') : null,
+            'hote' => $smtp ? (string) config('mail.mailers.smtp.host') : ($brevo ? 'api.brevo.com' : null),
             'port' => $port,
-            'chiffrement' => ! $smtp ? 'sans objet' : ($port === 465 || config('mail.mailers.smtp.scheme') === 'smtps'
-                ? 'TLS direct (smtps)'
-                : (config('mail.mailers.smtp.require_tls') ? 'STARTTLS obligatoire' : 'STARTTLS si disponible')),
-            'identifiant_renseigne' => (string) config('mail.mailers.smtp.username') !== '',
-            'cle_renseignee' => (string) config('mail.mailers.smtp.password') !== '',
+            'chiffrement' => match (true) {
+                $brevo => 'HTTPS (API Brevo)',
+                ! $smtp => 'sans objet',
+                $port === 465 || config('mail.mailers.smtp.scheme') === 'smtps' => 'TLS direct (smtps)',
+                (bool) config('mail.mailers.smtp.require_tls') => 'STARTTLS obligatoire',
+                default => 'STARTTLS si disponible',
+            },
+            'identifiant_renseigne' => $brevo || (string) config('mail.mailers.smtp.username') !== '',
+            'cle_renseignee' => $brevo ? (string) config('mail.mailers.brevo.key') !== '' : (string) config('mail.mailers.smtp.password') !== '',
             'expediteur' => (string) config('mail.from.address'),
             'nom_expediteur' => (string) config('mail.from.name'),
             'reponse' => config('mail.reply_to.address') ?: null,
@@ -58,7 +63,7 @@ final class EssaiEnvoi
             'envoye' => true,
             'message' => in_array($service, ['log', 'array'], true)
                 ? 'E-mail généré, mais le service « '.$service.' » ne l\'envoie pas réellement (voir storage/logs/laravel.log). Passez MAIL_MAILER à smtp pour Brevo.'
-                : 'E-mail remis au serveur '.config('mail.mailers.'.$service.'.host').'. Vérifiez la boîte de réception (et les indésirables) de '.$destinataire.'.',
+                : 'E-mail remis à '.(self::configuration()['hote'] ?? $service).'. Vérifiez la boîte de réception (et les indésirables) de '.$destinataire.'.',
             'conseil' => null,
         ];
     }
@@ -68,6 +73,7 @@ final class EssaiEnvoi
         $m = mb_strtolower($message);
 
         return match (true) {
+            str_contains($m, 'api.brevo.com') && (str_contains($m, '401') || str_contains($m, 'unauthorized') || str_contains($m, 'key not found')) => 'Clé API refusée : vérifiez BREVO_API_KEY (Brevo > SMTP & API > API keys) et, dans Brevo > Security > Authorised IPs, que les adresses inconnues ne sont pas bloquées.',
             str_contains($m, 'authenticat') || str_contains($m, '535') => 'Identifiants refusés : vérifiez MAIL_USERNAME (identifiant SMTP Brevo) et MAIL_PASSWORD (clé SMTP, pas la clé API), puis lancez php artisan config:clear.',
             str_contains($m, 'sender') || str_contains($m, 'expéditeur') || str_contains($m, '550') || str_contains($m, '553') => 'Expéditeur refusé : MAIL_FROM_ADDRESS doit être un expéditeur ou un domaine vérifié dans Brevo.',
             str_contains($m, 'tls') || str_contains($m, 'ssl') || str_contains($m, 'crypto') => 'Problème de chiffrement : utilisez MAIL_PORT=587 avec MAIL_SCHEME=smtp (STARTTLS), ou le port 465 avec MAIL_SCHEME=smtps.',
