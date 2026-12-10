@@ -59,6 +59,8 @@ ENV APP_ENV=production \
     SESSION_DRIVER=database \
     CACHE_STORE=database \
     MAIL_MAILER=brevo \
+    PGSSLCERT=/var/www/.sans-certificat/postgresql.crt \
+    PGSSLKEY=/var/www/.sans-certificat/postgresql.key \
     PORT=10000
 
 EXPOSE 10000

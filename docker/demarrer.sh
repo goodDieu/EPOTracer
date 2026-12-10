@@ -41,4 +41,13 @@ chown -R www-data:www-data storage bootstrap/cache
 php artisan migrate --force
 php artisan app:initialiser || echo "Initialisation incomplète : voir le message ci-dessus." >&2
 
+# La file d'attente (e-mails) et le planificateur tournent sous www-data : on vérifie AVANT de démarrer
+# que cet utilisateur, avec le même environnement que supervisord, joint bien la base.
+if ! su -m -s /bin/sh www-data -c 'HOME=/home/www-data USER=www-data php /var/www/api/artisan migrate:status >/dev/null'; then
+    echo "ERREUR : l'utilisateur www-data (file d'attente des e-mails, planificateur) ne peut pas se connecter à la base." >&2
+    echo "Les e-mails ne partiraient pas : démarrage interrompu (Render garde la version précédente en ligne)." >&2
+    exit 1
+fi
+echo "Base de données joignable par la file d'attente et le planificateur."
+
 exec supervisord -c /etc/supervisord.conf
