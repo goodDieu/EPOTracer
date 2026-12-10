@@ -23,6 +23,7 @@ use App\Models\Projet;
 use App\Models\Utilisateur;
 use App\Services\CodeBarres;
 use App\Services\LecteurTableur;
+use App\Services\QrCode;
 use App\Services\Tableur;
 use App\Support\Listes;
 use Dompdf\Dompdf;
@@ -369,7 +370,8 @@ class StockController extends Controller
         $pdf->loadHtml(view('stock.etiquettes', [
             'etablissement' => $etablissement->nom ?? 'EPOTracer',
             'etiquettes' => $composants->map(fn (Composant $c): array => [
-                'designation' => $c->modele->designation, 'identifiant' => $c->identifiant, 'barres' => CodeBarres::html($c->identifiant),
+                'designation' => $c->modele->designation, 'identifiant' => $c->identifiant, 'barres' => CodeBarres::html($c->identifiant, 0.9, 26),
+                'qr' => QrCode::png(QrCode::adresseComposant($c->identifiant)),
                 'lieu' => $c->emplacement ? $c->emplacement->laboratoire->nom.' · '.$c->emplacement->nom : '',
             ])->all(),
         ])->render(), 'UTF-8');

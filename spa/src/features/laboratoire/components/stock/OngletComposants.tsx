@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRightLeft, ScanLine, Boxes, FileDown, FileUp, PackagePlus, PackageX, Printer, Wrench } from 'lucide-react'
+import { ArrowRightLeft, Camera, ScanLine, Boxes, FileDown, FileUp, PackagePlus, PackageX, Printer, Wrench } from 'lucide-react'
 import { Alert, Badge, Button, Card, ChargementPage, DataTable, FileDropzone, Input, Modal, Pagination, SearchInput, Select, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
@@ -10,6 +11,10 @@ import { ORIGINES, TON_ETAT } from '../../statut'
 import type { Composant } from '../../types'
 import { useReferencesStock } from './useReferencesStock'
 import { useStockMutation } from './useStockMutation'
+import { identifiantDepuisLecture } from './lectureEtiquette'
+
+// Caméra et décodeur chargés seulement à l'ouverture du scanner.
+const ScannerEtiquette = lazy(() => import('./ScannerEtiquette').then((m) => ({ default: m.ScannerEtiquette })))
 
 const ETATS = [
   { value: 'DISPONIBLE', label: 'Disponible' },
@@ -28,9 +33,28 @@ export function OngletComposants() {
   const [page, setPage] = useState(1)
   const [selection, setSelection] = useState<string[]>([])
   const [action, setAction] = useState<Action>(null)
-  const [fiche, setFiche] = useState<{ id?: string; identifiant?: string } | null>(null)
+  const [fiche, setFiche] = useState<{ id?: string; identifiant?: string } | null>(() => {
+    const lue = new URLSearchParams(window.location.search).get('etiquette')
+    return lue ? { identifiant: identifiantDepuisLecture(lue) } : null
+  })
   const [etiquette, setEtiquette] = useState('')
   const [impression, setImpression] = useState(false)
+  const [scanner, setScanner] = useState(false)
+  const [parametres, setParametres] = useSearchParams()
+  const etiquetteUrl = parametres.get('etiquette')
+
+  // QR code lu par l'appareil photo du téléphone : /etiquette/ID redirige ici avec ?etiquette=ID.
+  // La fiche s'ouvre dès l'affichage, puis le paramètre est retiré de l'adresse.
+  useEffect(() => {
+    if (!etiquetteUrl) return
+    setParametres(
+      (p) => {
+        p.delete('etiquette')
+        return p
+      },
+      { replace: true },
+    )
+  }, [etiquetteUrl, setParametres])
   const composants = useQuery({ queryKey: ['stock', 'composants', q, etat, page], queryFn: () => stockApi.composants({ q, etat, page }), placeholderData: keepPreviousData })
   const mutation = useStockMutation(() => {
     setAction(null)
@@ -151,7 +175,9 @@ export function OngletComposants() {
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            if (etiquette.trim()) setFiche({ identifiant: etiquette.trim() })
+            // Saisie à la main ou douchette (qui tape le code puis Entrée) : identifiant brut ou adresse du QR code.
+            const identifiant = identifiantDepuisLecture(etiquette)
+            if (identifiant) setFiche({ identifiant })
           }}
         >
           <div className="w-48">
@@ -167,6 +193,15 @@ export function OngletComposants() {
           </div>
           <Button type="submit" variant="secondary" icon={<ScanLine aria-hidden className="size-4" />}>
             Ouvrir
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<Camera aria-hidden className="size-4" />}
+            onClick={() => {
+              setScanner(true)
+            }}
+          >
+            Scanner
           </Button>
         </form>
         <Button
@@ -226,6 +261,20 @@ export function OngletComposants() {
       </Card>
       {composants.data && composants.data.meta.last_page > 1 ? <Pagination meta={composants.data.meta} onPage={setPage} /> : null}
 
+      {scanner ? (
+        <Suspense fallback={null}>
+          <ScannerEtiquette
+            onLu={(identifiant) => {
+              setScanner(false)
+              setEtiquette(identifiant)
+              setFiche({ identifiant })
+            }}
+            onClose={() => {
+              setScanner(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
       {fiche ? (
         <FicheComposantModal
           cible={fiche}

@@ -3,6 +3,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { PageErreur } from '@/components/layout/PageErreur'
 import { ErreurApplication } from '@/components/layout/ErreurApplication'
 import { RequireProfil } from '@/features/auth/components/RequireProfil'
+import { RedirectionEtiquette } from '@/features/laboratoire/components/stock/RedirectionEtiquette'
 import { RedirectIfAuthenticated, RequireAuth } from '@/features/auth/components/RequireAuth'
 import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage'
 import { EmailConfirmedPage } from '@/features/auth/pages/EmailConfirmedPage'
@@ -136,6 +137,8 @@ export const routes: RouteObject[] = [
             element: <RequireProfil profils={['RESPONSABLE_LABORATOIRE', 'ADMINISTRATEUR']} />,
             children: [
               { path: '/inventaire', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).InventairePage })) },
+              // Adresse encodée dans le QR code des étiquettes : ouvre la fiche du composant.
+              { path: '/etiquette/:identifiant', element: <RedirectionEtiquette /> },
               { path: '/approvisionnements', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).ApprovisionnementsPage })) },
               { path: '/remises', lazy: page(async () => ({ default: (await import('@/features/laboratoire/pages/LaboratoirePages')).RemisesPage })) },
             ],
