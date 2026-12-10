@@ -9,10 +9,10 @@ use App\Http\Resources\Admin\EtablissementResource;
 use App\Models\Etablissement;
 use App\Models\Utilisateur;
 use App\Services\JournalAuditService;
+use App\Support\Fichiers;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -48,12 +48,12 @@ class EtablissementController extends Controller
 
         $fichier = $request->file('logo');
         abort_unless($fichier instanceof UploadedFile, 422);
-        $chemin = $fichier->storeAs('etablissement', Str::random(32).'.'.$fichier->guessExtension(), 'local');
+        $chemin = $fichier->storeAs('etablissement', Str::random(32).'.'.$fichier->guessExtension(), Fichiers::nomDisque());
 
         $ancien = $etablissement->logo_chemin;
         $etablissement->forceFill(['logo_chemin' => $chemin])->save();
         if ($ancien !== null) {
-            Storage::disk('local')->delete($ancien);
+            Fichiers::disque()->delete($ancien);
         }
 
         $this->journal->enregistrer(ActionAudit::ModificationEtablissement, $this->acteur($request), $etablissement,
@@ -65,9 +65,9 @@ class EtablissementController extends Controller
     public function logo(): StreamedResponse
     {
         $chemin = Etablissement::courant()->logo_chemin;
-        abort_if($chemin === null || ! Storage::disk('local')->exists($chemin), 404);
+        abort_if($chemin === null || ! Fichiers::disque()->exists($chemin), 404);
 
-        return Storage::disk('local')->response($chemin, null, [
+        return Fichiers::disque()->response($chemin, null, [
             'Cache-Control' => 'public, max-age=86400',
             'Content-Security-Policy' => "default-src 'none'",
         ]);

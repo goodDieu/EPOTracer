@@ -29,11 +29,11 @@ use App\Models\Utilisateur;
 use App\Notifications\Alerte;
 use App\Services\EtatProjet;
 use App\Services\JournalAuditService;
+use App\Support\Fichiers;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -141,7 +141,7 @@ class GestionSuivi
             throw new ApiException('Ce projet est clôturé.', CodeErreur::Conflit, 409);
         }
         $mime = (string) $fichier->getMimeType();
-        $chemin = $fichier->storeAs('projets/'.$projet->id, Str::random(40).'.'.($fichier->guessExtension() ?? 'bin'), 'local');
+        $chemin = $fichier->storeAs('projets/'.$projet->id, Str::random(40).'.'.($fichier->guessExtension() ?? 'bin'), Fichiers::nomDisque());
         $document = Document::create([
             'projet_id' => $projet->id,
             'depose_par_id' => $auteur->id,
@@ -168,7 +168,7 @@ class GestionSuivi
             throw new ApiException('Ce document a déjà été lu par un encadrant : il ne peut plus être supprimé.', CodeErreur::Conflit, 409);
         }
         $this->journal->enregistrer(ActionAudit::SuppressionDocument, $auteur, $document);
-        Storage::disk('local')->delete($document->chemin);
+        Fichiers::disque()->delete($document->chemin);
         $document->delete();
     }
 

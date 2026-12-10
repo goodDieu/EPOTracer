@@ -11,9 +11,9 @@ use App\Models\Utilisateur;
 use App\Services\JournalAuditService;
 use App\Services\Rapports\CatalogueRapports;
 use App\Services\Rapports\GenerateurExport;
+use App\Support\Fichiers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -60,10 +60,10 @@ class RapportController extends Controller
     public function telecharger(Request $request, Export $export): StreamedResponse
     {
         abort_unless($export->utilisateur_id === $this->moi($request)->id, 403);
-        abort_unless($export->statut === StatutExport::Pret && $export->chemin !== null && Storage::disk('local')->exists($export->chemin), 404);
+        abort_unless($export->statut === StatutExport::Pret && $export->chemin !== null && Fichiers::disque()->exists($export->chemin), 404);
         $types = ['xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'csv' => 'text/csv; charset=UTF-8', 'pdf' => 'application/pdf'];
 
-        return Storage::disk('local')->download($export->chemin, $export->nom ?? 'export.'.$export->format, ['Content-Type' => $types[$export->format] ?? 'application/octet-stream']);
+        return Fichiers::disque()->download($export->chemin, $export->nom ?? 'export.'.$export->format, ['Content-Type' => $types[$export->format] ?? 'application/octet-stream']);
     }
 
     /** @return array<string, mixed> */

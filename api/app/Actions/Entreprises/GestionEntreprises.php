@@ -24,10 +24,10 @@ use App\Models\Utilisateur;
 use App\Notifications\Alerte;
 use App\Policies\ProjetPolicy;
 use App\Services\JournalAuditService;
+use App\Support\Fichiers;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -56,9 +56,9 @@ class GestionEntreprises
             throw $this->interdit('Ce sujet n\'a pas été proposé par votre entreprise.');
         }
         if ($sujet->specification_chemin !== null) {
-            Storage::disk('local')->delete($sujet->specification_chemin);
+            Fichiers::disque()->delete($sujet->specification_chemin);
         }
-        $chemin = $fichier->storeAs('sujets/'.$sujet->id, Str::random(40).'.'.($fichier->guessExtension() ?? 'pdf'), 'local');
+        $chemin = $fichier->storeAs('sujets/'.$sujet->id, Str::random(40).'.'.($fichier->guessExtension() ?? 'pdf'), Fichiers::nomDisque());
         $sujet->forceFill(['specification_chemin' => $chemin, 'specification_nom' => Str::limit($fichier->getClientOriginalName(), 250, '')])->save();
         $this->journal->enregistrer(ActionAudit::CahierDesCharges, $representant, $sujet);
 

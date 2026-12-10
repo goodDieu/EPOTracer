@@ -18,13 +18,13 @@ use App\Models\NoteCritere;
 use App\Models\Projet;
 use App\Models\Sujet;
 use App\Models\Utilisateur;
+use App\Support\Fichiers;
 use App\Support\Listes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -46,9 +46,9 @@ class EntrepriseController extends Controller
     public function telechargerSpecification(Sujet $sujet): StreamedResponse
     {
         Gate::authorize('view', $sujet);
-        abort_if($sujet->specification_chemin === null || ! Storage::disk('local')->exists($sujet->specification_chemin), 404);
+        abort_if($sujet->specification_chemin === null || ! Fichiers::disque()->exists($sujet->specification_chemin), 404);
 
-        return Storage::disk('local')->download($sujet->specification_chemin, $sujet->specification_nom ?? 'cahier-des-charges');
+        return Fichiers::disque()->download($sujet->specification_chemin, $sujet->specification_nom ?? 'cahier-des-charges');
     }
 
     // ----- Entreprise -----

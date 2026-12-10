@@ -5,9 +5,9 @@ namespace App\Services\Rapports;
 use App\Enums\StatutExport;
 use App\Models\Etablissement;
 use App\Models\Export;
+use App\Support\Fichiers;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -29,12 +29,17 @@ class GenerateurExport
             $rapport = $this->catalogue->construire($export->utilisateur, $export->type);
             $nom = Str::slug($rapport['titre']).'-'.now()->format('Y-m-d-His').'.'.$export->format;
             $chemin = 'exports/'.$export->id.'.'.$export->format;
-            $absolu = Storage::disk('local')->path($chemin);
-            Storage::disk('local')->makeDirectory('exports');
-            $lignes = match ($export->format) {
-                'pdf' => $this->pdf($absolu, $rapport['titre'], $rapport['entetes'], $rapport['lignes']()),
-                default => $this->tableur($absolu, $export->format === 'xlsx', $rapport['entetes'], $rapport['lignes']()),
-            };
+            // Production locale dans un fichier temporaire, puis dépôt sur le disque des fichiers (local ou S3).
+            $absolu = tempnam(sys_get_temp_dir(), 'export').'.'.$export->format;
+            try {
+                $lignes = match ($export->format) {
+                    'pdf' => $this->pdf($absolu, $rapport['titre'], $rapport['entetes'], $rapport['lignes']()),
+                    default => $this->tableur($absolu, $export->format === 'xlsx', $rapport['entetes'], $rapport['lignes']()),
+                };
+                Fichiers::deposer($chemin, $absolu);
+            } finally {
+                @unlink($absolu);
+            }
             $export->forceFill(['statut' => StatutExport::Pret, 'nom' => $nom, 'chemin' => $chemin, 'lignes' => $lignes, 'termine_le' => now()])->save();
         } catch (Throwable $e) {
             report($e);
@@ -98,9 +103,7 @@ class GenerateurExport
 
     private function logo(?Etablissement $etablissement): ?string
     {
-        $fichier = $etablissement?->logo_chemin && Storage::disk('local')->exists($etablissement->logo_chemin)
-            ? Storage::disk('local')->path($etablissement->logo_chemin)
-            : resource_path('modeles/logo-par-defaut.jpeg');
+        $fichier = Fichiers::copieLocale($etablissement?->logo_chemin) ?? resource_path('modeles/logo-par-defaut.jpeg');
         if (! is_file($fichier)) {
             return null;
         }

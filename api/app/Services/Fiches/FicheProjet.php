@@ -8,9 +8,9 @@ use App\Enums\TypeProjet;
 use App\Models\AnneeAcademique;
 use App\Models\Etablissement;
 use App\Models\Sujet;
+use App\Support\Fichiers;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\SimpleType\Jc;
@@ -149,8 +149,9 @@ final class FicheProjet
     /** Logo de l'établissement (ou celui de l'EPO par défaut). */
     private static function logo(Etablissement $etablissement): ?string
     {
-        if ($etablissement->logo_chemin && Storage::disk('local')->exists($etablissement->logo_chemin)) {
-            return Storage::disk('local')->path($etablissement->logo_chemin);
+        $logo = Fichiers::copieLocale($etablissement->logo_chemin);
+        if ($logo !== null) {
+            return $logo;
         }
         $defaut = resource_path('modeles/logo-par-defaut.jpeg');
 

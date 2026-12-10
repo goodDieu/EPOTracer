@@ -23,6 +23,7 @@ use App\Models\RepresentantEntreprise;
 use App\Models\Signalement;
 use App\Models\Soutenance;
 use App\Models\Utilisateur;
+use App\Support\Fichiers;
 use App\Support\Listes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +32,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -191,9 +191,9 @@ class SuiviController extends Controller
         if ($this->utilisateur($request)->type_profil === TypeProfil::Entreprise) {
             abort_unless(GestionEntreprises::peutLire($this->utilisateur($request), $document), 403);
         }
-        abort_unless(Storage::disk('local')->exists($document->chemin), 404);
+        abort_unless(Fichiers::disque()->exists($document->chemin), 404);
 
-        return Storage::disk('local')->download($document->chemin, $document->nom, ['Content-Type' => $document->format_mime]);
+        return Fichiers::disque()->download($document->chemin, $document->nom, ['Content-Type' => $document->format_mime]);
     }
 
     public function supprimerDocument(Request $request, Document $document): Response
