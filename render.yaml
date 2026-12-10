@@ -18,6 +18,17 @@ services:
         generateValue: true
       - key: APP_NAME
         value: EPOTracer
+      # PostgreSQL uniquement ; sessions, cache et file d'attente en base ; fichiers sur S3.
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FICHIERS_DISK
+        value: s3
       # Base Neon : chaîne de connexion DIRECTE (sans « pooler »), terminée par ?sslmode=require
       - key: DATABASE_URL
         sync: false

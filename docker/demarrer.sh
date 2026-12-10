@@ -20,6 +20,16 @@ case "$APP_KEY" in
     *) APP_KEY="$(php -r 'echo "base64:".base64_encode(hash("sha256", getenv("APP_KEY"), true));')"; export APP_KEY ;;
 esac
 
+# Base de données : PostgreSQL obligatoire (jamais de repli silencieux sur SQLite).
+if [ "${DB_CONNECTION:-pgsql}" != "pgsql" ]; then
+    echo "DB_CONNECTION=$DB_CONNECTION : EPOTracer fonctionne uniquement avec PostgreSQL (DB_CONNECTION=pgsql)." >&2
+    exit 1
+fi
+if [ -z "$DATABASE_URL" ] && [ -z "$DB_URL" ] && [ -z "$DB_HOST" ]; then
+    echo "Base de données non configurée : renseignez DATABASE_URL (chaîne de connexion directe Neon, ?sslmode=require)." >&2
+    exit 1
+fi
+
 sed "s/__PORT__/${PORT:-10000}/" /etc/nginx/epotracer.conf.modele > /etc/nginx/http.d/epotracer.conf
 
 php artisan config:cache

@@ -84,7 +84,8 @@ Le dépôt contient un `render.yaml` (« Blueprint ») qui décrit le service.
 | `INITIAL_ADMIN_PASSWORD` | mot de passe provisoire du premier administrateur : 12 caractères au moins, avec lettres, chiffres et symboles |
 | `INITIAL_ADMIN_NOM` / `INITIAL_ADMIN_PRENOM` | nom et prénom du premier administrateur |
 
-`APP_KEY` est générée par Render. `APP_NAME`, `MAIL_FROM_NAME` et `AWS_BUCKET` sont déjà remplies.
+`APP_KEY` est générée par Render. `APP_NAME`, `MAIL_FROM_NAME`, `AWS_BUCKET`, `DB_CONNECTION=pgsql` et les
+pilotes de session, de cache et de file d'attente (`database`) sont déjà remplis.
 L'adresse publique (`https://epotracer.onrender.com`, ou une variante si ce nom est pris) est détectée
 automatiquement.
 
@@ -134,6 +135,8 @@ Chaque `git push` sur `main` redéploie automatiquement :
 | --- | --- |
 | Première page très lente | Réveil du service (environ 1 minute). Vérifiez le moniteur UptimeRobot. |
 | `APP_KEY manquante` dans les logs | La variable `APP_KEY` a été supprimée : recréez-la avec **Generate**. |
+| `near "OR": syntax error (Connection: sqlite…)` | L'application n'utilisait pas PostgreSQL (déploiement antérieur au correctif). `DB_CONNECTION=pgsql` est désormais fixé dans l'image et dans `render.yaml` ; redéployez. |
+| `Base de données non configurée` au démarrage | `DATABASE_URL` est vide : collez la chaîne de connexion directe Neon. |
 | Erreur de connexion à la base | `DATABASE_URL` incomplète, ou chaîne « pooled » : reprenez la chaîne directe se terminant par `?sslmode=require`. |
 | « Clé API refusée » au test d'e-mail | Mauvaise `BREVO_API_KEY` (clé SMTP au lieu de la clé API), ou adresses IP inconnues bloquées dans Brevo. |
 | « Expéditeur refusé » | `MAIL_FROM_ADDRESS` n'est pas vérifiée dans Brevo. |

@@ -17,3 +17,4 @@ api/storage/framework/views/*
 api/bootstrap/cache/*.php
 **/.phpunit.cache
 **/.DS_Store
+api/database/*.sqlite
