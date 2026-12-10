@@ -158,6 +158,11 @@ Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes
 
 ## Envoi des e-mails avec Brevo (SMTP)
 
+> **Hébergeur qui bloque le SMTP (Render gratuit) :** utilisez l'API HTTPS de Brevo avec
+> `MAIL_MAILER=brevo` et `BREVO_API_KEY` (Brevo > SMTP & API > API keys). Les gabarits et la file
+> d'attente restent les mêmes. Le logo est alors chargé depuis `APP_URL/courriels/logo.jpeg`.
+> Voir [docs/DEPLOIEMENT_RENDER.md](../docs/DEPLOIEMENT_RENDER.md).
+
 EPOTracer envoie ses e-mails par le relais SMTP de Brevo. Aucun identifiant n'est écrit dans le code :
 tout se règle dans `api/.env`, qui n'est jamais commité.
 

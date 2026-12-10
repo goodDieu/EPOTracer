@@ -53,6 +53,12 @@ cd api && php artisan test && vendor/bin/pint --test && vendor/bin/phpstan analy
 cd spa && npm test && npm run lint && npm run build
 ```
 
+## Déploiement
+
+Le déploiement gratuit (Render, Neon, Supabase Storage, Brevo) est décrit pas à pas dans
+[docs/DEPLOIEMENT_RENDER.md](docs/DEPLOIEMENT_RENDER.md). Le `Dockerfile` et le `render.yaml` sont à la
+racine.
+
 ## Secrets
 
 Aucun secret n'est versionné : seuls les fichiers `.env.example` le sont. Les mots de passe, clés et
