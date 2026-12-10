@@ -1,0 +1,104 @@
+{
+  "connexion": {
+    "titre": "Connexion",
+    "sousTitre": "Accédez à votre espace EPOTracer.",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "prenom.nom@exemple.bf",
+    "motDePasse": "Mot de passe",
+    "oublie": "Mot de passe oublié ?",
+    "action": "Se connecter",
+    "pasDeCompte": "Pas encore de compte ?",
+    "inscriptionEtudiant": "Je suis étudiant",
+    "inscriptionEntreprise": "Je représente une entreprise"
+  },
+  "oublie": {
+    "titre": "Mot de passe oublié",
+    "sousTitre": "Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "action": "Envoyer le lien",
+    "envoye": "Si un compte correspond à cette adresse, un lien de réinitialisation vient d'être envoyé. Pensez à vérifier vos courriers indésirables.",
+    "retourConnexion": "Retour à la connexion"
+  },
+  "reinitialiser": {
+    "titre": "Nouveau mot de passe",
+    "sousTitre": "Choisissez un mot de passe robuste que vous n'utilisez nulle part ailleurs.",
+    "action": "Enregistrer le mot de passe",
+    "succes": "Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.",
+    "lienIncomplet": "Ce lien est incomplet. Faites une nouvelle demande de réinitialisation."
+  },
+  "changer": {
+    "titre": "Changer votre mot de passe",
+    "sousTitre": "Pour sécuriser votre compte, choisissez un nouveau mot de passe avant de continuer.",
+    "actuel": "Mot de passe actuel",
+    "action": "Changer le mot de passe",
+    "succes": "Votre mot de passe a été modifié."
+  },
+  "emailConfirme": {
+    "titreActif": "Compte activé",
+    "texteActif": "Votre adresse e-mail est confirmée et votre compte est actif. Vous pouvez vous connecter.",
+    "titreAttente": "Adresse confirmée",
+    "texteAttente": "Merci ! Votre compte attend maintenant son activation par l'administration. Vous recevrez un e-mail dès qu'il sera actif.",
+    "titreInvalide": "Lien invalide ou expiré",
+    "texteInvalide": "Ce lien de confirmation n'est plus valable. Saisissez votre adresse pour en recevoir un nouveau.",
+    "renvoyer": "Recevoir un nouveau lien",
+    "renvoye": "Si un compte non confirmé correspond à cette adresse, un nouveau lien vient d'être envoyé.",
+    "allerConnexion": "Aller à la page de connexion"
+  },
+  "champs": {
+    "nouveau": "Nouveau mot de passe",
+    "confirmation": "Confirmation du mot de passe",
+    "regles": "12 caractères minimum, avec des lettres, des chiffres et des symboles."
+  },
+  "validation": {
+    "emailRequis": "Saisissez votre adresse e-mail.",
+    "emailInvalide": "Saisissez une adresse e-mail valide.",
+    "motDePasseRequis": "Saisissez votre mot de passe.",
+    "longueur": "Le mot de passe doit contenir au moins 12 caractères.",
+    "lettres": "Le mot de passe doit contenir au moins une lettre.",
+    "chiffres": "Le mot de passe doit contenir au moins un chiffre.",
+    "symboles": "Le mot de passe doit contenir au moins un symbole.",
+    "confirmation": "Les deux mots de passe ne correspondent pas.",
+    "different": "Le nouveau mot de passe doit être différent de l'actuel.",
+    "ine": "L'INE ne contient que des lettres et des chiffres (6 à 30 caractères).",
+    "requis": "Ce champ est obligatoire.",
+    "url": "Saisissez une adresse commençant par http:// ou https://."
+  },
+  "erreurs": {
+    "IDENTIFIANTS_INVALIDES": "Adresse e-mail ou mot de passe incorrect.",
+    "COMPTE_NON_CONFIRME": "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le lien reçu par e-mail.",
+    "COMPTE_EN_ATTENTE_ACTIVATION": "Votre compte attend son activation par l'administration. Vous serez prévenu par e-mail.",
+    "COMPTE_DESACTIVE": "Ce compte est désactivé. Contactez l'administration.",
+    "COMPTE_VERROUILLE": "Trop de tentatives échouées : votre compte est verrouillé pendant quelques minutes.",
+    "TROP_DE_TENTATIVES": "Trop de tentatives. Patientez une minute avant de réessayer.",
+    "JETON_INVALIDE": "Ce lien de réinitialisation est invalide ou a expiré. Faites une nouvelle demande.",
+    "MOT_DE_PASSE_PAR_DEFAUT_EXPIRE": "Votre mot de passe provisoire a expiré. Demandez à l'administration de vous renvoyer une invitation."
+  },
+  "renvoyerConfirmation": "Renvoyer le lien de confirmation",
+  "inscription": {
+    "titre": "Créer mon compte étudiant",
+    "sousTitre": "Utilisez l'adresse e-mail et l'INE communiqués à la scolarité : votre compte sera activé automatiquement.",
+    "ine": "INE",
+    "ineAide": "Identifiant national de l'étudiant, par exemple N01234520231.",
+    "prenom": "Prénom",
+    "nom": "Nom",
+    "telephone": "Téléphone (facultatif)",
+    "action": "Créer mon compte",
+    "succesTitre": "Vérifiez votre boîte e-mail",
+    "succes": "Un lien de confirmation valable 24 heures vient d'être envoyé à {{email}}. Cliquez dessus pour activer votre compte.",
+    "dejaCompte": "Déjà un compte ? Se connecter"
+  },
+  "entreprise": {
+    "titre": "Demander un compte partenaire",
+    "sousTitre": "Pour proposer des sujets et suivre les projets des étudiants. Le département choisi étudiera votre demande.",
+    "sectionVous": "Vous",
+    "sectionEntreprise": "Votre entreprise",
+    "poste": "Poste (facultatif)",
+    "raisonSociale": "Raison sociale",
+    "secteur": "Secteur d'activité (facultatif)",
+    "ville": "Ville (facultatif)",
+    "siteWeb": "Site web (facultatif)",
+    "departement": "Département concerné",
+    "action": "Envoyer la demande",
+    "succesTitre": "Demande enregistrée",
+    "succes": "Confirmez votre adresse en cliquant sur le lien envoyé à {{email}}. Le département étudiera ensuite votre demande ; vous serez prévenu par e-mail."
+  }
+}

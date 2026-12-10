@@ -1,0 +1,53 @@
+{
+  "appName": "EPOTracer",
+  "chargement": "Chargement…",
+  "fermer": "Fermer",
+  "annuler": "Annuler",
+  "valider": "Valider",
+  "retour": "Retour",
+  "erreurInattendue": "Une erreur inattendue est survenue. Réessayez dans un instant.",
+  "theme": {
+    "clair": "Passer au thème clair",
+    "sombre": "Passer au thème sombre"
+  },
+  "motDePasse": {
+    "afficher": "Afficher le mot de passe",
+    "masquer": "Masquer le mot de passe"
+  },
+  "navigation": {
+    "principale": "Navigation principale",
+    "ouvrirMenu": "Ouvrir le menu",
+    "fermerMenu": "Fermer le menu",
+    "tableauDeBord": "Tableau de bord",
+    "monEquipe": "Mes équipes",
+    "sujets": "Sujets",
+    "projetsAnterieurs": "Projets antérieurs",
+    "mesIdees": "Mes idées",
+    "reunions": "Réunions et comptes rendus",
+    "mesSujets": "Mes sujets",
+    "sujetsDepartement": "Sujets du département",
+    "equipesEncadrees": "Équipes encadrées",
+    "utilisateurs": "Utilisateurs",
+    "etablissement": "Établissement",
+    "listeEtudiants": "Liste des étudiants",
+    "journalAudit": "Journal d'audit",
+    "parametres": "Paramètres",
+    "listesAchat": "Listes d'achat",
+    "depenses": "Dépenses",
+    "inventaire": "Inventaire",
+    "prets": "Prêts de matériel",
+    "propositions": "Propositions de sujets",
+    "projetsSuivis": "Projets suivis",
+    "monProfil": "Mon profil",
+    "deconnexion": "Se déconnecter"
+  },
+  "bientot": {
+    "titre": "Bientôt disponible",
+    "description": "Cette rubrique arrive dans une prochaine version d'EPOTracer."
+  },
+  "introuvable": {
+    "titre": "Page introuvable",
+    "description": "La page demandée n'existe pas ou a été déplacée.",
+    "action": "Revenir au tableau de bord"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "bonjour": "Bonjour, {{prenom}}",
+  "intro": "Voici l'essentiel de votre activité sur EPOTracer.",
+  "bientot": "Disponible prochainement",
+  "derniereConnexion": "Dernière connexion : {{date}}",
+  "cartes": {
+    "etatProjets": "État des projets",
+    "tauxReemploi": "Taux de réemploi",
+    "depenseReelle": "Dépense réelle",
+    "rencontres": "Rencontres",
+    "activiteRecente": "Activité récente",
+    "prochainesEcheances": "Prochaines échéances",
+    "comptes": "Comptes utilisateurs",
+    "comptesEnAttente": "Comptes en attente d'activation",
+    "listeEtudiants": "Liste des étudiants de l'établissement",
+    "journalAudit": "Derniers événements du journal",
+    "listesAchat": "Listes d'achat à traiter",
+    "budget": "Budget engagé",
+    "inventaire": "Matériel en stock",
+    "pretsEnCours": "Prêts en cours",
+    "propositions": "Sujets proposés",
+    "projetsSuivis": "Projets suivis"
+  },
+  "vide": {
+    "activite": "Aucune activité récente pour le moment.",
+    "echeances": "Aucune échéance à venir."
+  }
+}
