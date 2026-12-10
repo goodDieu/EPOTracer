@@ -90,3 +90,9 @@ export const NIVEAUX = [
   { value: 'MASTER_1', label: 'Master 1' },
   { value: 'MASTER_2', label: 'Master 2' },
 ]
+
+/** Sujets et projets publiés proches, avec la raison du rapprochement. */
+export interface Similaires {
+  sujets: { id: string; titre: string; statut: { code: string; libelle: string }; departement: string | null; raisons: string[] }[]
+  projets: { id: string; titre: string; annee: string | null; raisons: string[] }[]
+}

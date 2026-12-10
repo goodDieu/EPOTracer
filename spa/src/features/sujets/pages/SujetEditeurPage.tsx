@@ -13,6 +13,7 @@ import { FichePreview } from '../components/FichePreview'
 import { ListeDynamique } from '../components/ListeDynamique'
 import { erreursFiche, type ErreursFiche } from '../schema'
 import { NIVEAUX, type Sujet, type ValeursFiche } from '../types'
+import { SuggestionsSimilaires } from '../components/ProjetsSimilaires'
 
 const VIDE: ValeursFiche = {
   titre: '',
@@ -422,6 +423,7 @@ function Editeur({ sujet: initial, source }: { sujet: Sujet | null; source: stri
               {!complete ? <p className="text-xs text-fg-subtle">Complétez toutes les rubriques pour prévisualiser la fiche.</p> : null}
             </CardBody>
           </Card>
+          <SuggestionsSimilaires texte={{ titre: valeurs.titre, description: valeurs.description, mots_cles: valeurs.mots_cles, ...(sujet ? { exclure: sujet.id } : {}) }} />
         </aside>
       </div>
 

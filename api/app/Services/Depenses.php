@@ -145,6 +145,6 @@ class Depenses
     /** Projets publiés dans la base de connaissances (documentés pour les promotions suivantes). */
     public function projetsDocumentes(): int
     {
-        return DB::table('projets')->whereNotNull('publie_le')->count();
+        return DB::table('projets')->where('statut', 'CLOTURE')->where('publie_base_connaissances', true)->count();
     }
 }

@@ -109,6 +109,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Sujets : fiche au format officiel, évaluation par le département, choix par les équipes.
         Route::get('sujets', [SujetController::class, 'index'])->name('sujets.index');
+        Route::get('sujets/similaires', [SujetController::class, 'similaires'])->middleware('throttle:60,1')->name('sujets.similaires');
+        Route::get('sujets/{sujet}/similaires', [SujetController::class, 'similairesDuSujet'])->whereUuid('sujet')->name('sujets.similaires.sujet');
         Route::post('sujets', [SujetController::class, 'store'])->name('sujets.store');
         Route::get('sujets/{sujet}', [SujetController::class, 'show'])->whereUuid('sujet')->name('sujets.show');
         Route::patch('sujets/{sujet}', [SujetController::class, 'update'])->whereUuid('sujet')->name('sujets.update');

@@ -202,3 +202,14 @@ ESLint, TypeScript et build OK ; E2E 12 tests (5 parcours, 7 audits d'accessibil
 | Composants les plus empruntés | Modèles classés par nombre de remises à des projets (5 premiers). |
 
 Visibles sur le tableau de bord de l'administration ; économies également sur ceux du CSAF et du laboratoire.
+
+### Suggestion de projets similaires
+
+- Pendant la rédaction d'un sujet (titre, description, mots clés), après une courte pause de frappe, EPOTracer
+  affiche les **sujets proches** et les **projets déjà réalisés et publiés**, avec la raison du rapprochement
+  (mots clés communs, titre proche, contenu proche). La fiche d'un sujet affiche aussi ses « Projets similaires ».
+- Recherche PostgreSQL : plein texte français sans accents (`unaccent`) et similarité des titres par trigrammes
+  (`pg_trgm`), avec index GIN (migration `2026_12_10_000008`). Les deux extensions sont créées par la migration
+  (le propriétaire de la base y a droit, en local comme sur Neon).
+- Portée : le département de l'utilisateur (tous pour l'administration). Les brouillons ne sont jamais proposés.
+  Une entreprise voit les sujets ouverts aux équipes, pas les projets des départements.

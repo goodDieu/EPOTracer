@@ -1,6 +1,6 @@
 import { api, requete, telecharger } from '@/lib/api'
 import type { Page } from '@/lib/types'
-import type { EvenementHistorique, Projet, Sujet, ValeursFiche } from './types'
+import type { EvenementHistorique, Projet, Similaires, Sujet, ValeursFiche } from './types'
 
 interface Donnee<T> {
   data: T
@@ -15,6 +15,13 @@ export const sujetsApi = {
   enregistrer: async (id: string, valeurs: Partial<ValeursFiche>) => (await api.patch<Donnee<Sujet>>(`/sujets/${id}`, valeurs)).data,
   soumettre: (id: string) => api.post<Donnee<Sujet> & { message?: string }>(`/sujets/${id}/soumettre`),
   retirer: (id: string) => api.delete<Donnee<Sujet> | null>(`/sujets/${id}`),
+  similaires: async (texte: { titre: string; description?: string; mots_cles?: string[]; exclure?: string }) => {
+    const p = new URLSearchParams({ titre: texte.titre, description: (texte.description ?? '').slice(0, 1000) })
+    if (texte.exclure) p.set('exclure', texte.exclure)
+    for (const m of texte.mots_cles ?? []) if (m.trim()) p.append('mots_cles[]', m.trim())
+    return (await api.get<Donnee<Similaires>>(`/sujets/similaires?${p.toString()}`)).data
+  },
+  similairesDuSujet: async (id: string) => (await api.get<Donnee<Similaires>>(`/sujets/${id}/similaires`)).data,
   historique: async (id: string) => (await api.get<Donnee<EvenementHistorique[]>>(`/sujets/${id}/historique`)).data,
   exporter: (id: string, format: 'pdf' | 'docx', nom: string) => telecharger(`/sujets/${id}/export/${format}`, `${nom}.${format}`),
   choisir: (id: string) => api.post<{ message: string }>(`/sujets/${id}/choisir`),

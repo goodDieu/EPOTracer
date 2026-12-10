@@ -135,4 +135,36 @@ describe('Fiche de projet', () => {
     expect(screen.getByText(': à compléter', { selector: 'li span.sr-only', exact: false })).toBeInTheDocument()
     expect(screen.getByText('Bibliographies', { selector: 'li span' })).toBeInTheDocument()
   })
+
+  it('signale les projets similaires pendant la saisie du titre', async () => {
+    const user = userEvent.setup()
+    const appels = simulerApi((url) => {
+      if (url.endsWith('/me')) return { status: 200, body: { data: enseignant } }
+      if (url.includes('/sujets/similaires')) {
+        return {
+          status: 200,
+          body: {
+            data: {
+              sujets: [{ id: 's-2', titre: 'Station météo connectée', statut: { code: 'DISPONIBLE', libelle: 'Disponible' }, departement: 'Génie Informatique', raisons: ['Titre proche'] }],
+              projets: [{ id: 'p-1', titre: 'Station météorologique solaire', annee: '2024-2025', raisons: ['Mots clés communs : météo'] }],
+            },
+          },
+        }
+      }
+      return { status: 200, body: { data: [] } }
+    })
+    rendreApplication('/sujets/nouveau')
+
+    expect(await screen.findByText(/Saisissez le titre ou les mots clés/)).toBeInTheDocument()
+    await user.type(await screen.findByLabelText('Titre du projet'), 'Station meteo')
+
+    expect(await screen.findByRole('link', { name: 'Station météorologique solaire' }, { timeout: 3000 })).toHaveAttribute('href', '/projets/p-1')
+    expect(screen.getByText('Année 2024-2025 · Mots clés communs : météo')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Station météo connectée' })).toHaveAttribute('href', '/sujets/s-2')
+    // Une seule requête après la pause de frappe, pas une par touche.
+    const recherches = appels.filter((a) => a.url.includes('/sujets/similaires'))
+    expect(recherches.length).toBeLessThanOrEqual(2)
+    expect(recherches.at(-1)?.url).toContain('titre=Station+meteo')
+  })
 })
+

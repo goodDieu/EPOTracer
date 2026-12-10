@@ -13,6 +13,7 @@ import { FichePreview } from '../components/FichePreview'
 import { HistoriqueTimeline } from '../components/HistoriqueTimeline'
 import { TON_STATUT } from '../statut'
 import type { Sujet } from '../types'
+import { ProjetsSimilairesDuSujet } from '../components/ProjetsSimilaires'
 
 /** Fiche d'un sujet (rendue comme le modèle), son encadrement, son historique et les actions permises. */
 export function SujetDetailPage() {
@@ -350,6 +351,8 @@ function Detail({ sujet }: { sujet: Sujet }) {
               <HistoriqueTimeline sujetId={sujet.id} />
             </CardBody>
           </Card>
+
+          <ProjetsSimilairesDuSujet sujetId={sujet.id} />
         </div>
       </div>
 

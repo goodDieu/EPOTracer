@@ -19,6 +19,7 @@ use App\Models\Sujet;
 use App\Models\Utilisateur;
 use App\Services\Fiches\FicheProjet;
 use App\Services\Fiches\HistoriqueSujet;
+use App\Services\ProjetsSimilaires;
 use App\Support\Listes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -91,6 +92,40 @@ class SujetController extends Controller
         }
 
         return SujetResource::collection(Listes::trier($requete, $request, ['titre', 'updated_at', 'soumis_le'], '-updated_at')->paginate(Listes::parPage($request)));
+    }
+
+    /** Sujets et projets publiés proches du texte saisi (pendant la rédaction d'un sujet). */
+    public function similaires(Request $request, ProjetsSimilaires $similaires): JsonResponse
+    {
+        $donnees = $request->validate([
+            'titre' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'mots_cles' => ['nullable', 'array', 'max:20'],
+            'mots_cles.*' => ['string', 'max:60'],
+            'exclure' => ['nullable', 'uuid'],
+        ]);
+
+        return response()->json(['data' => $similaires->rechercher(
+            $this->utilisateur($request),
+            (string) ($donnees['titre'] ?? ''),
+            $donnees['description'] ?? null,
+            array_values(array_map('strval', $donnees['mots_cles'] ?? [])),
+            $donnees['exclure'] ?? null,
+        )]);
+    }
+
+    /** « Projets similaires » sur la fiche d'un sujet. */
+    public function similairesDuSujet(Request $request, Sujet $sujet, ProjetsSimilaires $similaires): JsonResponse
+    {
+        Gate::authorize('view', $sujet);
+
+        return response()->json(['data' => $similaires->rechercher(
+            $this->utilisateur($request),
+            $sujet->titre,
+            $sujet->description,
+            array_map('strval', (array) ($sujet->mots_cles ?? [])),
+            $sujet->id,
+        )]);
     }
 
     public function store(SujetRequest $request): JsonResponse
