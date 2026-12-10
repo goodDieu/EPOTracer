@@ -138,7 +138,7 @@ function GrilleModal({ grille, onClose }: { grille: Grille | null; onClose: () =
       <div className="flex flex-col gap-4">
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
         <Input
-          placeholder="ex. Grille entreprise — PFA"
+          placeholder="ex. Grille entreprise PFA"
           id="grille-intitule"
           label="Intitulé"
           value={intitule}

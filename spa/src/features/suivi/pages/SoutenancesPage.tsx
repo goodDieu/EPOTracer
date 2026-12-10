@@ -28,7 +28,7 @@ export default function SoutenancesPage() {
   const planifies = new Set((soutenances.data?.data ?? []).filter((s) => s.statut.code !== 'ANNULEE').map((s) => s.projet.id))
   const aSoutenir = (projets.data?.data ?? [])
     .filter((p) => !['SOUTENU', 'CLOTURE', 'ABANDONNE'].includes(p.statut.code) && !planifies.has(p.id))
-    .map((p) => ({ id: p.id, libelle: `${p.titre} — ${p.equipe.nom}` }))
+    .map((p) => ({ id: p.id, libelle: `${p.titre} (${p.equipe.nom})` }))
   const liste = soutenances.data?.data ?? []
 
   return (

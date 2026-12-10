@@ -58,7 +58,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
       <Modal
         open
         size="xl"
-        title={`Liste de ${liste.projet.equipe} — ${liste.projet.titre}`}
+        title={`Liste de ${liste.projet.equipe} : ${liste.projet.titre}`}
         onClose={onClose}
         footer={
           liste.permissions.transmettre ? (
@@ -100,7 +100,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
     <Modal
       open
       size="xl"
-      title={`Traiter la liste de ${liste.projet.equipe} — ${liste.projet.titre}`}
+      title={`Traiter la liste de ${liste.projet.equipe} : ${liste.projet.titre}`}
       onClose={onClose}
       footer={
         <>
@@ -164,7 +164,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
                           type="number"
                           min={0}
                           max={l.quantite_demandee}
-                          label={`Quantité accordée — ${l.designation}`}
+                          label={`Quantité accordée (${l.designation})`}
                           value={accordees[l.id] ?? ''}
                           onChange={(e) => {
                             setAccordees((a) => ({ ...a, [l.id]: e.target.value }))

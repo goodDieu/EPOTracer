@@ -10,7 +10,7 @@ Route::get('/', fn () => response()->json(['application' => config('app.name'), 
 if (app()->environment('local')) {
     Route::get('/dev/courriels', function () {
         $liens = collect(Apercus::tous())
-            ->map(fn (array $a, string $cle) => '<li><a href="/dev/courriels/'.$cle.'">'.e($a['titre']).'</a> — <code>'.e((string) $a['message']->subject).'</code></li>')
+            ->map(fn (array $a, string $cle) => '<li><a href="/dev/courriels/'.$cle.'">'.e($a['titre']).'</a> : <code>'.e((string) $a['message']->subject).'</code></li>')
             ->implode('');
 
         return response('<!doctype html><meta charset="utf-8"><title>Aperçus des e-mails</title><body style="font-family:system-ui;max-width:760px;margin:40px auto;line-height:1.7"><h1>Aperçus des e-mails EPOTracer</h1><ul>'.$liens.'</ul></body>');

@@ -9,6 +9,7 @@ use App\Models\ChefDepartement;
 use App\Models\Departement;
 use App\Models\Utilisateur;
 use App\Services\JournalAuditService;
+use App\Support\LibellesAudit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -51,7 +52,7 @@ class DesignerChefDepartement
             ]);
 
             $this->journal->enregistrer(ActionAudit::DesignationChefDepartement, $acteur, $departement,
-                avant: ['chef' => $avant ?? '—'], apres: ['chef' => $enseignant->nom_complet, 'date_debut' => $debut->toDateString()]);
+                avant: ['chef' => $avant ?? LibellesAudit::AUCUN], apres: ['chef' => $enseignant->nom_complet, 'date_debut' => $debut->toDateString()]);
 
             return $chef;
         });

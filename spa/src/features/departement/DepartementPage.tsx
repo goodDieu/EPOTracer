@@ -7,6 +7,7 @@ import type { Classe, Departement, Filiere } from '@/features/admin/types'
 import { messageErreur } from '@/features/auth/errors'
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/types'
+import { NON_RENSEIGNE } from '@/lib/format'
 
 /** Ressource du département du chef : la liste complète tient sur une page. */
 function ressourceChef<T>(chemin: string): ApiCrud<T> {
@@ -91,7 +92,7 @@ export default function DepartementPage() {
             ]}
             colonnes={[
               { cle: 'nom', titre: 'Classe', rendu: (c) => <span className="font-medium">{c.nom}</span> },
-              { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">—</span> },
+              { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span> },
             ]}
           />
         ) : null}

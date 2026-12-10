@@ -27,6 +27,7 @@ use App\Models\VersionSujet;
 use App\Notifications\SujetNotification;
 use App\Services\Echeances;
 use App\Services\JournalAuditService;
+use App\Support\LibellesAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -352,7 +353,7 @@ class GestionSujets
             Encadrement::where('sujet_id', $sujet->id)->where(fn ($q) => $q->where('role', $role)->orWhere('enseignant_id', $enseignant->id))->delete();
             $encadrement = Encadrement::create(['sujet_id' => $sujet->id, 'enseignant_id' => $enseignant->id, 'role' => $role]);
             $this->journal->enregistrer(ActionAudit::DesignationEncadrant, $chef, $sujet,
-                avant: [$role->libelle() => $avant?->enseignant->nom_complet ?? '—'], apres: [$role->libelle() => $enseignant->nom_complet]);
+                avant: [$role->libelle() => $avant?->enseignant->nom_complet ?? LibellesAudit::AUCUN], apres: [$role->libelle() => $enseignant->nom_complet]);
             $enseignant->notify(new SujetNotification($sujet, 'Vous encadrez un sujet', 'Vous êtes '.mb_strtolower($role->libelle()).' de « '.$sujet->titre.' ».', '/equipes-encadrees'));
 
             return $encadrement;

@@ -28,7 +28,7 @@ import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil, Utilisateur } from '@/features/auth/types'
 import { equipesApi } from '@/features/equipes/api'
 import type { TableauDeBordPersonnel } from '@/features/equipes/types'
-import { formatDate, formatDateHeure, formatFcfa } from '@/lib/format'
+import { formatDate, formatDateHeure, formatFcfa, NON_RENSEIGNE } from '@/lib/format'
 
 const AdminDashboardPage = lazy(async () => ({ default: (await import('@/features/admin/pages/AdminDashboardPage')).AdminDashboardPage }))
 
@@ -46,7 +46,7 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
   const taux = donnees?.taux_reemploi
   const reemploi = (detail: string): Carte => ({
     label: 'Taux de réemploi',
-    valeur: taux === null || taux === undefined ? '—' : `${String(taux).replace('.', ',')} %`,
+    valeur: taux === null || taux === undefined ? NON_RENSEIGNE : `${String(taux).replace('.', ',')} %`,
     detail,
     icone: <Recycle aria-hidden className="size-5" />,
     ton: 'info',
@@ -60,11 +60,11 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
     ...(lien ? { lien } : {}),
   })
   const metier = donnees?.cartes_metier ?? {}
-  const compte = (n: number | undefined) => (n === undefined ? '—' : String(n))
+  const compte = (n: number | undefined) => (n === undefined ? NON_RENSEIGNE : String(n))
   const r = donnees?.rencontres
   const rencontres: Carte = {
     label: 'Rencontres',
-    valeur: r ? `${r.a_venir} à venir` : '—',
+    valeur: r ? `${r.a_venir} à venir` : NON_RENSEIGNE,
     detail: r ? `${r.passees} tenue${r.passees > 1 ? 's' : ''}${r.prochaine ? ` · prochaine le ${formatDateHeure(r.prochaine)}` : ''}` : 'Réunions et comptes rendus',
     icone: <CalendarCheck aria-hidden className="size-5" />,
     lien: '/reunions',

@@ -1,4 +1,4 @@
-# Captures d'écran — identité visuelle
+# Captures d'écran : identité visuelle
 
 Captures prises le 9 décembre 2026 avec le jeu de démonstration, en 1366 × 820 (comptes administrateur, étudiant et chef de département).
 
@@ -22,7 +22,7 @@ Autres captures :
 - `v2-connexion-mobile.png`, `v2-etudiant-equipes-mobile.png` : téléphone (390 px).
 `v1-reference-connexion-light.png` : page de connexion de la v1, pour comparaison.
 
-Phase 5 — suivi de projet :
+Phase 5 : suivi de projet :
 
 - `v2-etudiant-tableau-de-bord-suivi-light.png` : cartes Rencontres et Prochaines échéances alimentées.
 - `v2-etudiant-reunions-light.png`, `v2-etudiant-reunions-passees-light.png` : réunions de l'étudiante.
@@ -30,21 +30,21 @@ Phase 5 — suivi de projet :
 - `v2-enseignant-examen-compte-rendu-light.png`, `v2-enseignant-reunions-light.png` : encadrante.
 - `v2-chef-echeances-light.png`, `v2-chef-soutenances-light.png`, `v2-chef-signalements-light.png`, `v2-chef-tableau-de-bord-light.png` : chef de département.
 
-Phase 6 — achats et laboratoire :
+Phase 6 : achats et laboratoire :
 
 - `v2-etudiant-listes-achat-light.png`, `v2-etudiant-materiel-light.png` : budget, liste d'achat, stock et réservations.
 - `v2-csaf-tableau-de-bord-light.png`, `v2-csaf-file-listes-light.png`, `v2-csaf-decision-liste-light.png`, `v2-csaf-budgets-light.png` : CSAF.
 - `v2-labo-tableau-de-bord-light.png`, `v2-labo-inventaire-light.png`, `v2-labo-catalogue-light.png`, `v2-labo-approvisionnements-light.png`, `v2-labo-bon-remise-light.png` : laboratoire.
 - `v2-chef-depenses-departement-light.png` : dépenses du département.
 
-Phase 7 — entreprises, tableaux de bord, exports :
+Phase 7 : entreprises, tableaux de bord, exports :
 
 - `v2-entreprise-tableau-de-bord-light.png`, `v2-entreprise-projets-suivis-light.png`, `v2-entreprise-projets-disponibles-light.png` : entreprise.
 - `v2-chef-parrainages-light.png` : décisions de parrainage.
 - `v2-admin-tableau-de-bord-projets-light.png`, `v2-admin-grilles-light.png` : administration.
 - `v2-rapports-exports-light.png`, `v2-export-pdf-apercu.png` : rapports et export PDF à l'en-tête de l'établissement.
 
-Phase 8 — finitions (thème sombre et téléphone, 390 px, après les parcours de bout en bout) :
+Phase 8 : finitions (thème sombre et téléphone, 390 px, après les parcours de bout en bout) :
 
 - `v2-etudiant-tableau-de-bord-dark.png`, `v2-etudiant-materiel-dark.png`, `v2-projet-documents-dark.png` : étudiante, thème sombre.
 - `v2-csaf-budgets-dark.png`, `v2-labo-inventaire-dark.png` : CSAF et laboratoire, thème sombre.

@@ -213,7 +213,7 @@ export function AppShell() {
 
         <div
           className={cn('flex items-center gap-2 border-t border-border pt-3 text-xs text-fg-subtle', compact ? 'justify-center' : 'px-2')}
-          title={compact ? `Année ${etablissement.data?.annee_ouverte ?? '—'}` : undefined}
+          title={compact ? `Année ${etablissement.data?.annee_ouverte ?? 'non ouverte'}` : undefined}
         >
           <CalendarRange aria-hidden className="size-4 shrink-0" />
           {compact ? null : (

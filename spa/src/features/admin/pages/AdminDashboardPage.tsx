@@ -80,7 +80,7 @@ export function AdminDashboardPage() {
         <StatCard
           label="Dépense réelle"
           valeur={formatFcfa(t.projets.depense_reelle)}
-          detail={`Réemploi du matériel : ${t.projets.taux_reemploi === null ? '—' : `${String(t.projets.taux_reemploi).replace('.', ',')} %`}`}
+          detail={`Réemploi du matériel : ${t.projets.taux_reemploi === null ? 'non calculé' : `${String(t.projets.taux_reemploi).replace('.', ',')} %`}`}
           icone={<Wallet aria-hidden className="size-5" />}
           ton="warning"
           lien="/exports"

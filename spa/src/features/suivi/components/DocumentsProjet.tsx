@@ -84,7 +84,7 @@ export function DocumentsProjet({
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-bold text-fg">{d.nom}</span>
                   <span className="text-xs text-fg-subtle">
-                    {formatTaille(d.taille)} · déposé par {d.depose_par ?? '—'} le {formatDateHeure(d.depose_le)}
+                    {formatTaille(d.taille)} · déposé par {d.depose_par ?? 'un auteur inconnu'} le {formatDateHeure(d.depose_le)}
                   </span>
                 </div>
                 <Badge tone={d.type.code === 'RAPPORT' ? 'primary' : 'neutral'}>{d.type.libelle}</Badge>
@@ -245,7 +245,7 @@ function DepotModal({ projetId, onClose, entreprise = false }: { projetId: strin
         <FileDropzone
           accept={ACCEPT_DOCUMENTS}
           label="Glissez le fichier ici ou cliquez pour le choisir"
-          hint={`PDF, Word, PowerPoint, Excel, OpenDocument, image, texte ou archive ZIP — ${TAILLE_MAX_MO} Mo au plus.`}
+          hint={`PDF, Word, PowerPoint, Excel, OpenDocument, image, texte ou archive ZIP, ${TAILLE_MAX_MO} Mo au plus.`}
           fichier={fichier}
           onFichier={setFichier}
         />

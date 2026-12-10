@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Archive, BookMarked, FolderTree, Pencil, Plus } from 'lucide-react'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, DataTable, Input, Modal, Pagination, SearchInput, Select, Textarea, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatFcfa } from '@/lib/format'
+import { formatFcfa, NON_RENSEIGNE } from '@/lib/format'
 import { stockApi } from '../../api'
 import type { Categorie, Modele } from '../../types'
 import { useStockMutation } from './useStockMutation'
@@ -23,7 +23,7 @@ export function OngletCatalogue() {
       rendu: (m) => (
         <span className="flex flex-col">
           <strong className="text-fg">{m.designation}</strong>
-          <span className="text-xs text-fg-subtle">{[m.reference, m.fabricant].filter(Boolean).join(' · ') || '—'}</span>
+          <span className="text-xs text-fg-subtle">{[m.reference, m.fabricant].filter(Boolean).join(' · ') || NON_RENSEIGNE}</span>
         </span>
       ),
     },

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Building, Building2, CalendarCheck, CalendarDays, CalendarX, Crown, FlaskConical, GraduationCap, Network, School, SlidersHorizontal, UsersRound } from 'lucide-react'
 import { Badge, IconButton, PageHeader, Select, Tabs, useToast, type Onglet } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatDate } from '@/lib/format'
+import { formatDate, NON_RENSEIGNE } from '@/lib/format'
 import { adminApi } from '../api'
 import { CrudSection, type ApiCrud } from '../components/CrudSection'
 import { DesignerChefModal } from '../components/DesignerChefModal'
@@ -197,7 +197,7 @@ function Classes() {
       colonnes={[
         { cle: 'nom', titre: 'Classe', rendu: (c) => <span className="font-medium">{c.nom}</span> },
         { cle: 'departement', titre: 'Département', rendu: (c) => c.departement.nom },
-        { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">—</span> },
+        { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span> },
       ]}
     />
   )

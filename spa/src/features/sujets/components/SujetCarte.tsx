@@ -39,7 +39,7 @@ export function SujetCarte({ sujet, actions, lien = `/sujets/${sujet.id}` }: { s
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-fg-subtle">
         <span className="flex items-center gap-1.5">
           <GraduationCap aria-hidden className="size-4" />
-          {sujet.encadrants.length ? sujet.encadrants.map((e) => `${e.role.libelle} · ${e.nom_complet}`).join(' — ') : 'Encadrant à désigner'}
+          {sujet.encadrants.length ? sujet.encadrants.map((e) => `${e.role.libelle} · ${e.nom_complet}`).join(', ') : 'Encadrant à désigner'}
         </span>
         <span>{sujet.equipe ? `Équipe · ${sujet.equipe.nom}` : `Mis à jour le ${formatDateCourte(sujet.modifie_le)}`}</span>
       </div>

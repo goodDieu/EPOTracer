@@ -4,7 +4,7 @@ import { ArrowRightLeft, ScanLine, Boxes, FileDown, FileUp, PackagePlus, Package
 import { Alert, Badge, Button, Card, ChargementPage, DataTable, FileDropzone, Input, Modal, Pagination, SearchInput, Select, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { MotifModal } from '@/features/suivi/components/MotifModal'
-import { formatDateHeure } from '@/lib/format'
+import { formatDateHeure, NON_RENSEIGNE } from '@/lib/format'
 import { stockApi } from '../../api'
 import { ORIGINES, TON_ETAT } from '../../statut'
 import type { Composant } from '../../types'
@@ -76,7 +76,7 @@ export function OngletComposants() {
         </span>
       ),
     },
-    { cle: 'emplacement', titre: 'Emplacement', rendu: (c) => c.emplacement?.nom ?? (c.proprietaire ? `Chez ${c.proprietaire}` : '—') },
+    { cle: 'emplacement', titre: 'Emplacement', rendu: (c) => c.emplacement?.nom ?? (c.proprietaire ? `Chez ${c.proprietaire}` : NON_RENSEIGNE) },
     { cle: 'origine', titre: 'Origine', rendu: (c) => `${c.origine.libelle} · ${c.propriete.libelle}` },
     { cle: 'etat', titre: 'État', rendu: (c) => <Badge tone={TON_ETAT[c.etat.code]}>{c.etat.libelle}</Badge> },
     {
@@ -258,7 +258,7 @@ export function OngletComposants() {
       ) : null}
       {action && (action.type === 'hors-service' || action.type === 'retirer') ? (
         <MotifModal
-          title={`${action.type === 'retirer' ? 'Retirer du stock' : 'Mettre hors service'} — ${action.composant.identifiant}`}
+          title={`${action.type === 'retirer' ? 'Retirer du stock' : 'Mettre hors service'} : ${action.composant.identifiant}`}
           label="Motif"
           confirmLabel={action.type === 'retirer' ? 'Retirer' : 'Mettre hors service'}
           loading={mutation.isPending}
@@ -479,10 +479,10 @@ function FicheComposantModal({ cible, onClose }: { cible: { id?: string; identif
             {(
               [
                 ['État', fiche.data.etat.libelle],
-                ['Emplacement', fiche.data.emplacement ? `${fiche.data.emplacement.laboratoire} · ${fiche.data.emplacement.nom}` : '—'],
+                ['Emplacement', fiche.data.emplacement ? `${fiche.data.emplacement.laboratoire} · ${fiche.data.emplacement.nom}` : NON_RENSEIGNE],
                 ['Catégorie', fiche.data.modele.categorie],
                 ['Origine', `${fiche.data.origine.libelle} · ${fiche.data.propriete.libelle}`],
-                ['Acquisition', fiche.data.date_acquisition ?? '—'],
+                ['Acquisition', fiche.data.date_acquisition ?? NON_RENSEIGNE],
                 ['Étiquette imprimée', `${fiche.data.impressions_etiquette} fois`],
               ] as const
             ).map(([t, v]) => (

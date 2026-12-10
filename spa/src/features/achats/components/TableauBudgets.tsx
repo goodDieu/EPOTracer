@@ -4,7 +4,7 @@ import { History, PiggyBank } from 'lucide-react'
 import { Link } from 'react-router'
 import { Alert, Badge, Button, DataTable, Input, Modal, Textarea, useToast, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatDateHeure, formatFcfa } from '@/lib/format'
+import { formatDateHeure, formatFcfa, NON_RENSEIGNE } from '@/lib/format'
 import { achatsApi } from '../api'
 import type { LigneBudget } from '../types'
 
@@ -33,7 +33,7 @@ export function TableauBudgets({ lignes, chargement, gerer }: { lignes: LigneBud
             {l.projet.titre}
           </Link>
         ) : (
-          '—'
+          NON_RENSEIGNE
         ),
     },
     { cle: 'budget', titre: 'Budget', className: 'text-right', rendu: (l) => formatFcfa(l.budget) },
@@ -179,7 +179,7 @@ function BudgetModal({ ligne, onClose }: { ligne: LigneBudget; onClose: () => vo
 function HistoriqueModal({ ligne, onClose }: { ligne: LigneBudget; onClose: () => void }) {
   const historique = useQuery({ queryKey: ['budgets', 'historique', ligne.equipe.id], queryFn: () => achatsApi.historiqueBudget(ligne.equipe.id) })
   return (
-    <Modal open title={`Historique du budget — ${ligne.equipe.nom}`} onClose={onClose}>
+    <Modal open title={`Historique du budget de ${ligne.equipe.nom}`} onClose={onClose}>
       {historique.data?.length ? (
         <ol className="flex flex-col gap-3">
           {historique.data.map((h, i) => (
@@ -189,7 +189,7 @@ function HistoriqueModal({ ligne, onClose }: { ligne: LigneBudget; onClose: () =
               </p>
               <p className="text-fg-muted">{h.motif}</p>
               <p className="text-xs text-fg-subtle">
-                {h.agent ?? '—'} · {formatDateHeure(h.date)}
+                {h.agent ?? 'Agent inconnu'} · {formatDateHeure(h.date)}
               </p>
             </li>
           ))}

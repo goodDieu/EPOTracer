@@ -199,7 +199,7 @@ export function MaterielProjet({ projet }: { projet: ProjetMateriel }) {
         />
       ) : motif && 'defaut' in motif ? (
         <MotifModal
-          title={`Signaler un défaut — ${motif.designation}`}
+          title={`Signaler un défaut sur ${motif.designation}`}
           label="Décrivez le problème"
           confirmLabel="Signaler au laboratoire"
           danger={false}

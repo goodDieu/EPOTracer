@@ -12,7 +12,7 @@ Pour vous connecter, utilisez votre adresse e-mail (issa@exemple.bf) et le mot d
 
 Se connecter: http://localhost:5173/connexion
 
-Le mot de passe provisoire est valable 7 jours, jusqu'au 16 décembre 2026. À la première connexion, vous choisirez votre propre mot de passe.
+Le mot de passe provisoire est valable 7 jours, jusqu'au 17 décembre 2026. À la première connexion, vous choisirez votre propre mot de passe.
 
 L'équipe EPOTracer
 

@@ -311,7 +311,7 @@ export function CompteRenduModal({ rencontre, onClose }: { rencontre: Rencontre;
     <Modal
       open
       size="lg"
-      title={`Compte rendu — ${rencontre.objet}`}
+      title={`Compte rendu : ${rencontre.objet}`}
       onClose={onClose}
       footer={
         <>
@@ -398,7 +398,7 @@ export function ExamenCompteRenduModal({ rencontre, onClose }: { rencontre: Renc
     <Modal
       open
       size="lg"
-      title={`Examiner le compte rendu — ${rencontre.objet}`}
+      title={`Examiner le compte rendu : ${rencontre.objet}`}
       onClose={onClose}
       footer={
         <>
@@ -427,7 +427,7 @@ export function ExamenCompteRenduModal({ rencontre, onClose }: { rencontre: Renc
     >
       <div className="flex flex-col gap-4">
         <p className="text-xs text-fg-subtle">
-          Version {cr.revision} rédigée par {cr.redacteur ?? '—'} · {formatDateHeure(cr.modifie_le)}
+          Version {cr.revision} rédigée par {cr.redacteur ?? 'un auteur inconnu'} · {formatDateHeure(cr.modifie_le)}
           {cr.etat_satisfaction ? ` · ${cr.etat_satisfaction.libelle}` : ''}
         </p>
         <dl className="flex flex-col gap-3">

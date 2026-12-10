@@ -4,7 +4,7 @@ import { Briefcase, CircleCheck, CircleX, Globe, Mail } from 'lucide-react'
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Modal, PageHeader, Pagination, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { api, requete } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, NON_RENSEIGNE } from '@/lib/format'
 
 interface Demande {
   id: string
@@ -119,7 +119,7 @@ export function DemandesEntreprisesPage() {
                 ) : null}
                 <div className="flex gap-2">
                   <dt className="text-fg-muted">Département :</dt>
-                  <dd className="text-fg">{d.departement?.nom ?? '—'}</dd>
+                  <dd className="text-fg">{d.departement?.nom ?? NON_RENSEIGNE}</dd>
                 </div>
                 <div className="flex gap-2">
                   <dt className="text-fg-muted">Demande du :</dt>

@@ -19,7 +19,7 @@ test('connexion accessible', async ({ page }) => {
 })
 
 for (const [email, chemins] of ECRANS) {
-  test(`écrans accessibles — ${email}`, async ({ browser }) => {
+  test(`écrans accessibles (${email})`, async ({ browser }) => {
     const page = await session(browser, email)
     const toutes: string[] = []
     for (const chemin of chemins) {

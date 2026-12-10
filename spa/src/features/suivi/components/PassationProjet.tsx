@@ -73,7 +73,7 @@ export function PassationProjet({ projet }: { projet: ProjetDetail }) {
             <div className="sm:col-span-2">
               <dt className="text-[0.8rem] font-bold text-info">Confirmation de l'encadrant</dt>
               <dd className="text-sm text-fg">
-                {f.etat_confirme.libelle} — {f.confirmeur ?? '—'}, {formatDateHeure(f.confirme_le)}
+                {f.etat_confirme.libelle}, confirmé par {f.confirmeur ?? 'une personne inconnue'} le {formatDateHeure(f.confirme_le)}
                 {f.commentaire_enseignant ? <span className="block text-fg-muted">{f.commentaire_enseignant}</span> : null}
               </dd>
             </div>

@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { FileSpreadsheet, ListChecks, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { Badge, Button, Card, ConfirmDialog, DataTable, IconButton, PageHeader, Pagination, SearchInput, Select, StatCard, useToast, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatDateCourte } from '@/lib/format'
+import { formatDateCourte, NON_RENSEIGNE } from '@/lib/format'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { adminApi } from '../api'
 import { EtudiantAutoriseModal } from '../components/EtudiantAutoriseModal'
@@ -127,9 +127,9 @@ export function ListeOfficiellePage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Étudiants dans la liste" valeur={stats?.total ?? '—'} icone={<FileSpreadsheet aria-hidden className="size-5" />} />
-        <StatCard label="Déjà inscrits" valeur={stats?.inscrits ?? '—'} icone={<ListChecks aria-hidden className="size-5" />} ton="info" />
-        <StatCard label="Pas encore inscrits" valeur={stats ? stats.total - stats.inscrits : '—'} icone={<ListChecks aria-hidden className="size-5" />} ton="warning" />
+        <StatCard label="Étudiants dans la liste" valeur={stats?.total ?? NON_RENSEIGNE} icone={<FileSpreadsheet aria-hidden className="size-5" />} />
+        <StatCard label="Déjà inscrits" valeur={stats?.inscrits ?? NON_RENSEIGNE} icone={<ListChecks aria-hidden className="size-5" />} ton="info" />
+        <StatCard label="Pas encore inscrits" valeur={stats ? stats.total - stats.inscrits : NON_RENSEIGNE} icone={<ListChecks aria-hidden className="size-5" />} ton="warning" />
       </div>
 
       <Card>

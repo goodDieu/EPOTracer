@@ -231,7 +231,7 @@ function ActionLigne({ action, onClose, onFait }: { action: { type: 'manquante' 
   return (
     <Modal
       open
-      title={`${titres[action.type]} — ${action.ligne.designation}`}
+      title={`${titres[action.type]} : ${action.ligne.designation}`}
       onClose={onClose}
       footer={
         <>

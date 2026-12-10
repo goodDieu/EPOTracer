@@ -7,6 +7,7 @@ import { telecharger } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { adminApi } from '../api'
 import type { AnalyseImport, StatutLigneImport } from '../types'
+import { NON_RENSEIGNE } from '@/lib/format'
 
 interface ImportListeModalProps {
   open: boolean
@@ -233,9 +234,9 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
                   {lignes.map((l) => (
                     <tr key={l.ligne}>
                       <td className="px-3 py-2 text-fg-muted">{l.ligne}</td>
-                      <td className="px-3 py-2 font-mono text-xs">{l.ine || '—'}</td>
-                      <td className="px-3 py-2">{l.email || '—'}</td>
-                      <td className="px-3 py-2">{[l.departement, l.classe].filter(Boolean).join(' · ') || '—'}</td>
+                      <td className="px-3 py-2 font-mono text-xs">{l.ine || NON_RENSEIGNE}</td>
+                      <td className="px-3 py-2">{l.email || NON_RENSEIGNE}</td>
+                      <td className="px-3 py-2">{[l.departement, l.classe].filter(Boolean).join(' · ') || NON_RENSEIGNE}</td>
                       <td className="px-3 py-2">
                         <div className="flex flex-col items-start gap-0.5">
                           <Badge tone={STATUTS[l.statut].ton}>{STATUTS[l.statut].libelle}</Badge>

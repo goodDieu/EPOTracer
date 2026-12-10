@@ -188,12 +188,12 @@ export function RencontreCarte({ rencontre, vueEnseignant }: { rencontre: Rencon
 function VersionsModal({ rencontre, onClose }: { rencontre: Rencontre; onClose: () => void }) {
   const versions = rencontre.compte_rendu?.versions ?? []
   return (
-    <Modal open size="lg" title={`Versions du compte rendu — ${rencontre.objet}`} onClose={onClose}>
+    <Modal open size="lg" title={`Versions du compte rendu : ${rencontre.objet}`} onClose={onClose}>
       <ol className="flex flex-col gap-3">
         {versions.map((v) => (
           <li key={v.version} className="flex flex-col gap-1 rounded-lg border border-border p-3 text-sm">
             <p className="flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
-              <strong className="text-fg">Version {v.version}</strong> soumise le {formatDateHeure(v.soumis_le)} par {v.redacteur ?? '—'}
+              <strong className="text-fg">Version {v.version}</strong> soumise le {formatDateHeure(v.soumis_le)} par {v.redacteur ?? 'un auteur inconnu'}
               {v.decision ? <Badge tone={v.decision === 'Approuvé' ? 'success' : 'warning'}>{v.decision}</Badge> : <Badge tone="info">En attente d'examen</Badge>}
             </p>
             <p className="whitespace-pre-line text-fg">{v.grandes_lignes}</p>

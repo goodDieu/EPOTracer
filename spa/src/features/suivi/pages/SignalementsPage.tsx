@@ -64,7 +64,7 @@ export default function SignalementsPage() {
                     </Link>
                     <Badge tone={s.statut.code === 'OUVERT' ? 'warning' : 'success'}>{s.statut.libelle}</Badge>
                     <span className="text-xs text-fg-subtle">
-                      {s.auteur ?? '—'} · {formatDateHeure(s.date)}
+                      {s.auteur ?? 'Auteur inconnu'} · {formatDateHeure(s.date)}
                     </span>
                     {s.statut.code === 'OUVERT' ? (
                       <Button

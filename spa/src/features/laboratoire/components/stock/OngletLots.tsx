@@ -169,7 +169,7 @@ function AjustementLot({ lot, onClose }: { lot: Lot; onClose: () => void }) {
   return (
     <Modal
       open
-      title={`Ajuster le lot — ${lot.modele.designation}`}
+      title={`Ajuster le lot : ${lot.modele.designation}`}
       onClose={onClose}
       footer={
         <Button

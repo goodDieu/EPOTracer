@@ -58,7 +58,7 @@ class JournalAuditController extends Controller
                     $entree->action->libelle(),
                     JournalAuditResource::phrase($entree),
                     collect(LibellesAudit::differences($entree->avant, $entree->apres))
-                        ->map(fn (array $d): string => $d['champ'].' : '.($d['avant'] ?? '—').' → '.($d['apres'] ?? '—'))
+                        ->map(fn (array $d): string => $d['champ'].' : '.($d['avant'] ?? LibellesAudit::VIDE).' → '.($d['apres'] ?? LibellesAudit::VIDE))
                         ->implode(' ; '),
                     $entree->ip,
                     LibellesAudit::navigateur($entree->user_agent),

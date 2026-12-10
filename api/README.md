@@ -1,4 +1,4 @@
-# EPOTracer — API (v2)
+# EPOTracer : API (v2)
 
 API REST d'EPOTracer, la plateforme de suivi des projets tutorés (PFA et PFE) : équipes, sujets et fiches,
 suivi des projets, achats et matériel de laboratoire, entreprises partenaires, rapports.
@@ -81,7 +81,7 @@ Pour un envoi réel, voir « Envoi des e-mails avec Brevo (SMTP) » ci-dessous.
 
 > ⚠️ Créés uniquement hors production (`DemoSeeder`). Ne les utilisez jamais sur un serveur public.
 
-Mot de passe commun : `DEMO_PASSWORD` dans `.env` — par défaut **`Demo-EPOTracer-2026!`**.
+Mot de passe commun : `DEMO_PASSWORD` dans `.env` (par défaut **`Demo-EPOTracer-2026!`**).
 
 | Profil | E-mail |
 | --- | --- |

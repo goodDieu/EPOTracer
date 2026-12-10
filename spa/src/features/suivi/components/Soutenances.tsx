@@ -69,7 +69,7 @@ export function SoutenanceCarte({ soutenance, gerer }: { soutenance: Soutenance;
       {soutenance.resultat ? (
         <p className="rounded-lg bg-success-soft px-3 py-2 text-[0.86rem] text-fg">
           <strong>Résultat :</strong> {soutenance.resultat}
-          {soutenance.note !== null ? ` — ${String(soutenance.note).replace('.', ',')} / 20` : ''}
+          {soutenance.note !== null ? `, note : ${String(soutenance.note).replace('.', ',')} / 20` : ''}
         </p>
       ) : null}
       {gerer && planifiee ? (
@@ -143,7 +143,7 @@ function ResultatModal({ soutenance, onClose }: { soutenance: Soutenance; onClos
   return (
     <Modal
       open
-      title={`Résultat — ${soutenance.projet.titre}`}
+      title={`Résultat : ${soutenance.projet.titre}`}
       onClose={onClose}
       footer={
         <>

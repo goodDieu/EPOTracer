@@ -64,7 +64,7 @@ export default function ParrainagesPage() {
                       {d.projet.titre}
                     </Link>
                     <span className="block text-xs text-fg-subtle">
-                      Équipe {d.projet.equipe} · {d.representant ?? '—'} · {formatDateHeure(d.date)}
+                      Équipe {d.projet.equipe} · {d.representant ?? 'Représentant inconnu'} · {formatDateHeure(d.date)}
                     </span>
                     {d.message ? <span className="block text-fg-muted">« {d.message} »</span> : null}
                     {d.motif_refus ? <span className="block text-xs text-fg-subtle">Motif : {d.motif_refus}</span> : null}

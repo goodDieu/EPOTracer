@@ -13,7 +13,7 @@ return [
         'auth_par_ip' => (int) env('SECURITE_LIMITE_AUTH_IP', 20),
     ],
 
-    // Mot de passe des comptes de démonstration (DemoSeeder) — développement uniquement.
+    // Mot de passe des comptes de démonstration (DemoSeeder) : développement uniquement.
     'demo_password' => (string) env('DEMO_PASSWORD', 'Demo-EPOTracer-2026!'),
 
     // Au-delà de ce nombre de lignes, un export est généré en file d'attente puis notifié.

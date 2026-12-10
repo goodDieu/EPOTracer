@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, Save, Send } from 'lucide-react'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Input, Modal, Select, Textarea, useToast, ChargementPage, ErreurRequete } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatDateHeure } from '@/lib/format'
+import { formatDateHeure, NON_RENSEIGNE } from '@/lib/format'
 import { entreprisesApi } from '../api'
 
-const note20 = (n: number | null) => (n === null ? '—' : `${String(n).replace('.', ',')} / 20`)
+const note20 = (n: number | null) => (n === null ? NON_RENSEIGNE : `${String(n).replace('.', ',')} / 20`)
 
 /** Évaluations publiées par l'entreprise marraine, visibles par l'équipe, l'encadrement et le département. */
 export function EvaluationsProjet({ projetId }: { projetId: string }) {
@@ -33,7 +33,7 @@ export function EvaluationsProjet({ projetId }: { projetId: string }) {
                     <strong className="text-fg">{n.critere}</strong> <span className="text-xs text-fg-subtle">(poids {n.poids} %)</span>
                     {n.commentaire ? <span className="block text-fg-muted">{n.commentaire}</span> : null}
                   </span>
-                  <span className="font-bold">{n.note === null ? '—' : `${n.note} / ${n.bareme}`}</span>
+                  <span className="font-bold">{n.note === null ? NON_RENSEIGNE : `${n.note} / ${n.bareme}`}</span>
                 </li>
               ))}
             </ul>
@@ -158,7 +158,7 @@ export function EvaluationModal({ projet, onClose }: { projet: { id: string; tit
             </div>
           ))}
           <p className="text-right text-sm text-fg-muted">
-            Note globale estimée : <strong className="text-fg">{estimation === null ? '—' : `${estimation.toFixed(2).replace('.', ',')} / 20`}</strong>
+            Note globale estimée : <strong className="text-fg">{estimation === null ? 'non calculée' : `${estimation.toFixed(2).replace('.', ',')} / 20`}</strong>
           </p>
           <Textarea
             placeholder="ex. Équipe sérieuse, résultat réutilisable"

@@ -217,7 +217,7 @@ function ComptageModal({ inventaire, onClose }: { inventaire: Inventaire; onClos
     <Modal
       open
       size="xl"
-      title={`Inventaire physique — ${inventaire.laboratoire.nom}`}
+      title={`Inventaire physique : ${inventaire.laboratoire.nom}`}
       onClose={onClose}
       footer={
         enCours ? (
@@ -276,7 +276,7 @@ function ComptageModal({ inventaire, onClose }: { inventaire: Inventaire; onClos
                           type="number"
                           min={0}
                           max={l.type === 'Composant' ? 1 : undefined}
-                          aria-label={`Quantité comptée — ${l.designation} ${l.identifiant ?? ''}`}
+                          aria-label={`Quantité comptée (${l.designation}${l.identifiant ? ` ${l.identifiant}` : ''})`}
                           className="h-9 w-24 rounded-lg border border-border bg-surface px-2"
                           value={saisies[l.id] ?? (l.quantite_reelle === null ? '' : String(l.quantite_reelle))}
                           onChange={(e) => {
@@ -346,7 +346,7 @@ export function OngletDefauts() {
                     {d.decision ? (
                       <span className="block text-xs text-fg-muted">
                         {d.decision}
-                        {d.commentaire ? ` — ${d.commentaire}` : ''}
+                        {d.commentaire ? ` : ${d.commentaire}` : ''}
                       </span>
                     ) : null}
                   </span>
@@ -388,7 +388,7 @@ function DecisionDefaut({ defaut, onClose }: { defaut: Defaut; onClose: () => vo
   return (
     <Modal
       open
-      title={`Traiter le défaut — ${defaut.composant.identifiant}`}
+      title={`Traiter le défaut de ${defaut.composant.identifiant}`}
       onClose={onClose}
       footer={
         <Button

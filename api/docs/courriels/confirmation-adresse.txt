@@ -4,7 +4,7 @@ EPOTracer · École Polytechnique de Ouagadougou
 
 Merci pour votre inscription sur EPOTracer. Il reste une étape : confirmer que l'adresse awa@exemple.bf est bien la vôtre.
 
-Confirmer mon adresse: http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8
+Confirmer mon adresse: http://localhost:8000/api/v1/auth/verify-email/acdee00b-f380-4d61-9ea7-5eb2828c6a91/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796992829&signature=247857f320713807217a5e8ec29b717ee08b68746f7cd1418bfeb1a55adad5c5
 
 Ce lien est valable 24 heures. Passé ce délai, demandez un nouveau lien depuis la page de connexion.
 
@@ -12,7 +12,7 @@ Si vous n'avez pas créé de compte, ignorez ce message : aucun compte ne sera a
 
 L'équipe EPOTracer
 
-Le bouton « Confirmer mon adresse » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8](http://localhost:8000/api/v1/auth/verify-email/6dbffe73-f184-44e8-b3f6-e49ffcc72bd9/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796940756&signature=c10f816dcca5154bbfce83377bbcdc806b313d901de8c9b764d14d1fd88c02d8)
+Le bouton « Confirmer mon adresse » ne fonctionne pas ? Copiez ce lien dans votre navigateur : [http://localhost:8000/api/v1/auth/verify-email/acdee00b-f380-4d61-9ea7-5eb2828c6a91/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796992829&signature=247857f320713807217a5e8ec29b717ee08b68746f7cd1418bfeb1a55adad5c5](http://localhost:8000/api/v1/auth/verify-email/acdee00b-f380-4d61-9ea7-5eb2828c6a91/f163889c59a7e748122ff2b6098621e5754488ed?expires=1796992829&signature=247857f320713807217a5e8ec29b717ee08b68746f7cd1418bfeb1a55adad5c5)
 
 --
 École Polytechnique de Ouagadougou · EPO

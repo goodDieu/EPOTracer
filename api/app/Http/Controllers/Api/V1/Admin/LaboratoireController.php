@@ -11,6 +11,7 @@ use App\Models\Laboratoire;
 use App\Models\Utilisateur;
 use App\Services\GestionOrganisation;
 use App\Services\JournalAuditService;
+use App\Support\LibellesAudit;
 use App\Support\Listes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -71,7 +72,7 @@ class LaboratoireController extends Controller
             $laboratoire->responsables()->sync($donnees['responsable_ids']);
             $apres = $laboratoire->responsables()->get()->map(fn (Utilisateur $u): string => $u->nom_complet)->implode(', ');
             $journal->enregistrer(ActionAudit::AffectationResponsablesLaboratoire, $this->acteur($request), $laboratoire,
-                avant: ['responsables' => $avant ?: '—'], apres: ['responsables' => $apres ?: '—']);
+                avant: ['responsables' => $avant ?: LibellesAudit::AUCUN], apres: ['responsables' => $apres ?: LibellesAudit::AUCUN]);
         });
 
         return new LaboratoireResource($laboratoire->load('responsables'));

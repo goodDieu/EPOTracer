@@ -12,6 +12,12 @@ use App\Enums\TypeProfil;
  */
 final class LibellesAudit
 {
+    /** Valeur absente dans le journal d'audit et l'historique des fiches. */
+    public const VIDE = 'non renseigné';
+
+    /** Aucune personne désignée (chef, responsables, encadrant). */
+    public const AUCUN = 'aucun';
+
     private const CHAMPS = [
         'statut' => 'Statut', 'nom' => 'Nom', 'prenom' => 'Prénom', 'email' => 'E-mail', 'telephone' => 'Téléphone',
         'type_profil' => 'Profil', 'code' => 'Code', 'description' => 'Description', 'sigle' => 'Sigle',
@@ -34,7 +40,7 @@ final class LibellesAudit
     public static function valeur(string $cle, mixed $valeur): string
     {
         if ($valeur === null || $valeur === '') {
-            return '—';
+            return self::VIDE;
         }
         if (is_bool($valeur)) {
             return $valeur ? 'Oui' : 'Non';

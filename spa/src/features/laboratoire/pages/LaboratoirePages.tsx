@@ -256,7 +256,7 @@ function LigneApproModal({ ligne, onClose }: { ligne: LigneTransmission; onClose
   return (
     <Modal
       open
-      title={`Approvisionnement — ${ligne.designation}`}
+      title={`Approvisionnement : ${ligne.designation}`}
       onClose={onClose}
       footer={
         <Button
@@ -482,7 +482,7 @@ export function RemisesPage() {
 function BonModal({ id, onClose }: { id: string; onClose: () => void }) {
   const bon = useQuery({ queryKey: ['remises', 'bon', id], queryFn: () => remisesApi.lire(id) })
   return (
-    <Modal open size="xl" title={bon.data ? `Bon de remise — ${bon.data.projet.titre}` : 'Bon de remise'} onClose={onClose}>
+    <Modal open size="xl" title={bon.data ? `Bon de remise : ${bon.data.projet.titre}` : 'Bon de remise'} onClose={onClose}>
       {bon.data ? <BonRemiseDetail bon={bon.data} /> : <Spinner label="Chargement…" />}
     </Modal>
   )
@@ -517,7 +517,7 @@ function RestitutionModal({ projet, onClose }: { projet: ProjetATraiter; onClose
     <Modal
       open
       size="xl"
-      title={`Restitution — ${projet.titre}`}
+      title={`Restitution : ${projet.titre}`}
       onClose={onClose}
       footer={
         <Button

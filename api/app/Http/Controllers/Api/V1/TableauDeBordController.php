@@ -39,7 +39,7 @@ use Illuminate\Http\Request;
 
 /**
  * Tableau de bord personnel, construit à partir des données de l'utilisateur.
- * Un indicateur sans donnée vaut null (affiché « — »).
+ * Un indicateur sans donnée vaut null (affiché « - » par l'interface).
  */
 class TableauDeBordController extends Controller
 {

@@ -4,7 +4,7 @@ import { MailPlus, Pencil, Trash2, UserCheck, UserCog, UserPlus, UserX } from 'l
 import { Badge, Bandeau, Button, Card, ConfirmDialog, IconButton, DataTable, PageHeader, Pagination, SearchInput, Select, useToast, type Colonne } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { useUtilisateur } from '@/features/auth/hooks'
-import { formatDateCourte } from '@/lib/format'
+import { formatDateCourte, NON_RENSEIGNE } from '@/lib/format'
 import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { adminApi } from '../api'
 import { CompteFormModal } from '../components/CompteFormModal'
@@ -86,7 +86,7 @@ export function UtilisateursPage() {
     {
       cle: 'rattachement',
       titre: 'Rattachement',
-      rendu: (c) => c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">—</span>,
+      rendu: (c) => c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span>,
     },
     {
       cle: 'statut',

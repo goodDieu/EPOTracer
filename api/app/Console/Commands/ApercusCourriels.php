@@ -24,7 +24,7 @@ class ApercusCourriels extends Command
         foreach (Apercus::tous() as $cle => ['titre' => $titre, 'message' => $message]) {
             File::put($dossier.'/'.$cle.'.html', (string) $message->render());
             File::put($dossier.'/'.$cle.'.txt', self::texte($message));
-            $liens[] = '<li><a href="'.$cle.'.html">'.e($titre).'</a> · <a href="'.$cle.'.txt">texte</a> — <code>'.e((string) $message->subject).'</code></li>';
+            $liens[] = '<li><a href="'.$cle.'.html">'.e($titre).'</a> · <a href="'.$cle.'.txt">texte</a> : <code>'.e((string) $message->subject).'</code></li>';
             $this->line('  '.$cle);
         }
 

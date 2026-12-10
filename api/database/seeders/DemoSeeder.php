@@ -72,7 +72,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Jeu de démonstration réaliste (École Polytechnique de Ouagadougou) — DÉVELOPPEMENT UNIQUEMENT.
+ * Jeu de démonstration réaliste (École Polytechnique de Ouagadougou), réservé au DÉVELOPPEMENT.
  * Mot de passe commun : variable DEMO_PASSWORD du fichier .env (voir README).
  */
 class DemoSeeder extends Seeder
@@ -128,7 +128,7 @@ class DemoSeeder extends Seeder
         }
         $admin = Utilisateur::where('email', 'admin@epotracer.local')->firstOrFail();
         $entreprises = app(GestionEntreprises::class);
-        $grille = $entreprises->enregistrerGrille(null, 'Grille entreprise — projet tutoré', [
+        $grille = $entreprises->enregistrerGrille(null, 'Grille entreprise du projet tutoré', [
             ['intitule' => 'Qualité du prototype', 'description' => 'Fonctionnement, robustesse, finition.', 'bareme' => 20, 'poids' => 40],
             ['intitule' => 'Pertinence pour l\'entreprise', 'description' => 'Réponse au besoin exprimé.', 'bareme' => 20, 'poids' => 30],
             ['intitule' => 'Documentation et passation', 'description' => 'Rapport, schémas, code source.', 'bareme' => 10, 'poids' => 20],

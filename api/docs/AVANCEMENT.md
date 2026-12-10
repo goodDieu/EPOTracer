@@ -1,18 +1,18 @@
-# EPOTracer v2 — Avancement
+# EPOTracer v2 : avancement
 
 Chaque phase se termine par les vérifications complètes (tests, Pint, Larastan niveau 7, ESLint, Vitest, build)
 et des commits locaux. Les vérifications tournent sur une base PostgreSQL temporaire, jamais sur la base de développement.
 
 ## Phases 1 à 3 (rappel)
 
-- **Phase 1 — Socle** : Laravel 13 + PostgreSQL 18, Sanctum en mode SPA, sécurité (en-têtes, limitation de débit,
+- **Phase 1 : Socle** : Laravel 13 + PostgreSQL 18, Sanctum en mode SPA, sécurité (en-têtes, limitation de débit,
   verrouillage), journal d'audit en ajout seul ; SPA React 19 + Vite 8 + Tailwind 4.
-- **Phase 2 — Administration** : organisation de l'établissement, liste officielle (import JSON/CSV/Excel avec aperçu),
+- **Phase 2 : Administration** : organisation de l'établissement, liste officielle (import JSON/CSV/Excel avec aperçu),
   comptes et mot de passe par défaut, inscriptions, notifications, journal lisible et exportable.
-- **Phase 3 — Équipes** : équipes en cartes, invitations, chef d'équipe, taille maximale par département,
+- **Phase 3 : Équipes** : équipes en cartes, invitations, chef d'équipe, taille maximale par département,
   tableau de bord étudiant ; refonte visuelle reprenant l'identité de la v1.
 
-## Phase 4 — Sujets (9 décembre 2026)
+## Phase 4 : Sujets (9 décembre 2026)
 
 **Fait**
 
@@ -43,7 +43,7 @@ et des commits locaux. Les vérifications tournent sur une base PostgreSQL tempo
 parcours vérifiés dans le navigateur (étudiant : catalogue → choix ; enseignant : fiche → aperçu → soumission ;
 chef : file de validation). 112 routes API au total.
 
-## Phase 5 — Suivi de projet
+## Phase 5 : Suivi de projet
 
 - Échéances du département par année, nature et type de projet (le chef les fixe ou les retire) ; une échéance
   dépassée bloque l'action correspondante (ex. choix du sujet).
@@ -76,7 +76,7 @@ chef : file de validation). 112 routes API au total.
 dans le navigateur sans erreur console (étudiante : tableau de bord, réunions, espace projet ; encadrante : examen
 du compte rendu ; chef : échéances, soutenances, signalements). 141 routes API au total.
 
-## Phase 6 — Achats et laboratoire
+## Phase 6 : Achats et laboratoire
 
 - Catalogue : catégories hiérarchiques (sans cycle), modèles suivis à l'unité ou par lot, prix indicatif ; emplacements
   par laboratoire ; composants (identifiant unique, origine, propriété école ou étudiant), lots de consommables et
@@ -114,7 +114,7 @@ du compte rendu ; chef : échéances, soutenances, signalements). 141 routes API
 parcours complet vérifié dans le navigateur sans erreur console (étudiante, CSAF : validation et transmission,
 laboratoire : réception, rapport et bon de remise, chef : dépenses). 212 routes API au total.
 
-## Phase 7 — Entreprises, tableaux de bord, exports
+## Phase 7 : Entreprises, tableaux de bord, exports
 
 - Entreprise : cahier des charges joint à ses sujets (stockage privé, type contrôlé), projets ouverts au parrainage
   (en réalisation ou soutenus), demande et annulation, projets parrainés avec avancement, livrables partagés.
@@ -141,7 +141,7 @@ laboratoire : réception, rapport et bon de remise, chef : dépenses). 212 route
 dans le navigateur sans erreur console (entreprise : projets, export PDF ; administration : tableau de bord, grilles,
 export Excel des comptes ; chef : parrainages). 232 routes API au total.
 
-## Phase 8 — Finitions
+## Phase 8 : Finitions
 
 - Jeu de démonstration couvrant chaque parcours (comptes de chaque profil, projet en cours de bout en bout,
   projet antérieur publié, parrainé et évalué, stock, budgets, liste d'achat en attente du CSAF).

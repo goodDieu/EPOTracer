@@ -8,6 +8,7 @@ use App\Enums\StatutSujet;
 use App\Models\HistoriqueEtat;
 use App\Models\Sujet;
 use App\Models\VersionSujet;
+use App\Support\LibellesAudit;
 
 /**
  * Historique complet d'un sujet : changements d'état et versions de la fiche (avec les différences).
@@ -84,10 +85,10 @@ final class HistoriqueSujet
     private static function texte(string $cle, mixed $valeur): string
     {
         if (is_array($valeur)) {
-            return $valeur === [] ? '—' : implode($cle === 'mots_cles' ? ' ; ' : ' | ', array_map('strval', $valeur));
+            return $valeur === [] ? LibellesAudit::VIDE : implode($cle === 'mots_cles' ? ' ; ' : ' | ', array_map('strval', $valeur));
         }
         if ($valeur === null || $valeur === '') {
-            return '—';
+            return LibellesAudit::VIDE;
         }
 
         return match ($cle) {

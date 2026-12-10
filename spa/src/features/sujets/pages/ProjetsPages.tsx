@@ -40,11 +40,11 @@ function ProjetCarte({ projet, action }: { projet: Projet; action?: React.ReactN
       <p className="flex items-center gap-1.5 text-[0.86rem] text-fg-muted">
         <UsersRound aria-hidden className="size-4" />
         Équipe · <strong className="text-fg">{projet.equipe.nom}</strong>
-        {projet.equipe.classe ? ` (${projet.equipe.classe})` : ''} — {projet.equipe.membres.map((m) => m.nom_complet).join(', ')}
+        {projet.equipe.classe ? ` (${projet.equipe.classe})` : ''} : {projet.equipe.membres.map((m) => m.nom_complet).join(', ')}
       </p>
       <p className="flex items-center gap-1.5 text-[0.86rem] text-fg-muted">
         <GraduationCap aria-hidden className="size-4" />
-        {projet.encadrants.length ? projet.encadrants.map((e) => `${e.role} · ${e.nom_complet}`).join(' — ') : 'Encadrement à désigner'}
+        {projet.encadrants.length ? projet.encadrants.map((e) => `${e.role} · ${e.nom_complet}`).join(', ') : 'Encadrement à désigner'}
       </p>
       {action ? <div className="flex justify-end">{action}</div> : null}
     </article>

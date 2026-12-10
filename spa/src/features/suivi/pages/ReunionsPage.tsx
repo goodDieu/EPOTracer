@@ -33,7 +33,7 @@ export default function ReunionsPage() {
     .filter((p) => !['SOUTENU', 'CLOTURE', 'ABANDONNE'].includes(p.statut.code))
     .map((p) => ({
       id: p.id,
-      libelle: vueEnseignant ? `${p.titre} — ${p.equipe.nom}` : p.titre,
+      libelle: vueEnseignant ? `${p.titre} (${p.equipe.nom})` : p.titre,
     }))
   const liste = rencontres.data?.data ?? []
 

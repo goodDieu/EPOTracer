@@ -181,7 +181,7 @@ export function ProjetsSuivisPage() {
                     {p.titre}
                   </Link>
                   <p className="text-xs text-fg-subtle">
-                    {p.relation} · équipe {p.equipe} · {p.departement} · encadré par {p.encadrants.join(', ') || '—'}
+                    {p.relation} · équipe {p.equipe} · {p.departement} · encadré par {p.encadrants.join(', ') || 'personne pour le moment'}
                   </p>
                 </div>
                 <div className="flex items-center justify-between text-xs">

@@ -30,7 +30,7 @@ export function MesAchatsPage() {
         eyebrow="Espace étudiant"
         title="Listes d'achat"
         description={
-          projet ? `${projet.titre} — le chef d'équipe rédige la liste ; le CSAF la valide dans la limite du budget, puis le laboratoire achète.` : "Le matériel à acheter pour le projet de l'équipe."
+          projet ? `${projet.titre} : le chef d'équipe rédige la liste ; le CSAF la valide dans la limite du budget, puis le laboratoire achète.` : "Le matériel à acheter pour le projet de l'équipe."
         }
         icon={<ShoppingCart aria-hidden className="size-5" />}
       />

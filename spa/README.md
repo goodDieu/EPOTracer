@@ -1,4 +1,4 @@
-# EPOTracer — SPA (v2)
+# EPOTracer : SPA (v2)
 
 Interface web d'EPOTracer : **React 19**, **TypeScript** (strict), **Vite 8**, **Tailwind CSS 4**,
 TanStack Query, React Hook Form + Zod. L'API est dans le dépôt voisin `../api`.

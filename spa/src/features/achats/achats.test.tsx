@@ -58,7 +58,7 @@ function liste(surcharges: Partial<ListeAchat> = {}): ListeAchat {
   }
 }
 
-describe('Listes d’achat — CSAF', () => {
+describe('Listes d’achat (CSAF)', () => {
   it('accorde les quantités ligne par ligne ; un refus doit être motivé', async () => {
     const user = userEvent.setup()
     const appels = simulerApi((url) => {
@@ -74,7 +74,7 @@ describe('Listes d’achat — CSAF', () => {
     const modale = await screen.findByRole('dialog')
     expect((await within(modale).findAllByText('30 000 FCFA')).length).toBeGreaterThan(0)
 
-    const quantite2 = within(modale).getByLabelText('Quantité accordée — Capteur INA219')
+    const quantite2 = within(modale).getByLabelText('Quantité accordée (Capteur INA219)')
     await user.clear(quantite2)
     await user.type(quantite2, '0')
     await user.click(within(modale).getByRole('button', { name: /Valider/ }))
