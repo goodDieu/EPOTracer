@@ -6,8 +6,8 @@
 *.key
 
 # Dépendances et builds
-vendor/
-node_modules/
+api/vendor/
+spa/node_modules/
 dist/
 dist-ssr/
 api/public/build/

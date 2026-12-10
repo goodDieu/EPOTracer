@@ -32,6 +32,8 @@ COPY api/ ./
 RUN rm -rf tests storage/logs/*.log bootstrap/cache/*.php database/*.sqlite \
     && composer dump-autoload --no-dev --optimize --classmap-authoritative \
     && php artisan package:discover --ansi \
+    && test -f resources/views/vendor/mail/html/themes/epotracer.css \
+    && test -f resources/views/vendor/notifications/email.blade.php \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/private \
     && chown -R www-data:www-data storage bootstrap/cache
 

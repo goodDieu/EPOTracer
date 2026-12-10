@@ -2,8 +2,8 @@
 **/.env
 **/.env.*
 !**/.env.example
-**/node_modules
-**/vendor
+spa/node_modules
+api/vendor
 spa/dist
 spa/test-results
 spa/playwright-report
