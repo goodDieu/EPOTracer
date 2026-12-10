@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // Derrière le répartiteur de charge de l'hébergeur (Render) : HTTPS et adresse IP réelle du client.
+        $middleware->trustProxies(at: (string) env('TRUSTED_PROXIES', '127.0.0.1'));
         $middleware->append(SecurityHeaders::class);
         $middleware->alias(['password.changed' => EnsurePasswordIsChanged::class]);
         // Pas de page de connexion côté API : les invités reçoivent un 401 JSON.

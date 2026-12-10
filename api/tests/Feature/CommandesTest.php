@@ -49,4 +49,36 @@ class CommandesTest extends TestCase
             $this->assertDatabaseHas('utilisateurs', ['type_profil' => $profil->value, 'statut' => 'ACTIF']);
         }
     }
+
+    public function test_premier_administrateur_cree_une_seule_fois_au_demarrage(): void
+    {
+        // Sans variables : rien n'est créé, le démarrage continue.
+        $this->initialiser(0);
+        $this->assertDatabaseMissing('utilisateurs', ['type_profil' => 'ADMINISTRATEUR']);
+
+        config()->set('deploiement.admin_initial', ['email' => 'Admin@Exemple.bf', 'mot_de_passe' => 'faible', 'nom' => 'Ouédraogo', 'prenom' => 'Awa']);
+        $this->initialiser(1);
+        $this->assertDatabaseMissing('utilisateurs', ['type_profil' => 'ADMINISTRATEUR']);
+
+        config()->set('deploiement.admin_initial.mot_de_passe', 'Initial-Secret-2026!');
+        $commande = $this->artisan('app:initialiser');
+        $this->assertInstanceOf(PendingCommand::class, $commande);
+        $commande->expectsOutputToContain('a***@exemple.bf')->doesntExpectOutputToContain('Initial-Secret-2026!')->assertExitCode(0)->run();
+
+        $admin = Utilisateur::where('email', 'admin@exemple.bf')->firstOrFail();
+        $this->assertSame(TypeProfil::Administrateur, $admin->type_profil);
+        $this->assertSame(StatutCompte::Actif, $admin->statut);
+        $this->assertTrue((bool) $admin->doit_changer_mot_de_passe);
+
+        // Idempotent : un second démarrage ne crée rien.
+        $this->initialiser(0);
+        $this->assertSame(1, Utilisateur::where('type_profil', TypeProfil::Administrateur)->count());
+    }
+
+    private function initialiser(int $code): void
+    {
+        $commande = $this->artisan('app:initialiser');
+        $this->assertInstanceOf(PendingCommand::class, $commande);
+        $commande->assertExitCode($code)->run();
+    }
 }

@@ -23,7 +23,7 @@ class FichiersS3Test extends TestCase
 
         // Le PDF reprend le logo (copie temporaire lue depuis S3), puis l'export est déposé sur S3.
         $id = $this->postJson('/api/v1/exports', ['type' => 'comptes', 'format' => 'pdf'])->assertCreated()->assertJsonPath('data.statut.code', 'PRET')->json('data.id');
-        $chemin = (string) Export::query()->findOrFail($id)->chemin;
+        $chemin = (string) Export::query()->whereKey((string) $id)->value('chemin');
         $s3->assertExists($chemin);
         $this->get("/api/v1/exports/{$id}/telechargement")->assertOk()->assertHeader('Content-Type', 'application/pdf');
 
