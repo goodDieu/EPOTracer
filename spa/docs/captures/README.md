@@ -58,3 +58,9 @@ Ajustements après recette (menu, compte, erreurs) :
 - Connexion : `v2-connexion-inscriptions-light.png`, `v2-connexion-inscriptions-mobile.png`.
 - Pages d'erreur : `v2-erreur-introuvable-light.png`, `v2-erreur-acces-reserve-light.png`, `v2-erreur-session-expiree-light.png`, `v2-erreur-hors-ligne-light.png`, `v2-erreur-maintenance-light.png`.
 - Divers : `v2-etudiant-mes-equipes-light.png`, `v2-chef-filieres-classes-light.png`, `v2-labo-fiche-composant-dark.png`, `v2-chargement-centre-et-materiel-light.png`, `v2-bandeau-survol-light.png`.
+
+Préparation HackEPO (promesses du dossier) :
+
+- `hackepo-indicateurs-reemploi.png` : économies grâce au réemploi, taux de réemploi, composants suivis, projets documentés et composants les plus empruntés (administration).
+- `hackepo-fiche-apres-scan.png` : fiche d'un composant ouverte en scannant son étiquette avec la caméra (QR code).
+- `hackepo-projets-similaires.png` : projets déjà réalisés et sujets proches signalés pendant la rédaction d'un sujet.

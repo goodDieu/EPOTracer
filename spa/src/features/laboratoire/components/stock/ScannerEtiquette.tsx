@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { DecodeHintType as TypeIndice } from '@zxing/library'
 import { Camera, Flashlight, FlashlightOff } from 'lucide-react'
 import { Alert, Button, Modal } from '@/components/ui'
 import { identifiantDepuisLecture } from './lectureEtiquette'
@@ -102,7 +103,10 @@ export function ScannerEtiquette({ onLu, onClose }: Props) {
 
         const { BrowserMultiFormatReader } = await import('@zxing/browser')
         const { BarcodeFormat, DecodeHintType } = await import('@zxing/library')
-        const indices = new Map([[DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE, BarcodeFormat.CODE_128]]])
+        const indices = new Map<TypeIndice, unknown>([
+          [DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE, BarcodeFormat.CODE_128]],
+          [DecodeHintType.TRY_HARDER, true],
+        ])
         const lecteur = new BrowserMultiFormatReader(indices)
         const controles = await lecteur.decodeFromVideoElement(element, (resultat) => {
           if (resultat) terminer(resultat.getText())
