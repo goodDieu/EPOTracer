@@ -80,6 +80,14 @@ class TableauDeBordController extends Controller
                 'parrainages_en_attente' => DemandeParrainage::where('statut', StatutParrainage::EnAttente)->count(),
                 'signalements_ouverts' => Signalement::where('statut', 'OUVERT')->count(),
             ],
+            // Traçabilité et réemploi : les indicateurs promis dans le dossier du projet.
+            'materiel' => [
+                'economies_reemploi' => $depenses->economiesReemploi(null),
+                'taux_reemploi' => $depenses->tauxReemploi(null),
+                ...$depenses->composantsSuivis(),
+                'projets_documentes' => $depenses->projetsDocumentes(),
+                'plus_empruntes' => $depenses->plusEmpruntes(5),
+            ],
         ]]);
     }
 }

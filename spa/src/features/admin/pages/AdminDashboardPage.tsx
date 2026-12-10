@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Badge, Bandeau, Card, CardBody, CardHeader, EmptyState, StatCard, ChargementPage, ErreurRequete } from '@/components/ui'
 import { formatDateHeure, formatFcfa } from '@/lib/format'
 import { adminApi } from '../api'
+import { IndicateursMateriel } from '../components/IndicateursMateriel'
 
 /** Tableau de bord de l'administration, construit à partir des données réelles. */
 export function AdminDashboardPage() {
@@ -53,6 +54,8 @@ export function AdminDashboardPage() {
           lien="/organisation"
         />
       </section>
+
+      <IndicateursMateriel m={t.materiel} />
 
       <section aria-label="Projets de l'année" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card>

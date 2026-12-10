@@ -59,6 +59,13 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
     ton: 'warning',
     ...(lien ? { lien } : {}),
   })
+  const economies: Carte = {
+    label: 'Économies grâce au réemploi',
+    valeur: formatFcfa(donnees?.economies_reemploi),
+    detail: 'Achats évités en réutilisant le matériel',
+    icone: <Recycle aria-hidden className="size-5" />,
+    ton: 'primary',
+  }
   const metier = donnees?.cartes_metier ?? {}
   const compte = (n: number | undefined) => (n === undefined ? NON_RENSEIGNE : String(n))
   const r = donnees?.rencontres
@@ -130,10 +137,17 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
           ton: 'info',
         },
         depense('Réceptions au prix réel (année ouverte)', '/rapports-approvisionnement'),
+        economies,
       ]
     case 'RESPONSABLE_LABORATOIRE':
       return [
-        { label: 'Matériel en stock', valeur: compte(metier.composants_disponibles), detail: 'Composants disponibles', icone: <Boxes aria-hidden className="size-5" />, lien: '/inventaire' },
+        {
+          label: 'Matériel en stock',
+          valeur: compte(metier.composants_disponibles),
+          detail: `Composants disponibles sur ${compte(metier.composants_suivis)} suivis`,
+          icone: <Boxes aria-hidden className="size-5" />,
+          lien: '/inventaire',
+        },
         { label: 'Prêts en cours', valeur: compte(metier.materiel_remis), detail: 'Composants chez les équipes', icone: <PackageOpen aria-hidden className="size-5" />, ton: 'info', lien: '/remises' },
         {
           label: 'Approvisionnements',
@@ -152,6 +166,7 @@ function cartesPour(utilisateur: Utilisateur, donnees: TableauDeBordPersonnel | 
           lien: '/inventaire?onglet=defauts',
         },
         reemploi('Composants réemployés du laboratoire'),
+        economies,
       ]
     case 'ENTREPRISE':
       return [

@@ -46,12 +46,15 @@ export interface TableauDeBordPersonnel {
   }
   taux_reemploi: number | null
   depense_reelle: number | null
+  economies_reemploi: number | null
+  plus_empruntes: { designation: string; reference: string | null; emprunts: number }[]
   cartes_metier: Partial<
     Record<
       | 'listes_a_traiter'
       | 'listes_a_transmettre'
       | 'budget_alloue'
       | 'composants_disponibles'
+      | 'composants_suivis'
       | 'materiel_remis'
       | 'approvisionnements_en_cours'
       | 'defauts_ouverts'

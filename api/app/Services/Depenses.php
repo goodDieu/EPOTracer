@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\EtatComposant;
 use App\Enums\StatutAffectation;
 use App\Enums\StatutListe;
 use Illuminate\Database\Query\Builder;
@@ -85,5 +86,65 @@ class Depenses
             ->where('anterieure.statut', StatutAffectation::Cloturee->value))->count();
 
         return round($reemployes * 100 / $total, 1);
+    }
+
+    /**
+     * Économies réalisées grâce au réemploi, en FCFA.
+     * Formule : pour chaque remise d'un composant à un projet alors que ce composant avait déjà servi
+     * à un projet antérieur (affectation clôturée plus ancienne), on compte le prix indicatif de son modèle :
+     * c'est un achat que l'école n'a pas eu à refaire. Les modèles sans prix indicatif comptent pour 0.
+     *
+     * @param  list<string>|null  $projetIds  null = tous les projets
+     */
+    public function economiesReemploi(?array $projetIds): int
+    {
+        return (int) DB::table('affectations')
+            ->join('composants', 'composants.id', '=', 'affectations.composant_id')
+            ->join('modeles_composant', 'modeles_composant.id', '=', 'composants.modele_id')
+            ->when($projetIds !== null, fn (Builder $q) => $q->whereIn('affectations.projet_id', $projetIds ?? []))
+            ->whereExists(fn (Builder $q) => $q->selectRaw('1')->from('affectations as anterieure')
+                ->whereColumn('anterieure.composant_id', 'affectations.composant_id')
+                ->whereColumn('anterieure.remis_le', '<', 'affectations.remis_le')
+                ->where('anterieure.statut', StatutAffectation::Cloturee->value))
+            ->sum(DB::raw('COALESCE(modeles_composant.prix_indicatif, 0)'));
+    }
+
+    /**
+     * Modèles de composants les plus empruntés (nombre de remises à des projets).
+     *
+     * @return list<array{designation: string, reference: string|null, emprunts: int}>
+     */
+    public function plusEmpruntes(int $limite = 5): array
+    {
+        return array_values(DB::table('affectations')
+            ->join('composants', 'composants.id', '=', 'affectations.composant_id')
+            ->join('modeles_composant', 'modeles_composant.id', '=', 'composants.modele_id')
+            ->groupBy('modeles_composant.id', 'modeles_composant.designation', 'modeles_composant.reference')
+            ->orderByDesc('emprunts')->orderBy('modeles_composant.designation')
+            ->limit($limite)
+            ->get(['modeles_composant.designation', 'modeles_composant.reference', DB::raw('COUNT(*) as emprunts')])
+            ->map(fn (object $l): array => ['designation' => (string) $l->designation, 'reference' => $l->reference !== null ? (string) $l->reference : null, 'emprunts' => (int) $l->emprunts])
+            ->all());
+    }
+
+    /**
+     * Composants suivis individuellement (étiquette) : tous sauf ceux sortis du stock.
+     *
+     * @return array{suivis: int, disponibles: int}
+     */
+    public function composantsSuivis(): array
+    {
+        $parEtat = DB::table('composants')->selectRaw('etat, COUNT(*) as total')->groupBy('etat')->pluck('total', 'etat');
+
+        return [
+            'suivis' => (int) $parEtat->except([EtatComposant::Sorti->value])->sum(),
+            'disponibles' => (int) ($parEtat[EtatComposant::Disponible->value] ?? 0),
+        ];
+    }
+
+    /** Projets publiés dans la base de connaissances (documentés pour les promotions suivantes). */
+    public function projetsDocumentes(): int
+    {
+        return DB::table('projets')->whereNotNull('publie_le')->count();
     }
 }

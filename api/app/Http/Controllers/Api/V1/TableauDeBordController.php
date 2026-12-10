@@ -49,7 +49,7 @@ class TableauDeBordController extends Controller
      * Dépense réelle et taux de réemploi : le projet de l'étudiant, les projets encadrés de l'enseignant,
      * tout le département pour son chef, tout l'établissement pour le CSAF et le laboratoire.
      *
-     * @return array{taux_reemploi: float|null, depense_reelle: int|null, cartes_metier: array<string, int|null>}
+     * @return array{taux_reemploi: float|null, depense_reelle: int|null, economies_reemploi: int|null, plus_empruntes: list<array{designation: string, reference: string|null, emprunts: int}>, cartes_metier: array<string, int|null>}
      */
     private function indicateursMateriel(Utilisateur $moi, ?Equipe $equipe): array
     {
@@ -91,12 +91,13 @@ class TableauDeBordController extends Controller
                     'materiel_remis' => Affectation::where('statut', StatutAffectation::EnCours)->whereHas('projet', $dansLabo)->count(),
                     'approvisionnements_en_cours' => Transmission::whereIn('laboratoire_id', $labos)->whereDoesntHave('rapport')->count(),
                     'defauts_ouverts' => Defaut::where('statut', StatutDefaut::Ouvert)->whereHas('composant.emplacement', $dansLabo)->count(),
+                    'composants_suivis' => Composant::where('etat', '!=', EtatComposant::Sorti)->whereHas('emplacement', $dansLabo)->count(),
                 ];
                 break;
             case $moi->type_profil === TypeProfil::Entreprise:
                 $entreprise = $moi->representant->entreprise_id ?? '';
 
-                return ['taux_reemploi' => null, 'depense_reelle' => null, 'cartes_metier' => [
+                return ['taux_reemploi' => null, 'depense_reelle' => null, 'economies_reemploi' => null, 'plus_empruntes' => [], 'cartes_metier' => [
                     'sujets_proposes' => Sujet::where('entreprise_id', $entreprise)->count(),
                     'projets_parraines' => Projet::where('entreprise_parrain_id', $entreprise)->count(),
                     'demandes_en_attente' => DemandeParrainage::where('entreprise_id', $entreprise)->where('statut', StatutParrainage::EnAttente)->count(),
@@ -105,12 +106,17 @@ class TableauDeBordController extends Controller
                         ->whereDoesntHave('evaluations', fn (Builder $q) => $q->where('entreprise_id', $entreprise)->where('statut', 'PUBLIEE'))->count(),
                 ]];
             default:
-                return ['taux_reemploi' => null, 'depense_reelle' => null, 'cartes_metier' => []];
+                return ['taux_reemploi' => null, 'depense_reelle' => null, 'economies_reemploi' => null, 'plus_empruntes' => [], 'cartes_metier' => []];
         }
+
+        // Économies du réemploi et matériel le plus emprunté : utiles au CSAF (achats évités) et au laboratoire.
+        $gestionMateriel = in_array($moi->type_profil, [TypeProfil::Csaf, TypeProfil::ResponsableLaboratoire], true);
 
         return [
             'taux_reemploi' => $projetIds === [] ? null : $this->depenses->tauxReemploi($projetIds),
             'depense_reelle' => $depense,
+            'economies_reemploi' => $projetIds === [] ? null : $this->depenses->economiesReemploi($projetIds),
+            'plus_empruntes' => $gestionMateriel ? $this->depenses->plusEmpruntes(5) : [],
             'cartes_metier' => $cartes,
         ];
     }

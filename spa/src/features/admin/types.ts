@@ -166,6 +166,17 @@ export interface TableauDeBordAdmin {
     parrainages_en_attente: number
     signalements_ouverts: number
   }
+  materiel: IndicateursMateriel
+}
+
+/** Traçabilité et réemploi du matériel (indicateurs du dossier de candidature). */
+export interface IndicateursMateriel {
+  economies_reemploi: number
+  taux_reemploi: number | null
+  suivis: number
+  disponibles: number
+  projets_documentes: number
+  plus_empruntes: { designation: string; reference: string | null; emprunts: number }[]
 }
 
 export interface ConfigurationCourriel {

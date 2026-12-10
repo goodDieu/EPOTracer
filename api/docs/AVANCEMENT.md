@@ -179,3 +179,26 @@ ESLint, TypeScript et build OK ; E2E 12 tests (5 parcours, 7 audits d'accessibil
 
 **Vérifications** : API 142 tests, Pint et Larastan sans erreur ; SPA 43 tests, ESLint et build OK ; E2E 12 tests
 (5 parcours, 7 audits d'accessibilité dont les nouvelles pages) ; 252 routes API.
+
+## Préparation HackEPO : promesses du dossier de candidature
+
+### Étiquettes à QR code et lecture par la caméra
+
+- Chaque étiquette porte un **QR code**, le **Code 128** (douchettes 1D) et l'identifiant lisible.
+- Le QR code contient l'adresse de la fiche du composant (`FRONTEND_URL/etiquette/<identifiant>`) : l'appareil
+  photo de n'importe quel téléphone l'ouvre directement, après connexion et contrôle des droits.
+- « Lire une étiquette » accepte la **caméra** (détecteur natif du navigateur, sinon ZXing), la **saisie à la main**
+  et la **douchette** (qui tape le code puis Entrée). L'adresse du QR code comme l'identifiant brut sont reconnus.
+- La caméra exige HTTPS (Render) ou `localhost` ; l'en-tête `Permissions-Policy` autorise `camera=(self)`.
+
+### Indicateurs de traçabilité et de réemploi
+
+| Indicateur | Définition |
+| --- | --- |
+| Économies grâce au réemploi | Somme des **prix indicatifs** des modèles pour chaque remise d'un composant à un projet alors que ce composant avait déjà servi à un projet antérieur (affectation clôturée plus ancienne). C'est un achat que l'école n'a pas refait. Un modèle sans prix indicatif compte pour 0. |
+| Taux de réemploi | Part (en %) des remises de composants qui concernent un composant ayant déjà servi. |
+| Composants suivis | Composants enregistrés individuellement (étiquette), hors ceux sortis du stock ; dont disponibles. |
+| Projets documentés | Projets publiés dans la base de connaissances. |
+| Composants les plus empruntés | Modèles classés par nombre de remises à des projets (5 premiers). |
+
+Visibles sur le tableau de bord de l'administration ; économies également sur ceux du CSAF et du laboratoire.

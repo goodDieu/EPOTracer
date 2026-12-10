@@ -6,6 +6,7 @@ use App\Enums\StatutAnnee;
 use App\Enums\StatutMembre;
 use App\Enums\StatutProjet;
 use App\Enums\TypeProfil;
+use App\Models\Affectation;
 use App\Models\AnneeAcademique;
 use App\Models\ChefDepartement;
 use App\Models\Classe;
@@ -19,6 +20,7 @@ use App\Models\FichePassation;
 use App\Models\Laboratoire;
 use App\Models\Lot;
 use App\Models\MembreEquipe;
+use App\Models\ModeleComposant;
 use App\Models\Projet;
 use App\Models\Sujet;
 use App\Models\Utilisateur;
@@ -252,6 +254,23 @@ class AchatsLaboratoireTest extends TestCase
         $this->assertSame(2, Composant::where('etat', 'DISPONIBLE')->where('modele_id', $stock['capteur'])->count());
         $this->assertSame(1, Composant::where('etat', 'SORTI')->where('propriete', 'ETUDIANT')->count());
         $this->getJson("/api/v1/projets/{$this->projet->id}/materiel")->assertJsonPath('data.restitue', true);
+
+        // Réemploi : un pyranomètre restitué repart vers un nouveau projet au lieu d'être racheté.
+        ModeleComposant::query()->whereKey($stock['capteur'])->update(['prix_indicatif' => 45000]);
+        $equipe2 = Equipe::create(['annee_id' => $this->projet->annee_id, 'departement_id' => $this->gi->id, 'nom' => 'Solaire 2', 'type_projet' => 'PFA', 'statut' => 'ACTIVE']);
+        $sujet2 = Sujet::create(['departement_id' => $this->gi->id, 'origine' => 'ENSEIGNANT', 'proposant_id' => $this->encadrant->id, 'type_projet' => 'PFA', 'statut' => 'ATTRIBUE', 'titre' => 'Suivi solaire, version 2']);
+        $suivant = Projet::create(['equipe_id' => $equipe2->id, 'sujet_id' => $sujet2->id, 'annee_id' => $this->projet->annee_id, 'departement_id' => $this->gi->id,
+            'titre' => 'Suivi solaire, version 2', 'type_projet' => 'PFA', 'statut' => StatutProjet::Realisation, 'mode_affectation' => 'CHOIX_CATALOGUE', 'date_affectation' => now()]);
+        $dejaServi = (string) Affectation::where('statut', 'CLOTUREE')->whereIn('composant_id', Composant::where('modele_id', $stock['capteur'])->where('etat', 'DISPONIBLE')->select('id'))->value('composant_id');
+        Affectation::create(['composant_id' => $dejaServi, 'projet_id' => $suivant->id, 'remis_le' => now()->addMinute(), 'statut' => 'EN_COURS']);
+        $this->changer(Utilisateur::factory()->profil(TypeProfil::Administrateur)->create());
+        $this->getJson('/api/v1/admin/tableau-de-bord')->assertOk()
+            ->assertJsonPath('data.materiel.economies_reemploi', 45000)
+            ->assertJsonPath('data.materiel.plus_empruntes.0.designation', 'Pyranomètre SP-110')
+            ->assertJsonPath('data.materiel.plus_empruntes.0.emprunts', 3)
+            ->assertJsonPath('data.materiel.projets_documentes', 0)
+            ->assertJsonPath('data.materiel.taux_reemploi', 25);
+        $this->assertGreaterThan(0, $this->getJson('/api/v1/admin/tableau-de-bord')->json('data.materiel.suivis'));
     }
 
     public function test_inventaire_physique_non_compte_et_regularisation(): void
