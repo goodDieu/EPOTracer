@@ -4,8 +4,8 @@ import { session } from './outils'
 
 /** Aucune violation grave ou critique (WCAG 2.1 A et AA) sur les écrans principaux de chaque profil. */
 const ECRANS: [string, string[]][] = [
-  ['etudiant@epotracer.local', ['/', '/equipes', '/sujets', '/reunions', '/materiel', '/listes-achat', '/exports', '/securite', '/preferences', '/profil', '/introuvable']],
-  ['enseignant@epotracer.local', ['/', '/mes-sujets', '/validation-sujets', '/soutenances', '/echeances', '/depenses-departement', '/parrainages', '/departement']],
+  ['etudiant@epotracer.local', ['/', '/equipes', '/sujets', '/reunions', '/materiel', '/listes-achat', '/exports', '/securite', '/preferences', '/profil', '/projets-anterieurs', '/introuvable']],
+  ['enseignant@epotracer.local', ['/', '/mes-sujets', '/validation-sujets', '/soutenances', '/echeances', '/depenses-departement', '/parrainages', '/departement', '/projets-anterieurs', '/projets-anterieurs/gestion', '/projets-anterieurs/archives/nouveau']],
   ['csaf@epotracer.local', ['/', '/listes-achat', '/budgets', '/rapports-approvisionnement']],
   ['labo@epotracer.local', ['/', '/inventaire', '/inventaire?onglet=catalogue', '/approvisionnements', '/remises']],
   ['entreprise@epotracer.local', ['/', '/propositions', '/projets-disponibles', '/projets-suivis']],

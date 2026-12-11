@@ -227,3 +227,24 @@ Visibles sur le tableau de bord de l'administration ; économies également sur 
 - **Visibilité** : l'écran Établissement affiche la file d'envoi (en attente, en échec, dernière erreur sans secret,
   dernier passage du worker) et permet de relancer les envois en échec. Les messages de l'interface indiquent que
   l'e-mail « part dans quelques instants ».
+
+## Projets antérieurs : archives, import et base de connaissances commune
+
+- **Projet archivé** : fiche distincte pour les projets des années passées, menés avant EPOTracer (sans équipe ni
+  comptes). Obligatoire : titre, année universitaire (2022-2023), département, résumé. Facultatif : filière, classe,
+  type, référence, étudiants et encadrants (noms), entreprise, mots clés, objectifs, résultats, état du prototype,
+  difficultés, pistes d'amélioration, matériel utilisé. Statut brouillon ou publié, corbeille avec restauration.
+- **Droits** : le chef de département gère les fiches de son département, l'administration toutes. Les encadrants
+  rattachés (compte lié dans la fiche, ou reconnu sans ambiguïté à l'import) peuvent compléter les ressources.
+  Toute l'école lit les fiches **publiées**, tous départements confondus (le sien présélectionné) ; les entreprises
+  n'y ont pas accès. Chaque action est inscrite au journal d'audit.
+- **Import** (Excel, CSV, JSON, modèles téléchargeables) : aperçu ligne par ligne, erreurs explicites, doublons
+  (même titre sans accents ni casse, même année, même département), puis création en brouillon. Plusieurs valeurs
+  séparées par « ; », liens au format « Libellé | https://… ».
+- **Ressources** : fichiers privés (stockage S3 en production) et liens, sur les archives comme sur les projets
+  publiés d'EPOTracer, où l'encadrement, le chef de département et l'administration ajoutent aussi difficultés
+  et pistes d'amélioration.
+- **Base de connaissances commune** : projets publiés d'EPOTracer et archives publiées réunis, avec recherche et
+  filtres (département, année, type, état du prototype). Les archives alimentent aussi les « Projets similaires »,
+  l'indicateur « Projets documentés » et l'export « Projets antérieurs (archives) ».
+- **Complétude** : pourcentage et rubriques manquantes par fiche, filtre « À compléter » dans la gestion.
