@@ -66,7 +66,10 @@ class ProjetsArchivesTest extends TestCase
         $this->connecter($u);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $surcharges
+     * @return array<string, mixed>
+     */
     private function fiche(array $surcharges = []): array
     {
         return [
