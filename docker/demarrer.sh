@@ -27,6 +27,8 @@ if [ "${DB_CONNECTION:-pgsql}" != "pgsql" ]; then
 fi
 if [ -z "$DATABASE_URL" ] && [ -z "$DB_URL" ] && [ -z "$DB_HOST" ]; then
     echo "Base de données non configurée : renseignez DATABASE_URL (chaîne de connexion directe Neon, ?sslmode=require)." >&2
+    # Diagnostic sans secret : noms des variables reçues (jamais leurs valeurs).
+    echo "Variables reçues (noms seulement) : $(env | cut -d= -f1 | grep -v '^_$' | sort | tr '\n' ' ')" >&2
     exit 1
 fi
 
