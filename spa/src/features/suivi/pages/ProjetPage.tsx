@@ -13,6 +13,7 @@ import { DocumentsProjet } from '../components/DocumentsProjet'
 import { PassationProjet } from '../components/PassationProjet'
 import { RencontreCarte } from '../components/RencontreCarte'
 import { PlanifierSoutenanceModal, SoutenanceCarte } from '../components/Soutenances'
+import { ComplementsProjet } from '@/features/anterieurs/components/ComplementsProjet'
 
 type Onglet = 'documents' | 'materiel' | 'achats' | 'rencontres' | 'passation' | 'soutenance' | 'historique'
 
@@ -181,6 +182,11 @@ export default function ProjetPage() {
               <PassationProjet projet={p} />
             </CardBody>
           </Card>
+        ) : null}
+        {onglet === 'passation' && p.publie_base_connaissances && !estEntreprise ? (
+          <div className="mt-4">
+            <ComplementsProjet projetId={p.id} />
+          </div>
         ) : null}
         {onglet === 'soutenance' ? (
           <div className="flex flex-col gap-4">

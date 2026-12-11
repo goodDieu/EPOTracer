@@ -101,6 +101,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/depenses-departement', libelle: 'Dépenses du département', icone: Wallet },
             { to: '/demandes-entreprises', libelle: 'Demandes des entreprises', icone: Briefcase },
             { to: '/parrainages', libelle: 'Parrainages', icone: Handshake },
+            { to: '/projets-anterieurs/gestion', libelle: 'Gérer les projets antérieurs', icone: Library },
           ],
         })
       }
@@ -120,6 +121,7 @@ export function navigationPour(utilisateur: Utilisateur): GroupeNavigation[] {
             { to: '/signalements', libelle: 'Signalements', icone: Flag },
             { to: '/parrainages', libelle: 'Parrainages', icone: Handshake },
             { to: '/grilles-evaluation', libelle: "Grilles d'évaluation", icone: ClipboardList },
+            { to: '/projets-anterieurs', libelle: 'Projets antérieurs', icone: History },
             { to: '/exports', libelle: 'Rapports et exports', icone: FileBarChart },
             { to: '/journal-audit', libelle: "Journal d'audit", icone: ScrollText },
           ],

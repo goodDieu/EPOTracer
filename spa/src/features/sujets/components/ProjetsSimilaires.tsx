@@ -42,10 +42,10 @@ function Resultats({ donnees }: { donnees: Similaires }) {
           <ul className="flex flex-col gap-2">
             {donnees.projets.map((p) => (
               <li key={p.id} className="rounded-lg border border-border p-2.5">
-                <Link to={`/projets/${p.id}`} className="text-[0.86rem] font-semibold text-forest hover:underline">
+                <Link to={p.nature === 'ARCHIVE' ? `/projets-anterieurs/archives/${p.id}` : `/projets/${p.id}`} className="text-[0.86rem] font-semibold text-forest hover:underline">
                   {p.titre}
                 </Link>
-                <p className="text-xs text-fg-muted">{[p.annee ? `Année ${p.annee}` : null, ...p.raisons].filter(Boolean).join(' · ')}</p>
+                <p className="text-xs text-fg-muted">{[p.annee ? `Année ${p.annee}` : null, p.departement, ...p.raisons].filter(Boolean).join(' · ')}</p>
               </li>
             ))}
           </ul>

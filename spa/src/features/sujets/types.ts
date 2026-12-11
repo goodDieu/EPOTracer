@@ -94,5 +94,5 @@ export const NIVEAUX = [
 /** Sujets et projets publiés proches, avec la raison du rapprochement. */
 export interface Similaires {
   sujets: { id: string; titre: string; statut: { code: string; libelle: string }; departement: string | null; raisons: string[] }[]
-  projets: { id: string; titre: string; annee: string | null; raisons: string[] }[]
+  projets: { id: string; nature?: 'PROJET' | 'ARCHIVE'; titre: string; annee: string | null; departement?: string | null; raisons: string[] }[]
 }

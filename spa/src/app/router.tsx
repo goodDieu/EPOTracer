@@ -63,7 +63,22 @@ export const routes: RouteObject[] = [
             lazy: page(async () => ({ default: (await import('@/features/sujets/pages/SujetEditeurPage')).SujetEditeurPage })),
           },
           { path: '/sujets/:id', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/SujetDetailPage')).SujetDetailPage })) },
-          { path: '/projets-anterieurs', lazy: page(async () => ({ default: (await import('@/features/sujets/pages/ProjetsPages')).ProjetsAnterieursPage })) },
+          {
+            // Base de connaissances commune à l'école (pas pour les entreprises).
+            element: <RequireProfil profils={['ETUDIANT', 'ENSEIGNANT', 'ADMINISTRATEUR', 'CSAF', 'RESPONSABLE_LABORATOIRE']} />,
+            children: [
+              { path: '/projets-anterieurs', lazy: page(() => import('@/features/anterieurs/pages/BaseConnaissancesPage')) },
+              { path: '/projets-anterieurs/archives/:id', lazy: page(() => import('@/features/anterieurs/pages/ArchiveFichePage')) },
+            ],
+          },
+          {
+            element: <RequireProfil profils={['ADMINISTRATEUR']} chef />,
+            children: [
+              { path: '/projets-anterieurs/gestion', lazy: page(() => import('@/features/anterieurs/pages/GestionArchivesPage')) },
+              { path: '/projets-anterieurs/archives/nouveau', lazy: page(() => import('@/features/anterieurs/pages/ArchiveFormPage')) },
+              { path: '/projets-anterieurs/archives/:id/modifier', lazy: page(() => import('@/features/anterieurs/pages/ArchiveFormPage')) },
+            ],
+          },
           {
             element: <RequireProfil profils={['ETUDIANT']} />,
             children: [
