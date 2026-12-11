@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProjetArchiveResource;
 use App\Http\Resources\RessourceProjetResource;
 use App\Models\Departement;
+use App\Models\Filiere;
 use App\Models\Projet;
 use App\Models\ProjetArchive;
 use App\Models\RessourceProjet;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
@@ -111,6 +113,7 @@ class ProjetArchiveController extends Controller
     {
         $donnees = $this->valider($request, true);
         Gate::authorize('gererDepartement', [ProjetArchive::class, (string) $donnees['departement_id']]);
+        $this->verifierFiliere((string) $donnees['departement_id'], (string) $donnees['filiere_id']);
         $comptes = $this->comptesEncadrants($request, (string) $donnees['departement_id']);
         $archive = $this->gestion->creer($donnees, $comptes, $this->moi($request));
 
@@ -130,6 +133,9 @@ class ProjetArchiveController extends Controller
         $donnees = $this->valider($request, false);
         if (isset($donnees['departement_id']) && $donnees['departement_id'] !== $archive->departement_id) {
             Gate::authorize('gererDepartement', [ProjetArchive::class, (string) $donnees['departement_id']]);
+        }
+        if (isset($donnees['departement_id']) || isset($donnees['filiere_id'])) {
+            $this->verifierFiliere((string) ($donnees['departement_id'] ?? $archive->departement_id), (string) ($donnees['filiere_id'] ?? $archive->filiere_id));
         }
         $comptes = $request->has('encadrants_comptes') ? $this->comptesEncadrants($request, (string) ($donnees['departement_id'] ?? $archive->departement_id)) : null;
 
@@ -230,7 +236,7 @@ class ProjetArchiveController extends Controller
         Gate::authorize('gererUnDepartement', ProjetArchive::class);
         abort_unless(in_array($format, ['json', 'csv', 'xlsx'], true), 404);
         $exemple = [
-            'reference' => 'PFA-2023-012', 'annee' => '2022-2023', 'departement' => 'Génie Informatique', 'filiere' => '', 'classe' => 'CI1',
+            'reference' => 'PFA-2023-012', 'annee' => '2022-2023', 'departement' => 'Génie Informatique', 'filiere' => 'Génie Logiciel', 'classe' => 'CI1 GL',
             'type' => 'PFA', 'titre' => 'Station météo connectée', 'resume' => 'Mesure de la température et de l\'humidité, envoi des données par LoRa.',
             'mots_cles' => 'météo; IoT; LoRa', 'objectifs' => 'Suivre le climat d\'une parcelle.', 'resultats' => 'Prototype mesurant toutes les 10 minutes.',
             'etat_prototype' => 'partiel', 'difficultes' => 'Portée radio limitée.', 'pistes_amelioration' => 'Ajouter un panneau solaire.',
@@ -309,7 +315,7 @@ class ProjetArchiveController extends Controller
 
         return $request->validate([
             'departement_id' => [$requis, 'uuid', 'exists:departements,id'],
-            'filiere_id' => ['nullable', 'uuid', 'exists:filieres,id'],
+            'filiere_id' => [$requis, 'uuid', 'exists:filieres,id'],
             'classe' => ['nullable', 'string', 'max:100'],
             'annee' => [$requis, 'string', 'regex:/^\d{4}-\d{4}$/'],
             'type_projet' => ['nullable', Rule::enum(TypeProjet::class)],
@@ -328,8 +334,17 @@ class ProjetArchiveController extends Controller
             'materiel' => ['sometimes', 'array', 'max:60'], 'materiel.*.designation' => ['required', 'string', 'max:150'], 'materiel.*.modele_id' => ['nullable', 'uuid', 'exists:modeles_composant,id'],
         ], [
             'annee.regex' => 'Indiquez l\'année universitaire au format 2022-2023.',
+            'filiere_id.required' => 'Choisissez la filière du projet.',
             'resume.min' => 'Le résumé doit faire au moins 10 caractères.',
         ]);
+    }
+
+    /** Département → Filière : la filière du projet doit appartenir à son département. */
+    private function verifierFiliere(string $departementId, string $filiereId): void
+    {
+        if (! Filiere::whereKey($filiereId)->where('departement_id', $departementId)->exists()) {
+            throw ValidationException::withMessages(['filiere_id' => 'Cette filière n\'appartient pas au département choisi.']);
+        }
     }
 
     /** @return list<string> comptes enseignants du département choisis comme encadrants */

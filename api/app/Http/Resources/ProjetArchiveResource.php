@@ -32,7 +32,7 @@ class ProjetArchiveResource extends JsonResource
             'annee' => $this->annee,
             'reference' => $this->reference,
             'departement' => ['id' => $this->departement->id, 'nom' => $this->departement->nom],
-            'filiere' => $this->filiere ? ['id' => $this->filiere->id, 'nom' => $this->filiere->nom] : null,
+            'filiere' => ['id' => $this->filiere->id, 'nom' => $this->filiere->nom],
             'classe' => $this->classe,
             'type_projet' => $this->type_projet ? ['code' => $this->type_projet->value, 'libelle' => $this->type_projet->libelle()] : null,
             'resume' => $this->resume,

@@ -28,7 +28,7 @@ final class LibellesAudit
         'institut_id' => 'Institut', 'filiere_id' => 'Filière', 'duree_reservation_jours' => 'Durée de réservation (jours)',
         'tentative' => 'Tentative n°', 'verrouille_jusqu_au' => 'Verrouillé jusqu\'au', 'motif_refus' => 'Motif du refus',
         'ajoutes' => 'Étudiants ajoutés', 'ignores' => 'Lignes ignorées', 'comptes_actives' => 'Comptes activés',
-        'departements_crees' => 'Départements créés', 'classes_creees' => 'Classes créées', 'origine' => 'Origine',
+        'departements_crees' => 'Départements créés', 'filieres_creees' => 'Filières créées', 'classes_creees' => 'Classes créées', 'origine' => 'Origine',
         'format' => 'Format', 'membre' => 'Membre', 'invite' => 'Étudiant invité', 'type_projet' => 'Type de projet', 'taille_equipe_max' => 'Taille maximale', 'lignes' => 'Lignes exportées', 'grade' => 'Grade', 'specialite' => 'Spécialité',
     ];
 

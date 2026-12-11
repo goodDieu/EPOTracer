@@ -45,6 +45,7 @@ class CompteResource extends JsonResource
             ] : null,
             'etudiant' => $this->type_profil === TypeProfil::Etudiant ? [
                 'ine' => $this->etudiant?->ine,
+                'filiere' => $this->etudiant?->filiere ? ['id' => $this->etudiant->filiere->id, 'nom' => $this->etudiant->filiere->nom] : null,
                 'classe' => $this->etudiant?->classe ? ['id' => $this->etudiant->classe->id, 'nom' => $this->etudiant->classe->nom] : null,
             ] : null,
             'laboratoires' => $this->type_profil === TypeProfil::ResponsableLaboratoire
@@ -62,6 +63,6 @@ class CompteResource extends JsonResource
     /** @return list<string> */
     public static function relations(): array
     {
-        return ['etudiant.departement', 'etudiant.classe', 'enseignant.departement', 'chefferie', 'laboratoires', 'representant.entreprise'];
+        return ['etudiant.departement', 'etudiant.filiere', 'etudiant.classe', 'enseignant.departement', 'chefferie', 'laboratoires', 'representant.entreprise'];
     }
 }

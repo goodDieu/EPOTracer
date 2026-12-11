@@ -50,7 +50,7 @@ class EquipeController extends Controller
         $annee = AnneeAcademique::ouverte();
         $raison = match (true) {
             $annee === null => 'Aucune année universitaire n\'est ouverte : la création d\'équipe reprendra à l\'ouverture de la prochaine année.',
-            $moi->etudiant?->departement_id === null || $moi->etudiant->classe_id === null => 'Votre compte doit être rattaché à une classe avant de créer une équipe : contactez la scolarité.',
+            $moi->etudiant?->departement_id === null || $moi->etudiant->classe_id === null => 'Complétez votre rattachement (département, filière puis classe) dans votre profil avant de créer une équipe.',
             MembreEquipe::where('etudiant_id', $moi->id)->where('annee_id', $annee->id)->where('statut', StatutMembre::Acceptee)->exists() => 'Vous faites déjà partie d\'une équipe pour l\'année '.$annee->libelle.'.',
             default => null,
         };

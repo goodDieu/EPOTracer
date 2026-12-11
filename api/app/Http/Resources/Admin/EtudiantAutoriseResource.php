@@ -18,6 +18,7 @@ class EtudiantAutoriseResource extends JsonResource
             'email' => $this->email,
             'institut' => $this->institut ? ['id' => $this->institut->id, 'nom' => $this->institut->nom] : null,
             'departement' => ['id' => $this->departement->id, 'nom' => $this->departement->nom],
+            'filiere' => $this->filiere ? ['id' => $this->filiere->id, 'nom' => $this->filiere->nom] : null,
             'classe' => $this->classe ? ['id' => $this->classe->id, 'nom' => $this->classe->nom] : null,
             'inscrit' => $this->estInscrit(),
             'inscrit_le' => $this->inscrit_le?->toIso8601String(),

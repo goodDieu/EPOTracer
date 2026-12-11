@@ -33,24 +33,38 @@ class ReferenceController extends Controller
         return $this->options(Institut::orderBy('nom')->get(['id', 'nom']));
     }
 
+    /** Filières d'un département ; sans département, le libellé reprend le département (« Génie Informatique · Génie Logiciel »). */
     public function filieres(Request $request): JsonResponse
     {
-        $requete = Filiere::orderBy('nom');
         if ($request->filled('departement_id')) {
-            $requete->where('departement_id', $request->query('departement_id'));
+            return $this->options(Filiere::where('departement_id', $request->query('departement_id'))->orderBy('nom')->get(['id', 'nom']));
         }
 
-        return $this->options($requete->get(['id', 'nom']));
+        $filieres = Filiere::with('departement:id,nom')->get(['id', 'nom', 'departement_id'])
+            ->sortBy(fn (Filiere $f): string => $f->departement->nom.' '.$f->nom)->values();
+
+        return response()->json(['data' => $filieres->map(fn (Filiere $f): array => ['id' => $f->id, 'libelle' => $f->departement->nom.' · '.$f->nom])]);
     }
 
+    /**
+     * Classes d'une filière (ou d'un département). Sans filière précisée, le libellé reprend la filière,
+     * car un même nom de classe peut exister dans plusieurs filières.
+     */
     public function classes(Request $request): JsonResponse
     {
-        $requete = Classe::orderBy('nom');
-        if ($request->filled('departement_id')) {
-            $requete->where('departement_id', $request->query('departement_id'));
+        $requete = Classe::with('filiere:id,nom')->orderBy('nom');
+        foreach (['departement_id', 'filiere_id'] as $filtre) {
+            if ($request->filled($filtre)) {
+                $requete->where($filtre, $request->query($filtre));
+            }
         }
+        $parFiliere = $request->filled('filiere_id');
 
-        return $this->options($requete->get(['id', 'nom']));
+        return response()->json(['data' => $requete->get(['id', 'nom', 'filiere_id'])->map(fn (Classe $c): array => [
+            'id' => $c->id,
+            'libelle' => $parFiliere ? $c->nom : $c->filiere->nom.' · '.$c->nom,
+            'filiere_id' => $c->filiere_id,
+        ])->sortBy('libelle')->values()]);
     }
 
     public function laboratoires(): JsonResponse

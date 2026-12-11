@@ -37,7 +37,7 @@ function depuisArchive(a: FicheArchive): ValeursArchive {
   const auMoinsUn = (l: string[]) => (l.length ? l : [''])
   return {
     departement_id: a.departement.id,
-    filiere_id: a.filiere?.id ?? '',
+    filiere_id: a.filiere.id,
     classe: a.classe ?? '',
     annee: a.annee,
     type_projet: a.type_projet?.code ?? '',
@@ -158,7 +158,9 @@ function Formulaire({ archive }: { archive: FicheArchive | null }) {
           <Select
             id="filiere"
             label="Filière"
-            placeholder="Facultatif"
+            placeholder={v.departement_id ? 'Choisir une filière' : "Choisissez d'abord le département"}
+            disabled={!v.departement_id}
+            error={erreur('filiere_id')}
             value={v.filiere_id}
             options={(filieres.data ?? []).map((f) => ({ value: f.id, label: f.libelle }))}
             onChange={(e) => {
@@ -168,7 +170,7 @@ function Formulaire({ archive }: { archive: FicheArchive | null }) {
           <Input
             id="classe"
             label="Classe"
-            placeholder="ex. CI1 Génie Informatique"
+            placeholder="ex. CI2 GL (classe d'origine, facultatif)"
             value={v.classe}
             onChange={(e) => {
               maj('classe', e.target.value)

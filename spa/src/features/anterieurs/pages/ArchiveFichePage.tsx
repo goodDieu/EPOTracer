@@ -55,7 +55,7 @@ export function ArchiveFichePage() {
       <PageHeader
         eyebrow={`Projet antérieur · ${a.annee}`}
         title={a.titre}
-        description={[a.departement.nom, a.filiere?.nom, a.classe, a.type_projet?.libelle, a.reference].filter(Boolean).join(' · ')}
+        description={[a.departement.nom, a.filiere.nom, a.classe, a.type_projet?.libelle, a.reference].filter(Boolean).join(' · ')}
         icon={<Archive aria-hidden className="size-5" />}
         actions={
           a.permissions.modifier ? (

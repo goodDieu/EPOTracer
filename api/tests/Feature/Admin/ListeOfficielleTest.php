@@ -30,13 +30,13 @@ class ListeOfficielleTest extends TestCase
     {
         return ['institut' => ['nom' => 'Institut Supérieur d\'Informatique', 'departements' => [[
             'nom' => 'Génie Logiciel',
-            'classes' => [['nom' => 'L3 GL', 'etudiants' => [
+            'filieres' => [['nom' => 'Développement logiciel', 'classes' => [['nom' => 'L3 GL', 'etudiants' => [
                 ['INE' => 'N01234520231', 'email' => 'amadou.ouedraogo@exemple.bf'],
                 ['INE' => 'N06789020232', 'email' => 'Fatimata.Kabore@exemple.bf'],
                 ['INE' => 'N06789020232', 'email' => 'autre@exemple.bf'],
                 ['INE' => '??', 'email' => 'x@exemple.bf'],
                 ['INE' => 'N09999999999', 'email' => 'pas-un-email'],
-            ]]],
+            ]]]]],
         ]]]];
     }
 
@@ -62,11 +62,15 @@ class ListeOfficielleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.ajoutes', 2)
             ->assertJsonPath('data.departements_crees', 1)
+            ->assertJsonPath('data.filieres_creees', 1)
             ->assertJsonPath('data.classes_creees', 1);
 
         $this->assertDatabaseCount('etudiants_autorises', 2);
         $departement = Departement::where('nom', 'Génie Logiciel')->firstOrFail();
         $this->assertSame('GL', $departement->code);
+        $ligne = EtudiantAutorise::with('classe.filiere')->where('ine', 'N01234520231')->firstOrFail();
+        $this->assertSame('Développement logiciel', $ligne->classe?->filiere->nom);
+        $this->assertSame($ligne->classe->filiere_id, $ligne->filiere_id);
         $this->assertNotNull($departement->institut_id);
         $this->assertDatabaseHas('journal_audit', ['action' => 'IMPORT_LISTE_ETUDIANTS']);
 
@@ -85,9 +89,9 @@ class ListeOfficielleTest extends TestCase
         $departement = Departement::create(['nom' => 'Génie Logiciel', 'code' => 'GL']);
         EtudiantAutorise::create(['ine' => 'N01234520231', 'email' => 'deja@exemple.bf', 'departement_id' => $departement->id]);
 
-        $csv = "\u{FEFF}Institut;Département;Classe;INE;E-mail\n"
-            ."ISI;genie logiciel;L3 GL;N01234520231;amadou@exemple.bf\n"
-            ."ISI;Génie Logiciel;L3 GL;n05555555555;awa@exemple.bf\n";
+        $csv = "\u{FEFF}Institut;Département;Filière;Classe;INE;E-mail\n"
+            ."ISI;genie logiciel;Développement;L3 GL;N01234520231;amadou@exemple.bf\n"
+            ."ISI;Génie Logiciel;Développement;L3 GL;n05555555555;awa@exemple.bf\n";
 
         $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => UploadedFile::fake()->createWithContent('liste.csv', $csv)])
             ->assertCreated()
@@ -105,7 +109,7 @@ class ListeOfficielleTest extends TestCase
         $institut = Institut::create(['nom' => 'Institut du Génie Informatique et Télécommunications', 'code' => 'IGIT']);
         Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI', 'institut_id' => $institut->id]);
 
-        $csv = "institut;departement;classe;INE;email\nIGIT;gi;CI1 GI;N01111111111;a@exemple.bf\n";
+        $csv = "institut;departement;filiere;classe;INE;email\nIGIT;gi;Génie Logiciel;CI1 GI;N01111111111;a@exemple.bf\n";
 
         $id = $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => UploadedFile::fake()->createWithContent('liste.csv', $csv)])
             ->assertCreated()
@@ -123,15 +127,44 @@ class ListeOfficielleTest extends TestCase
         $chemin = tempnam(sys_get_temp_dir(), 'liste').'.xlsx';
         $writer = new Writer;
         $writer->openToFile($chemin);
-        $writer->addRow(Row::fromValues(['institut', 'departement', 'classe', 'INE', 'email']));
-        $writer->addRow(Row::fromValues(['ISI', 'Électronique', 'L2 EL', 'N07777777777', 'paul@exemple.bf']));
+        $writer->addRow(Row::fromValues(['institut', 'departement', 'filiere', 'classe', 'INE', 'email']));
+        $writer->addRow(Row::fromValues(['ISI', 'Électronique', 'Électronique embarquée', 'L2 EL', 'N07777777777', 'paul@exemple.bf']));
         $writer->close();
 
         $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => new UploadedFile($chemin, 'liste.xlsx', null, null, true)])
             ->assertCreated()
             ->assertJsonPath('data.format', 'xlsx')
             ->assertJsonPath('data.resume.nouveaux', 1)
-            ->assertJsonPath('data.resume.classes_a_creer.0.classe', 'L2 EL');
+            ->assertJsonPath('data.resume.classes_a_creer.0.classe', 'L2 EL')
+            ->assertJsonPath('data.resume.filieres_a_creer.0.filiere', 'Électronique embarquée');
+    }
+
+    public function test_classe_sans_filiere_resolue_si_unique_sinon_erreur_claire(): void
+    {
+        $this->connecterAdmin();
+        $gi = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI']);
+        $this->classe($gi, 'CI1', 'Génie Logiciel');
+        $this->classe($gi, 'CI1', 'Intelligence Artificielle');
+        $this->classe($gi, 'CI2 GL', 'Génie Logiciel');
+
+        // Ancien format sans colonne filière : classe unique retrouvée, classe ambiguë ou inconnue signalée.
+        $csv = "institut;departement;classe;INE;email\n"
+            ."ISI;GI;CI2 GL;N01111111111;a@exemple.bf\n"
+            ."ISI;GI;CI1;N02222222222;b@exemple.bf\n"
+            ."ISI;GI;CI9;N03333333333;c@exemple.bf\n";
+        $reponse = $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => UploadedFile::fake()->createWithContent('liste.csv', $csv)])
+            ->assertCreated()->assertJsonPath('data.resume.nouveaux', 1)->assertJsonPath('data.resume.invalides', 2)
+            ->assertJsonPath('data.lignes.0.filiere', 'Génie Logiciel');
+        $this->assertStringContainsString('ambiguë', (string) json_encode($reponse->json('data.lignes.1'), JSON_UNESCAPED_UNICODE));
+        $this->assertStringContainsString('Filière manquante', (string) json_encode($reponse->json('data.lignes.2'), JSON_UNESCAPED_UNICODE));
+
+        // Même nom de classe dans deux filières : la filière précisée lève l'ambiguïté.
+        $csv = "institut;departement;filiere;classe;INE;email\nISI;GI;Intelligence Artificielle;CI1;N02222222222;b@exemple.bf\n";
+        $id = $this->post('/api/v1/admin/etudiants-autorises/imports', ['fichier' => UploadedFile::fake()->createWithContent('liste.csv', $csv)])
+            ->assertCreated()->assertJsonPath('data.resume.nouveaux', 1)->assertJsonPath('data.resume.classes_a_creer', [])->json('data.id');
+        $this->postJson("/api/v1/admin/etudiants-autorises/imports/{$id}/confirmer")->assertOk()->assertJsonPath('data.classes_creees', 0);
+        $ligne = EtudiantAutorise::with('classe.filiere')->where('ine', 'N02222222222')->firstOrFail();
+        $this->assertSame('Intelligence Artificielle', $ligne->classe?->filiere->nom);
     }
 
     public function test_fichiers_refuses_avec_un_message_clair(): void
@@ -208,7 +241,7 @@ class ListeOfficielleTest extends TestCase
         $this->assertStringContainsString('"INE": "N01234520231"', (string) $json->streamedContent());
 
         $csv = $this->get('/api/v1/admin/etudiants-autorises/modeles/csv')->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
-        $this->assertStringContainsString('institut;departement;classe;INE;email', (string) $csv->streamedContent());
+        $this->assertStringContainsString('institut;departement;filiere;classe;INE;email', (string) $csv->streamedContent());
 
         $this->get('/api/v1/admin/etudiants-autorises/modeles/xlsx')->assertOk()
             ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

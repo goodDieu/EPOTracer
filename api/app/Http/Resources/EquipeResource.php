@@ -35,7 +35,7 @@ class EquipeResource extends JsonResource
             'statut' => ['code' => $this->statut->value, 'libelle' => $this->statut->libelle()],
             'annee' => $this->annee->libelle,
             'departement' => ['id' => $this->departement->id, 'nom' => $this->departement->nom],
-            'classe' => $this->classe ? ['id' => $this->classe->id, 'nom' => $this->classe->nom] : null,
+            'classe' => $this->classe ? ['id' => $this->classe->id, 'nom' => $this->classe->nom, 'filiere' => $this->classe->filiere->nom] : null,
             'chef' => $chef ? ['id' => $chef->etudiant_id, 'nom_complet' => $chef->etudiant->nom_complet] : null,
             'membres' => $membres->map(fn (MembreEquipe $m): array => [
                 'id' => $m->id,
@@ -72,6 +72,6 @@ class EquipeResource extends JsonResource
     /** @return list<string> */
     public static function relations(): array
     {
-        return ['annee', 'departement', 'classe', 'membres.etudiant', 'invitations.etudiant', 'projet.sujet.encadrements.enseignant'];
+        return ['annee', 'departement', 'classe.filiere', 'membres.etudiant', 'invitations.etudiant', 'projet.sujet.encadrements.enseignant'];
     }
 }

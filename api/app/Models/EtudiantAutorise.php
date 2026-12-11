@@ -17,11 +17,13 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property string|null $institut_id
  * @property string $departement_id
+ * @property string|null $filiere_id
  * @property string|null $classe_id
  * @property string|null $utilisateur_id
  * @property Carbon|null $inscrit_le
  * @property-read Institut|null $institut
  * @property-read Departement $departement
+ * @property-read Filiere|null $filiere
  * @property-read Classe|null $classe
  * @property-read Utilisateur|null $utilisateur
  */
@@ -32,7 +34,26 @@ class EtudiantAutorise extends Model implements Libellable
     protected $table = 'etudiants_autorises';
 
     /** @var list<string> */
-    protected $fillable = ['ine', 'email', 'institut_id', 'departement_id', 'classe_id'];
+    protected $fillable = ['ine', 'email', 'institut_id', 'departement_id', 'filiere_id', 'classe_id'];
+
+    /** Département → Filière → Classe : la classe fixe la filière, la filière fixe le département. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $ligne): void {
+            if ($ligne->classe_id !== null && $ligne->isDirty('classe_id')) {
+                $classe = Classe::query()->find($ligne->classe_id, ['filiere_id', 'departement_id']);
+                if ($classe instanceof Classe) {
+                    $ligne->filiere_id = $classe->filiere_id;
+                    $ligne->departement_id = $classe->departement_id;
+                }
+            } elseif ($ligne->filiere_id !== null && $ligne->isDirty('filiere_id')) {
+                $departement = Filiere::query()->whereKey($ligne->filiere_id)->value('departement_id');
+                if (is_string($departement)) {
+                    $ligne->departement_id = $departement;
+                }
+            }
+        });
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -67,6 +88,12 @@ class EtudiantAutorise extends Model implements Libellable
     public function departement(): BelongsTo
     {
         return $this->belongsTo(Departement::class);
+    }
+
+    /** @return BelongsTo<Filiere, $this> */
+    public function filiere(): BelongsTo
+    {
+        return $this->belongsTo(Filiere::class);
     }
 
     /** @return BelongsTo<Classe, $this> */

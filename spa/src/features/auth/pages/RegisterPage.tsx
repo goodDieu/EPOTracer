@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { IdCard, Mail, MailCheck, Phone, UserPlus } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { Alert, Button, Input, PasswordInput } from '@/components/ui'
 import { AuthLayout } from '@/components/layout/AuthLayout'
+import { ChampsRattachement } from '@/features/admin/components/ChampsRattachement'
 import { api } from '@/lib/api'
 import { appliquerErreursChamps, messageErreur } from '../errors'
 import { emailSchema, nouveauMotDePasseSchema } from '../schemas'
@@ -26,6 +27,9 @@ const schema = z
     telephone: z.string().trim().max(30),
     password: nouveauMotDePasseSchema,
     password_confirmation: z.string(),
+    departement_id: z.string(),
+    filiere_id: z.string(),
+    classe_id: z.string(),
   })
   .refine((d) => d.password === d.password_confirmation, { path: ['password_confirmation'], error: 'Les deux mots de passe ne correspondent pas.' })
 
@@ -39,15 +43,25 @@ export function RegisterPage() {
     handleSubmit,
     setError,
     getValues,
+    setValue,
+    control,
     formState: { errors },
   } = useForm<Valeurs>({
     resolver: zodResolver(schema),
-    defaultValues: { ine: '', email: '', prenom: '', nom: '', telephone: '', password: '', password_confirmation: '' },
+    defaultValues: { ine: '', email: '', prenom: '', nom: '', telephone: '', password: '', password_confirmation: '', departement_id: '', filiere_id: '', classe_id: '' },
   })
+  const [departementId, filiereId, classeId] = useWatch({ control, name: ['departement_id', 'filiere_id', 'classe_id'] })
   const inscription = useMutation({
-    mutationFn: (v: Valeurs) => api.post<{ message: string }>('/auth/register', { ...v, telephone: v.telephone || null }),
+    mutationFn: (v: Valeurs) =>
+      api.post<{ message: string }>('/auth/register', {
+        ...v,
+        telephone: v.telephone || null,
+        departement_id: v.departement_id || null,
+        filiere_id: v.filiere_id || null,
+        classe_id: v.classe_id || null,
+      }),
     onError: (e) => {
-      appliquerErreursChamps(e, setError, ['ine', 'email', 'prenom', 'nom', 'telephone', 'password', 'password_confirmation'])
+      appliquerErreursChamps(e, setError, ['ine', 'email', 'prenom', 'nom', 'telephone', 'password', 'password_confirmation', 'departement_id', 'filiere_id', 'classe_id'])
     },
   })
 
@@ -107,6 +121,22 @@ export function RegisterPage() {
           error={errors.telephone?.message}
           {...register('telephone')}
         />
+        <fieldset className="flex flex-col gap-3 rounded-[10px] border border-border p-3">
+          <legend className="px-1 text-sm font-medium text-fg">{t('inscription.rattachement')}</legend>
+          <p className="text-xs text-fg-muted">{t('inscription.rattachementAide')}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <ChampsRattachement
+              prefixe="inscription-"
+              valeur={{ departement_id: departementId, filiere_id: filiereId, classe_id: classeId }}
+              erreurs={{ departement_id: errors.departement_id?.message, filiere_id: errors.filiere_id?.message, classe_id: errors.classe_id?.message }}
+              onChange={(r) => {
+                setValue('departement_id', r.departement_id)
+                setValue('filiere_id', r.filiere_id)
+                setValue('classe_id', r.classe_id)
+              }}
+            />
+          </div>
+        </fieldset>
         <PasswordInput
           placeholder="12 caractères minimum"
           id="password"

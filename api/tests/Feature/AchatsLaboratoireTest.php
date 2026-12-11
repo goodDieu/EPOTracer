@@ -56,7 +56,7 @@ class AchatsLaboratoireTest extends TestCase
         parent::setUp();
         $annee = AnneeAcademique::create(['libelle' => '2025-2026', 'date_debut' => '2025-10-01', 'date_fin' => '2026-07-31', 'statut' => StatutAnnee::Ouverte]);
         $this->gi = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI', 'duree_reservation_jours' => 10]);
-        $classe = Classe::create(['departement_id' => $this->gi->id, 'nom' => 'CI1 GI']);
+        $classe = $this->classe($this->gi->id, 'CI1 GI');
         $this->labo = Laboratoire::create(['nom' => 'Laboratoire d\'Électronique', 'code' => 'LEE']);
         $this->responsable = Utilisateur::factory()->profil(TypeProfil::ResponsableLaboratoire)->create(['prenom' => 'Moussa', 'nom' => 'Ilboudo']);
         $this->labo->responsables()->attach($this->responsable->id);

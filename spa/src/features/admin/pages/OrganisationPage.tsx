@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Building, Building2, CalendarCheck, CalendarDays, CalendarX, Crown, FlaskConical, GraduationCap, Network, School, SlidersHorizontal, UsersRound } from 'lucide-react'
 import { Badge, IconButton, PageHeader, Select, Tabs, useToast, type Onglet } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
-import { formatDate, NON_RENSEIGNE } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { adminApi } from '../api'
 import { CrudSection, type ApiCrud } from '../components/CrudSection'
 import { DesignerChefModal } from '../components/DesignerChefModal'
@@ -171,7 +171,12 @@ function Filieres() {
 function Classes() {
   const departements = useDepartementsOptions()
   const [departement, setDepartement] = useState('')
-  const filieres = useFilieresOptions(departement || undefined)
+  const [filiere, setFiliere] = useState('')
+  // Sans département choisi, toutes les filières sont proposées avec leur département.
+  const filieres = useFilieresOptions(departement || undefined, true)
+  const parametres: Record<string, string> = {}
+  if (departement) parametres.departement_id = departement
+  if (filiere) parametres.filiere_id = filiere
 
   return (
     <CrudSection<Classe>
@@ -179,25 +184,48 @@ function Classes() {
       api={crud<Classe>(adminApi.classes)}
       article={{ un: 'une classe', le: 'la classe' }}
       icone={<School aria-hidden className="size-7" />}
-      parametres={departement ? { departement_id: departement } : {}}
-      filtres={<FiltreDepartement valeur={departement} onChange={setDepartement} options={enOptions(departements.data)} />}
-      libelle={(c) => c.nom}
-      valeurs={(c) => ({ nom: c.nom, departement_id: c.departement.id, filiere_id: c.filiere?.id ?? '' })}
+      parametres={parametres}
+      filtres={
+        <>
+          <FiltreDepartement
+            valeur={departement}
+            onChange={(v) => {
+              setDepartement(v)
+              setFiliere('')
+            }}
+            options={enOptions(departements.data)}
+          />
+          <div className="w-full md:max-w-xs">
+            <Select
+              id="filtre-org-filiere"
+              label="Filière"
+              placeholder="Toutes les filières"
+              options={enOptions(filieres.data)}
+              value={filiere}
+              onChange={(e) => {
+                setFiliere(e.target.value)
+              }}
+            />
+          </div>
+        </>
+      }
+      libelle={(c) => `${c.nom} (${c.filiere.nom})`}
+      valeurs={(c) => ({ nom: c.nom, filiere_id: c.filiere.id })}
       champs={[
-        { nom: 'departement_id', libelle: 'Département', type: 'select', requis: true, options: enOptions(departements.data) },
         {
           nom: 'filiere_id',
           libelle: 'Filière',
           type: 'select',
+          requis: true,
           options: enOptions(filieres.data),
-          aide: departement ? undefined : 'Filtrez d’abord la liste par département pour proposer ses filières.',
+          aide: 'La classe appartient à une filière, et donc à son département. Son nom est unique dans la filière.',
         },
-        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. CI1 GI' },
+        { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. CI1 GL' },
       ]}
       colonnes={[
         { cle: 'nom', titre: 'Classe', rendu: (c) => <span className="font-medium">{c.nom}</span> },
+        { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere.nom },
         { cle: 'departement', titre: 'Département', rendu: (c) => c.departement.nom },
-        { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span> },
       ]}
     />
   )

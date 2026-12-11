@@ -18,7 +18,7 @@ export interface Equipe {
   statut: CodeLibelle<'ACTIVE' | 'DISSOUTE'>
   annee: string
   departement: Reference
-  classe: Reference | null
+  classe: (Reference & { filiere: string }) | null
   chef: { id: string; nom_complet: string } | null
   membres: MembreEquipe[]
   invitations: { id: string; nom_complet: string; envoyee_le: string }[]

@@ -38,8 +38,8 @@ class ListeOfficielleController extends Controller
         Gate::authorize('viewAny', EtudiantAutorise::class);
         $request->validate(['statut' => ['nullable', 'in:inscrit,non_inscrit']]);
 
-        $requete = EtudiantAutorise::with(['institut', 'departement', 'classe', 'utilisateur']);
-        foreach (['departement_id', 'classe_id', 'institut_id'] as $filtre) {
+        $requete = EtudiantAutorise::with(['institut', 'departement', 'filiere', 'classe', 'utilisateur']);
+        foreach (['departement_id', 'filiere_id', 'classe_id', 'institut_id'] as $filtre) {
             if ($request->filled($filtre)) {
                 $requete->where($filtre, $request->query($filtre));
             }
@@ -70,7 +70,7 @@ class ListeOfficielleController extends Controller
         Gate::authorize('create', EtudiantAutorise::class);
         $ligne = $this->organisation->creer(new EtudiantAutorise, $request->validated(), $this->acteur($request));
 
-        return new EtudiantAutoriseResource($ligne->load(['institut', 'departement', 'classe', 'utilisateur']));
+        return new EtudiantAutoriseResource($ligne->load(['institut', 'departement', 'filiere', 'classe', 'utilisateur']));
     }
 
     public function update(EtudiantAutoriseRequest $request, EtudiantAutorise $etudiantAutorise): EtudiantAutoriseResource
@@ -82,7 +82,7 @@ class ListeOfficielleController extends Controller
         }
         $this->organisation->modifier($etudiantAutorise, $request->validated(), $this->acteur($request));
 
-        return new EtudiantAutoriseResource($etudiantAutorise->load(['institut', 'departement', 'classe', 'utilisateur']));
+        return new EtudiantAutoriseResource($etudiantAutorise->load(['institut', 'departement', 'filiere', 'classe', 'utilisateur']));
     }
 
     public function destroy(Request $request, EtudiantAutorise $etudiantAutorise): Response
@@ -158,12 +158,12 @@ class ListeOfficielleController extends Controller
         abort_unless(in_array($format, ['json', 'csv', 'xlsx'], true), 404);
 
         if ($format === 'json') {
-            $exemple = ['institut' => ['nom' => 'Institut Supérieur d\'Informatique', 'departements' => [[
-                'nom' => 'Génie Logiciel',
-                'classes' => [['nom' => 'L3 GL', 'etudiants' => [
+            $exemple = ['institut' => ['nom' => 'Institut du Génie Informatique et Télécommunications', 'departements' => [[
+                'nom' => 'Génie Informatique',
+                'filieres' => [['nom' => 'Génie Logiciel', 'classes' => [['nom' => 'CI1 GL', 'etudiants' => [
                     ['INE' => 'N01234520231', 'email' => 'amadou.ouedraogo@exemple.bf'],
                     ['INE' => 'N06789020232', 'email' => 'fatimata.kabore@exemple.bf'],
-                ]]],
+                ]]]]],
             ]]]];
 
             return response()->streamDownload(
@@ -173,9 +173,9 @@ class ListeOfficielleController extends Controller
             );
         }
 
-        return Tableur::telecharger($format, 'modele-liste-etudiants', ['institut', 'departement', 'classe', 'INE', 'email'], [
-            ['Institut Supérieur d\'Informatique', 'Génie Logiciel', 'L3 GL', 'N01234520231', 'amadou.ouedraogo@exemple.bf'],
-            ['Institut Supérieur d\'Informatique', 'Génie Logiciel', 'L3 GL', 'N06789020232', 'fatimata.kabore@exemple.bf'],
+        return Tableur::telecharger($format, 'modele-liste-etudiants', ['institut', 'departement', 'filiere', 'classe', 'INE', 'email'], [
+            ['Institut du Génie Informatique et Télécommunications', 'Génie Informatique', 'Génie Logiciel', 'CI1 GL', 'N01234520231', 'amadou.ouedraogo@exemple.bf'],
+            ['Institut du Génie Informatique et Télécommunications', 'Génie Informatique', 'Génie Logiciel', 'CI1 GL', 'N06789020232', 'fatimata.kabore@exemple.bf'],
         ]);
     }
 

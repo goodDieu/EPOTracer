@@ -19,7 +19,7 @@ class RoutesProtegeesTest extends TestCase
     private const PUBLIQUES = [
         'POST api/v1/auth/login', 'POST api/v1/auth/forgot-password', 'POST api/v1/auth/reset-password', 'POST api/v1/auth/email/resend',
         'POST api/v1/auth/register', 'POST api/v1/auth/register-company', 'GET api/v1/auth/verify-email/{id}/{hash}',
-        'GET api/v1/etablissement', 'GET api/v1/etablissement/logo', 'GET api/v1/references/departements',
+        'GET api/v1/etablissement', 'GET api/v1/etablissement/logo', 'GET api/v1/references/departements', 'GET api/v1/references/filieres', 'GET api/v1/references/classes',
     ];
 
     /** Routes qu'un étudiant authentifié, même sans équipe, peut légitimement appeler avec succès. */

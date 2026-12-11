@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\TypeProfil;
 use App\Http\Controllers\Api\V1\PreferencesController;
 use App\Models\Utilisateur;
 use Illuminate\Http\Request;
@@ -41,6 +42,26 @@ class UtilisateurResource extends JsonResource
                 'departement_id' => $this->chefferie->departement_id,
                 'departement' => $this->chefferie->departement->nom,
             ] : null,
+            // Étudiant : rattachement Département → Filière → Classe (complet = classe fixée).
+            'rattachement' => $this->rattachement(),
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function rattachement(): ?array
+    {
+        if ($this->resource->type_profil !== TypeProfil::Etudiant) {
+            return null;
+        }
+        $this->resource->loadMissing(['etudiant.departement', 'etudiant.filiere', 'etudiant.classe']);
+        $etudiant = $this->resource->etudiant;
+        $element = fn ($m): ?array => $m === null ? null : ['id' => $m->id, 'nom' => $m->nom];
+
+        return [
+            'departement' => $element($etudiant?->departement),
+            'filiere' => $element($etudiant?->filiere),
+            'classe' => $element($etudiant?->classe),
+            'complet' => $etudiant?->classe_id !== null,
         ];
     }
 }

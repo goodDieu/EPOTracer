@@ -35,7 +35,7 @@ class EquipesTest extends TestCase
         parent::setUp();
         AnneeAcademique::create(['libelle' => '2025-2026', 'date_debut' => '2025-10-01', 'date_fin' => '2026-07-31', 'statut' => StatutAnnee::Ouverte]);
         $this->departement = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI']);
-        $this->classe = Classe::create(['departement_id' => $this->departement->id, 'nom' => 'CI1 GI']);
+        $this->classe = $this->classe($this->departement->id, 'CI1 GI');
     }
 
     private function etudiant(string $prenom, string $nom = 'Ouedraogo', ?Classe $classe = null): Utilisateur
@@ -164,7 +164,7 @@ class EquipesTest extends TestCase
 
     public function test_seuls_les_camarades_de_classe_peuvent_etre_invites(): void
     {
-        $autreClasse = Classe::create(['departement_id' => $this->departement->id, 'nom' => 'CI2 GI']);
+        $autreClasse = $this->classe($this->departement->id, 'CI2 GI');
         $equipe = $this->creerEquipe($this->etudiant('Amadou'));
         $ailleurs = $this->etudiant('Paul', 'Zongo', $autreClasse);
         $prof = Utilisateur::factory()->profil(TypeProfil::Enseignant)->create();
@@ -263,7 +263,7 @@ class EquipesTest extends TestCase
     {
         $this->creerEquipe($this->etudiant('Amadou'), 'Les Bâtisseurs');
         $autreDep = Departement::create(['nom' => 'Génie Électrique', 'code' => 'GE']);
-        $this->changerDeSession($this->etudiant('Paul', 'Zongo', Classe::create(['departement_id' => $autreDep->id, 'nom' => 'CI1 GE'])));
+        $this->changerDeSession($this->etudiant('Paul', 'Zongo', $this->classe($autreDep->id, 'CI1 GE')));
         $this->postJson('/api/v1/equipes', ['nom' => 'Solaire', 'type_projet' => 'PFA'])->assertCreated();
 
         $chef = Utilisateur::factory()->profil(TypeProfil::Enseignant)->create();

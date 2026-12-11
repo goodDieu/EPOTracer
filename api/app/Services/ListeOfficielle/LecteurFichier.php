@@ -23,13 +23,14 @@ final class LecteurFichier
     private const COLONNES = [
         'institut' => 'institut', 'etablissement' => 'institut',
         'departement' => 'departement',
+        'filiere' => 'filiere',
         'classe' => 'classe',
         'ine' => 'ine',
         'email' => 'email', 'e-mail' => 'email', 'mail' => 'email', 'courriel' => 'email',
     ];
 
     /**
-     * @return array{format: string, lignes: list<array{ligne: int, institut: string, departement: string, classe: string, ine: string, email: string}>}
+     * @return array{format: string, lignes: list<array{ligne: int, institut: string, departement: string, filiere: string, classe: string, ine: string, email: string}>}
      */
     public function lire(UploadedFile $fichier): array
     {
@@ -64,10 +65,10 @@ final class LecteurFichier
     }
 
     /**
-     * Format : {"institut": {"nom", "departements": [{"nom", "classes": [{"nom", "etudiants": [{"INE", "email"}]}]}]}}
-     * (un tableau de plusieurs instituts est aussi accepté).
+     * Format : {"institut": {"nom", "departements": [{"nom", "filieres": [{"nom", "classes": [{"nom", "etudiants": [{"INE", "email"}]}]}]}]}}
+     * (un tableau de plusieurs instituts est aussi accepté ; l'ancien format sans « filieres » reste lu).
      *
-     * @return list<array{ligne: int, institut: string, departement: string, classe: string, ine: string, email: string}>
+     * @return list<array{ligne: int, institut: string, departement: string, filiere: string, classe: string, ine: string, email: string}>
      */
     private function lireJson(string $contenu): array
     {
@@ -88,16 +89,21 @@ final class LecteurFichier
         $numero = 0;
         foreach ($instituts as $institut) {
             foreach ($this->liste($institut, 'departements') as $departement) {
-                foreach ($this->liste($departement, 'classes') as $classe) {
-                    foreach ($this->liste($classe, 'etudiants') as $etudiant) {
-                        $lignes[] = [
-                            'ligne' => ++$numero,
-                            'institut' => $this->texte($institut['nom'] ?? ''),
-                            'departement' => $this->texte($departement['nom'] ?? ''),
-                            'classe' => $this->texte($classe['nom'] ?? ''),
-                            'ine' => $this->texte($etudiant['INE'] ?? $etudiant['ine'] ?? ''),
-                            'email' => $this->texte($etudiant['email'] ?? $etudiant['EMAIL'] ?? ''),
-                        ];
+                // Filières (format actuel) ou classes directement sous le département (ancien format).
+                $filieres = array_key_exists('filieres', $departement) ? $this->liste($departement, 'filieres') : [['nom' => '', 'classes' => $departement['classes'] ?? []]];
+                foreach ($filieres as $filiere) {
+                    foreach ($this->liste($filiere, 'classes') as $classe) {
+                        foreach ($this->liste($classe, 'etudiants') as $etudiant) {
+                            $lignes[] = [
+                                'ligne' => ++$numero,
+                                'institut' => $this->texte($institut['nom'] ?? ''),
+                                'departement' => $this->texte($departement['nom'] ?? ''),
+                                'filiere' => $this->texte($filiere['nom'] ?? ''),
+                                'classe' => $this->texte($classe['nom'] ?? ''),
+                                'ine' => $this->texte($etudiant['INE'] ?? $etudiant['ine'] ?? ''),
+                                'email' => $this->texte($etudiant['email'] ?? $etudiant['EMAIL'] ?? ''),
+                            ];
+                        }
                     }
                 }
             }
@@ -126,7 +132,7 @@ final class LecteurFichier
     }
 
     /**
-     * @return list<array{ligne: int, institut: string, departement: string, classe: string, ine: string, email: string}>
+     * @return list<array{ligne: int, institut: string, departement: string, filiere: string, classe: string, ine: string, email: string}>
      */
     private function lireTableur(ReaderCsv|ReaderXlsx $lecteur, string $chemin): array
     {
@@ -147,7 +153,7 @@ final class LecteurFichier
                         continue;
                     }
                     $ligne = ['ligne' => (int) $numero];
-                    foreach (['institut', 'departement', 'classe', 'ine', 'email'] as $cle) {
+                    foreach (['institut', 'departement', 'filiere', 'classe', 'ine', 'email'] as $cle) {
                         $ligne[$cle] = isset($colonnes[$cle]) ? ($valeurs[$colonnes[$cle]] ?? '') : '';
                     }
                     $lignes[] = $ligne;
@@ -180,7 +186,7 @@ final class LecteurFichier
 
         $manquantes = array_diff(['departement', 'ine', 'email'], array_keys($colonnes));
         if ($manquantes !== []) {
-            throw $this->erreur('Colonnes manquantes : '.implode(', ', $manquantes).'. La première ligne doit contenir : institut, departement, classe, INE, email.');
+            throw $this->erreur('Colonnes manquantes : '.implode(', ', $manquantes).'. La première ligne doit contenir : institut, departement, filiere, classe, INE, email.');
         }
 
         return $colonnes;

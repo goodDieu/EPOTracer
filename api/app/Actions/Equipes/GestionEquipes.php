@@ -37,7 +37,7 @@ class GestionEquipes
     {
         $profil = $etudiant->etudiant;
         if ($profil?->classe_id === null || $profil->departement_id === null) {
-            throw $this->conflit('Votre compte doit être rattaché à une classe avant de créer une équipe. Contactez la scolarité.');
+            throw $this->conflit('Complétez votre rattachement (département, filière puis classe) dans votre profil avant de créer une équipe.');
         }
         $annee = $this->anneeOuverte();
 

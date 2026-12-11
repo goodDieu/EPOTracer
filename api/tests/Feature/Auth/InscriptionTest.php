@@ -5,7 +5,6 @@ namespace Tests\Feature\Auth;
 use App\Enums\StatutCompte;
 use App\Enums\TypeProfil;
 use App\Models\ChefDepartement;
-use App\Models\Classe;
 use App\Models\DemandeCompteEntreprise;
 use App\Models\Departement;
 use App\Models\Enseignant;
@@ -77,7 +76,7 @@ class InscriptionTest extends TestCase
     {
         Notification::fake();
         $departement = Departement::create(['nom' => 'Génie Logiciel', 'code' => 'GL']);
-        $classe = Classe::create(['departement_id' => $departement->id, 'nom' => 'L3 GL']);
+        $classe = $this->classe($departement->id, 'L3 GL');
         $ligne = EtudiantAutorise::create(['ine' => 'N01234520231', 'email' => 'amadou.ouedraogo@exemple.bf', 'departement_id' => $departement->id, 'classe_id' => $classe->id]);
 
         $this->postJson('/api/v1/auth/register', $this->donnees())->assertCreated();

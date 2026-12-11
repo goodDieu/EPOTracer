@@ -8,7 +8,6 @@ use App\Enums\StatutProjet;
 use App\Enums\TypeProfil;
 use App\Models\AnneeAcademique;
 use App\Models\ChefDepartement;
-use App\Models\Classe;
 use App\Models\Composant;
 use App\Models\Departement;
 use App\Models\Encadrement;
@@ -83,7 +82,7 @@ class AjustementsTest extends TestCase
         $gi = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI']);
         $ancienne = AnneeAcademique::create(['libelle' => '2024-2025', 'date_debut' => '2024-10-01', 'date_fin' => '2025-07-31', 'statut' => StatutAnnee::Cloturee]);
         $etudiant = Utilisateur::factory()->create();
-        Etudiant::create(['utilisateur_id' => $etudiant->id, 'ine' => 'N01234567890', 'departement_id' => $gi->id, 'classe_id' => Classe::create(['departement_id' => $gi->id, 'nom' => 'CI1 GI'])->id]);
+        Etudiant::create(['utilisateur_id' => $etudiant->id, 'ine' => 'N01234567890', 'departement_id' => $gi->id, 'classe_id' => $this->classe($gi->id, 'CI1 GI')->id]);
         $equipe = Equipe::create(['annee_id' => $ancienne->id, 'departement_id' => $gi->id, 'nom' => 'Les Anciens', 'type_projet' => 'PFA', 'statut' => 'ACTIVE']);
         MembreEquipe::create(['equipe_id' => $equipe->id, 'etudiant_id' => $etudiant->id, 'annee_id' => $ancienne->id, 'statut' => StatutMembre::Acceptee, 'role' => 'CHEF']);
         $this->connecter($etudiant);
@@ -114,7 +113,7 @@ class AjustementsTest extends TestCase
         $this->postJson("/api/v1/sujets/{$sujet->id}/soumettre")->assertOk();
 
         // Le sujet est attribué : l'entreprise partage un document avec l'équipe.
-        $classe = Classe::create(['departement_id' => $gi->id, 'nom' => 'CI1 GI']);
+        $classe = $this->classe($gi->id, 'CI1 GI');
         $etudiant = Utilisateur::factory()->create();
         Etudiant::create(['utilisateur_id' => $etudiant->id, 'ine' => 'N01234567891', 'departement_id' => $gi->id, 'classe_id' => $classe->id]);
         $encadrant = Utilisateur::factory()->profil(TypeProfil::Enseignant)->create();

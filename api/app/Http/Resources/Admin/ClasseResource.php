@@ -16,7 +16,7 @@ class ClasseResource extends JsonResource
             'id' => $this->id,
             'nom' => $this->nom,
             'departement' => $this->whenLoaded('departement', fn () => ['id' => $this->departement->id, 'nom' => $this->departement->nom]),
-            'filiere' => $this->whenLoaded('filiere', fn () => $this->filiere ? ['id' => $this->filiere->id, 'nom' => $this->filiere->nom] : null),
+            'filiere' => $this->whenLoaded('filiere', fn () => ['id' => $this->filiere->id, 'nom' => $this->filiere->nom]),
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\ListeOfficielle;
 use App\Models\Classe;
 use App\Models\Departement;
 use App\Models\EtudiantAutorise;
+use App\Models\Filiere;
 use App\Models\Institut;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ final class AnalyseurImport
     private const MOTIF_INE = '/^[A-Z0-9]{6,30}$/';
 
     /**
-     * @param  list<array{ligne: int, institut: string, departement: string, classe: string, ine: string, email: string}>  $lignes
+     * @param  list<array{ligne: int, institut: string, departement: string, filiere: string, classe: string, ine: string, email: string}>  $lignes
      * @return array{lignes: list<array<string, mixed>>, resume: array<string, mixed>}
      */
     public function analyser(array $lignes): array
@@ -42,12 +43,14 @@ final class AnalyseurImport
         // Un département ou un institut est reconnu par son nom ou par son code (« GI », « IGIT »…).
         $departements = Departement::all(['id', 'nom', 'code'])->flatMap(fn (Departement $d): array => [$this->cle($d->nom) => $d, $this->cle($d->code) => $d]);
         $instituts = Institut::all(['id', 'nom', 'code'])->flatMap(fn (Institut $i): array => [$this->cle($i->nom) => $i, $this->cle($i->code) => $i]);
-        $classes = Classe::all(['id', 'departement_id', 'nom'])->keyBy(fn (Classe $c): string => $c->departement_id.'|'.$this->cle($c->nom));
+        $filieres = Filiere::all(['id', 'departement_id', 'nom'])->keyBy(fn (Filiere $f): string => $f->departement_id.'|'.$this->cle($f->nom));
+        $classes = Classe::with('filiere:id,nom')->get(['id', 'departement_id', 'filiere_id', 'nom']);
 
         $vusIne = [];
         $vusEmail = [];
         $resultat = [];
         $departementsACreer = [];
+        $filieresACreer = [];
         $classesACreer = [];
         $institutsACreer = [];
 
@@ -57,20 +60,42 @@ final class AnalyseurImport
             $ligne = [...$ligne, 'ine' => $ine, 'email' => $email];
             [$statut, $message] = $this->statut($ligne, $vusIne, $vusEmail, $existantsParIne, $existantsParEmail);
 
+            $cleDepartement = $this->cle($ligne['departement']);
+            $departement = $departements->get($cleDepartement);
+            if ($statut === self::NOUVEAU) {
+
+                // Une classe n'est unique que dans sa filière : sans filière, elle doit être reconnue sans ambiguïté.
+                if ($ligne['classe'] !== '' && $ligne['filiere'] === '') {
+                    $memes = $departement === null ? collect() : $classes->filter(fn (Classe $c): bool => $c->departement_id === $departement->id && $this->cle($c->nom) === $this->cle($ligne['classe']));
+                    if ($memes->count() === 1) {
+                        $ligne['filiere'] = (string) $memes->first()?->filiere->nom;
+                    } else {
+                        $statut = self::INVALIDE;
+                        $message = $memes->count() > 1
+                            ? 'Classe « '.$ligne['classe'].' » ambiguë : plusieurs filières en ont une. Précisez la filière.'
+                            : 'Filière manquante : indiquez la filière de la classe « '.$ligne['classe'].' ».';
+                    }
+                }
+            }
+
             if ($statut === self::NOUVEAU) {
                 $vusIne[$ine] = true;
                 $vusEmail[$email] = true;
-
-                $cleDepartement = $this->cle($ligne['departement']);
-                $departement = $departements->get($cleDepartement);
                 if ($departement === null) {
                     $departementsACreer[$cleDepartement] = $ligne['departement'];
                 }
                 if ($ligne['institut'] !== '' && ! $instituts->has($this->cle($ligne['institut']))) {
                     $institutsACreer[$this->cle($ligne['institut'])] = $ligne['institut'];
                 }
-                if ($ligne['classe'] !== '' && ($departement === null || ! $classes->has($departement->id.'|'.$this->cle($ligne['classe'])))) {
-                    $classesACreer[$cleDepartement.'|'.$this->cle($ligne['classe'])] = ['departement' => $ligne['departement'], 'classe' => $ligne['classe']];
+                if ($ligne['filiere'] !== '') {
+                    $filiere = $departement !== null ? $filieres->get($departement->id.'|'.$this->cle($ligne['filiere'])) : null;
+                    if ($filiere === null) {
+                        $filieresACreer[$cleDepartement.'|'.$this->cle($ligne['filiere'])] = ['departement' => $ligne['departement'], 'filiere' => $ligne['filiere']];
+                    }
+                    $existe = $filiere !== null && $classes->contains(fn (Classe $c): bool => $c->filiere_id === $filiere->id && $this->cle($c->nom) === $this->cle($ligne['classe']));
+                    if ($ligne['classe'] !== '' && ! $existe) {
+                        $classesACreer[$cleDepartement.'|'.$this->cle($ligne['filiere']).'|'.$this->cle($ligne['classe'])] = ['departement' => $ligne['departement'], 'filiere' => $ligne['filiere'], 'classe' => $ligne['classe']];
+                    }
                 }
             }
 
@@ -90,13 +115,14 @@ final class AnalyseurImport
                 'invalides' => $compte(self::INVALIDE),
                 'instituts_a_creer' => array_values($institutsACreer),
                 'departements_a_creer' => array_values($departementsACreer),
+                'filieres_a_creer' => array_values($filieresACreer),
                 'classes_a_creer' => array_values($classesACreer),
             ],
         ];
     }
 
     /**
-     * @param  array{ligne: int, institut: string, departement: string, classe: string, ine: string, email: string}  $ligne
+     * @param  array{ligne: int, institut: string, departement: string, filiere: string, classe: string, ine: string, email: string}  $ligne
      * @param  array<string, bool>  $vusIne
      * @param  array<string, bool>  $vusEmail
      * @param  Collection<string, EtudiantAutorise>  $parIne

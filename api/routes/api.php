@@ -59,6 +59,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     Route::get('etablissement', [EtablissementController::class, 'show'])->name('etablissement.show');
     Route::get('etablissement/logo', [EtablissementController::class, 'logo'])->name('etablissement.logo');
     Route::get('references/departements', [ReferenceController::class, 'departements'])->name('references.departements');
+    // Filières et classes : listes en cascade du formulaire d'inscription étudiant.
+    Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');
+    Route::get('references/classes', [ReferenceController::class, 'classes'])->name('references.classes');
 
     // Routes authentifiées (cookie de session Sanctum).
     Route::middleware(['auth:sanctum', 'password.changed'])->group(function (): void {
@@ -292,8 +295,6 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('exports/{export}/telechargement', [RapportController::class, 'telecharger'])->whereUuid('export')->name('exports.telecharger');
 
         Route::get('references/instituts', [ReferenceController::class, 'instituts'])->name('references.instituts');
-        Route::get('references/filieres', [ReferenceController::class, 'filieres'])->name('references.filieres');
-        Route::get('references/classes', [ReferenceController::class, 'classes'])->name('references.classes');
         Route::get('references/laboratoires', [ReferenceController::class, 'laboratoires'])->name('references.laboratoires');
         Route::get('references/enseignants', [ReferenceController::class, 'enseignants'])->name('references.enseignants');
 

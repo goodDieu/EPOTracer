@@ -15,6 +15,8 @@ export interface Utilisateur {
   doit_changer_mot_de_passe: boolean
   derniere_connexion: string | null
   chef_departement: { departement_id: string; departement: string } | null
+  /** Étudiant : Département → Filière → Classe (complet dès que la classe est fixée). */
+  rattachement?: RattachementEtudiant | null
   preferences?: Preferences
 }
 
@@ -33,4 +35,11 @@ export interface Ressource<T> {
 
 export interface MessageApi {
   message: string
+}
+
+export interface RattachementEtudiant {
+  departement: { id: string; nom: string } | null
+  filiere: { id: string; nom: string } | null
+  classe: { id: string; nom: string } | null
+  complet: boolean
 }

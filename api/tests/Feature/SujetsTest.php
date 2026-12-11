@@ -35,7 +35,7 @@ class SujetsTest extends TestCase
         parent::setUp();
         AnneeAcademique::create(['libelle' => '2025-2026', 'date_debut' => '2025-10-01', 'date_fin' => '2026-07-31', 'statut' => StatutAnnee::Ouverte]);
         $this->gi = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI']);
-        $this->classe = Classe::create(['departement_id' => $this->gi->id, 'nom' => 'CI1 GI']);
+        $this->classe = $this->classe($this->gi->id, 'CI1 GI');
         $this->chef = $this->enseignant('Issouf', 'Kaboré');
         ChefDepartement::create(['departement_id' => $this->gi->id, 'enseignant_id' => $this->chef->id, 'date_debut' => now()]);
         $this->enseignant = $this->enseignant('Awa', 'Traoré');

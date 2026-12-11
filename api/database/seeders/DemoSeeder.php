@@ -169,9 +169,14 @@ class DemoSeeder extends Seeder
                 ['Adama Bationo', 'Pauline Zoungrana'], ['Boukary Ouédraogo'], ['ESP32 DevKit V1', 'Capteur de courant INA219', 'Écran OLED 0,96 pouce'],
                 [['Protocole MQTT', 'https://mqtt.org/']]],
         ];
+        // Département → Filière (obligatoire) ; la classe d'origine reste un libellé libre.
+        $origine = ['GE' => ['Énergies renouvelables', 'CI2 GE'], 'GI' => ['Génie Logiciel', 'CI2 GI'], 'TEL' => ['Réseaux et Télécoms', 'CI2 TEL']];
         foreach ($fiches as [$dep, $annee, $type, $titre, $reference, $resume, $mots, $etat, $difficultes, $pistes, $etudiants, $encadrants, $materiel, $liens]) {
+            [$nomFiliere, $classe] = $origine[$dep];
             $archive = new ProjetArchive([
-                'departement_id' => $departements[$dep]->id, 'annee' => $annee, 'type_projet' => $type, 'titre' => $titre, 'reference' => $reference,
+                'departement_id' => $departements[$dep]->id,
+                'filiere_id' => Filiere::where('departement_id', $departements[$dep]->id)->where('nom', $nomFiliere)->value('id'),
+                'classe' => $classe, 'annee' => $annee, 'type_projet' => $type, 'titre' => $titre, 'reference' => $reference,
                 'resume' => $resume, 'mots_cles' => $mots, 'etat_prototype' => $etat, 'difficultes' => $difficultes, 'pistes_amelioration' => $pistes,
                 'etudiants' => $etudiants, 'encadrants' => $encadrants, 'materiel' => array_map(fn (string $d): array => ['designation' => $d], $materiel),
             ]);
@@ -596,7 +601,7 @@ class DemoSeeder extends Seeder
             foreach ($filieres as $nomFiliere => $nomsClasses) {
                 $filiere = Filiere::updateOrCreate(['departement_id' => $departement->id, 'nom' => $nomFiliere]);
                 foreach ($nomsClasses as $nomClasse) {
-                    $classes[$nomClasse] = Classe::updateOrCreate(['departement_id' => $departement->id, 'nom' => $nomClasse], ['filiere_id' => $filiere->id]);
+                    $classes[$nomClasse] = Classe::updateOrCreate(['filiere_id' => $filiere->id, 'nom' => $nomClasse], ['departement_id' => $departement->id]);
                 }
             }
         }
@@ -687,6 +692,7 @@ class DemoSeeder extends Seeder
                 'email' => $email,
                 'institut_id' => $classe->departement->institut_id,
                 'departement_id' => $classe->departement_id,
+                'filiere_id' => $classe->filiere_id,
                 'classe_id' => $classe->id,
             ]);
 

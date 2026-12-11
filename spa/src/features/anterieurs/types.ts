@@ -43,7 +43,7 @@ export interface Archive {
   annee: string
   reference: string | null
   departement: { id: string; nom: string }
-  filiere: { id: string; nom: string } | null
+  filiere: { id: string; nom: string }
   classe: string | null
   type_projet: CodeLibelle | null
   resume: string
@@ -94,6 +94,7 @@ export interface LigneImport {
   titre: string
   annee: string
   departement: string
+  filiere: string
   statut: 'VALIDE' | 'ERREUR' | 'DOUBLON'
   erreurs: string[]
 }

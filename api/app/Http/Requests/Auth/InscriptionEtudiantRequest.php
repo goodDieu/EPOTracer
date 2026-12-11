@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\Hierarchie;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Validator;
 
 class InscriptionEtudiantRequest extends FormRequest
 {
@@ -26,7 +28,19 @@ class InscriptionEtudiantRequest extends FormRequest
             'prenom' => ['required', 'string', 'max:100'],
             'telephone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'confirmed', 'max:255', Password::defaults()],
+            // Rattachement facultatif à l'inscription (complétable plus tard dans le profil), mais cohérent.
+            'departement_id' => ['nullable', 'uuid', 'exists:departements,id'],
+            'filiere_id' => ['nullable', 'uuid', 'exists:filieres,id'],
+            'classe_id' => ['nullable', 'uuid', 'exists:classes,id'],
         ];
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            Hierarchie::verifier($validator, $this->input('departement_id'), $this->input('filiere_id'), $this->input('classe_id'));
+        }];
     }
 
     /** @return array<string, string> */

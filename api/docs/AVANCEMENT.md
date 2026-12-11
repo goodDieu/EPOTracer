@@ -231,7 +231,7 @@ Visibles sur le tableau de bord de l'administration ; économies également sur 
 ## Projets antérieurs : archives, import et base de connaissances commune
 
 - **Projet archivé** : fiche distincte pour les projets des années passées, menés avant EPOTracer (sans équipe ni
-  comptes). Obligatoire : titre, année universitaire (2022-2023), département, résumé. Facultatif : filière, classe,
+  comptes). Obligatoire : titre, année universitaire (2022-2023), département, filière, résumé. Facultatif : classe (libellé libre),
   type, référence, étudiants et encadrants (noms), entreprise, mots clés, objectifs, résultats, état du prototype,
   difficultés, pistes d'amélioration, matériel utilisé. Statut brouillon ou publié, corbeille avec restauration.
 - **Droits** : le chef de département gère les fiches de son département, l'administration toutes. Les encadrants
@@ -248,3 +248,22 @@ Visibles sur le tableau de bord de l'administration ; économies également sur 
   filtres (département, année, type, état du prototype). Les archives alimentent aussi les « Projets similaires »,
   l'indicateur « Projets documentés » et l'export « Projets antérieurs (archives) ».
 - **Complétude** : pourcentage et rubriques manquantes par fiche, filtre « À compléter » dans la gestion.
+
+## Hiérarchie Département → Filière → Classe
+
+- **Règle** : une filière appartient à un département, une classe à une filière ; un nom de classe n'est unique que
+  dans sa filière (« CI1 » peut exister en Génie Logiciel et en Intelligence Artificielle). La base l'impose par des
+  clés étrangères composées : impossible d'enregistrer une classe d'une autre filière, ou une filière d'un autre
+  département, pour un étudiant, une ligne de la liste officielle, une équipe ou un projet archivé.
+- **Reprise des données** : chaque classe sans filière est rattachée à l'unique filière de son département, sinon à
+  une filière « Filière à préciser » créée dans ce département (à renommer ou à redistribuer). Même règle pour les
+  projets archivés. Filière et département des étudiants et de la liste officielle sont recalculés depuis la classe.
+- **Comptes** : à l'inscription comme à la création par l'administration, département, filière puis classe sont
+  proposés en cascade, facultatifs mais cohérents. L'étudiant complète ensuite son rattachement dans son profil
+  (rappel sur le tableau de bord) ; une fois la classe fixée, seule l'administration le change. Sans classe,
+  pas de création d'équipe. L'enseignant garde un département obligatoire (pas de filière).
+- **Liste officielle** : colonne `filiere` dans les modèles (Excel, CSV, JSON) ; la classe est retrouvée par
+  (filière, nom). Filières et classes absentes sont créées à la confirmation.
+- **Écrans et exports** : filtres et colonnes « Filière · Classe » (liste officielle, comptes, équipes, classes),
+  formulaire de classe par filière, filière obligatoire sur les projets archivés et dans leur import, exports
+  « Équipes » et « Projets antérieurs » avec la filière.

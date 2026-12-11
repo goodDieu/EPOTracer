@@ -68,7 +68,7 @@ class DepartementChefController extends Controller
 
     public function classes(Request $request): AnonymousResourceCollection
     {
-        return ClasseResource::collection(Classe::with('departement', 'filiere')->where('departement_id', $this->departement($request)->id)->orderBy('nom')->get());
+        return ClasseResource::collection(Classe::with('departement', 'filiere')->where('departement_id', $this->departement($request)->id)->orderBy('filiere_id')->orderBy('nom')->get());
     }
 
     public function enregistrerClasse(Request $request, ?Classe $classe = null): ClasseResource
@@ -77,9 +77,14 @@ class DepartementChefController extends Controller
         if ($classe !== null) {
             Gate::authorize('update', $classe);
         }
+        // Une classe appartient à une filière du département ; son nom n'est unique que dans cette filière.
+        $filiereId = $request->input('filiere_id', $classe?->filiere_id);
         $donnees = $request->validate([
-            'nom' => [$classe ? 'sometimes' : 'required', 'string', 'max:100', Rule::unique('classes', 'nom')->where('departement_id', $departement->id)->ignore($classe?->id)],
-            'filiere_id' => ['nullable', 'uuid', Rule::exists('filieres', 'id')->where('departement_id', $departement->id)],
+            'filiere_id' => [$classe ? 'sometimes' : 'required', 'uuid', Rule::exists('filieres', 'id')->where('departement_id', $departement->id)],
+            'nom' => [$classe ? 'sometimes' : 'required', 'string', 'max:100', Rule::unique('classes', 'nom')->where('filiere_id', $filiereId)->ignore($classe?->id)],
+        ], [
+            'filiere_id.required' => 'Choisissez la filière de la classe.',
+            'nom.unique' => 'Cette filière a déjà une classe de ce nom.',
         ]);
         $classe = $classe === null
             ? $this->organisation->creer(new Classe, [...$donnees, 'departement_id' => $departement->id], $this->moi($request))

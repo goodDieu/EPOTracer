@@ -7,7 +7,6 @@ import type { Classe, Departement, Filiere } from '@/features/admin/types'
 import { messageErreur } from '@/features/auth/errors'
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/types'
-import { NON_RENSEIGNE } from '@/lib/format'
 
 /** Ressource du département du chef : la liste complète tient sur une page. */
 function ressourceChef<T>(chemin: string): ApiCrud<T> {
@@ -28,7 +27,7 @@ type Onglet = 'regles' | 'filieres' | 'classes'
 export default function DepartementPage() {
   const [onglet, setOnglet] = useState<Onglet>('regles')
   const departement = useQuery({ queryKey: ['departement'], queryFn: async () => (await api.get<{ data: Departement }>('/departement')).data })
-  const filieres = useQuery({ queryKey: ['departement', 'filieres', 'options'], queryFn: async () => (await api.get<{ data: Filiere[] }>('/departement/filieres')).data })
+  const filieres = useQuery({ queryKey: ['references', 'departement-filieres'], queryFn: async () => (await api.get<{ data: Filiere[] }>('/departement/filieres')).data })
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -84,15 +83,22 @@ export default function DepartementPage() {
             article={{ un: 'une classe', le: 'la classe' }}
             icone={<School aria-hidden className="size-7" />}
             recherche={false}
-            libelle={(c) => c.nom}
-            valeurs={(c) => ({ nom: c.nom, filiere_id: c.filiere?.id ?? '' })}
+            libelle={(c) => `${c.nom} (${c.filiere.nom})`}
+            valeurs={(c) => ({ nom: c.nom, filiere_id: c.filiere.id })}
             champs={[
-              { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. CI1 GI' },
-              { nom: 'filiere_id', libelle: 'Filière', type: 'select', options: (filieres.data ?? []).map((f) => ({ value: f.id, label: f.nom })) },
+              {
+                nom: 'filiere_id',
+                libelle: 'Filière',
+                type: 'select',
+                requis: true,
+                options: (filieres.data ?? []).map((f) => ({ value: f.id, label: f.nom })),
+                aide: (filieres.data ?? []).length === 0 ? "Créez d'abord une filière dans l'onglet Filières." : 'Une filière peut avoir plusieurs classes ; un nom de classe est unique dans sa filière.',
+              },
+              { nom: 'nom', libelle: 'Nom', requis: true, placeholder: 'ex. CI1 GL' },
             ]}
             colonnes={[
+              { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere.nom },
               { cle: 'nom', titre: 'Classe', rendu: (c) => <span className="font-medium">{c.nom}</span> },
-              { cle: 'filiere', titre: 'Filière', rendu: (c) => c.filiere?.nom ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span> },
             ]}
           />
         ) : null}

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Models\Classe;
 use App\Models\EtudiantAutorise;
+use App\Support\Hierarchie;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -32,6 +32,7 @@ class EtudiantAutoriseRequest extends FormRequest
             'email' => [$requis, 'email', 'max:255', Rule::unique('etudiants_autorises', 'email')->ignore($id)],
             'institut_id' => ['nullable', 'uuid', 'exists:instituts,id'],
             'departement_id' => [$requis, 'uuid', 'exists:departements,id'],
+            'filiere_id' => ['nullable', 'uuid', 'exists:filieres,id'],
             'classe_id' => ['nullable', 'uuid', 'exists:classes,id'],
         ];
     }
@@ -41,11 +42,11 @@ class EtudiantAutoriseRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             $ligne = $this->route('etudiantAutorise');
-            $departementId = $this->input('departement_id', $ligne instanceof EtudiantAutorise ? $ligne->departement_id : null);
-            $classeId = $this->input('classe_id');
-            if (is_string($classeId) && Classe::whereKey($classeId)->where('departement_id', '!=', $departementId)->exists()) {
-                $validator->errors()->add('classe_id', 'Cette classe appartient à un autre département.');
-            }
+            $existante = $ligne instanceof EtudiantAutorise ? $ligne : null;
+            Hierarchie::verifier($validator,
+                $this->input('departement_id', $existante?->departement_id),
+                $this->has('filiere_id') ? $this->input('filiere_id') : $existante?->filiere_id,
+                $this->has('classe_id') ? $this->input('classe_id') : $existante?->classe_id);
         }];
     }
 

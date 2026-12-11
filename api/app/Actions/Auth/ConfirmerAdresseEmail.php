@@ -99,11 +99,17 @@ class ConfirmerAdresseEmail
         }
 
         $ligne->forceFill(['utilisateur_id' => $utilisateur->id, 'inscrit_le' => now()])->save();
-        $etudiant->forceFill([
-            'departement_id' => $ligne->departement_id,
-            'classe_id' => $ligne->classe_id,
-            'filiere_id' => $ligne->classe?->filiere_id,
-        ])->save();
+        // La liste officielle fait foi. Si elle s'arrête au département (ou à la filière) et que le choix fait
+        // par l'étudiant à l'inscription s'y inscrit, ce choix plus précis est conservé.
+        $precise = $ligne->classe_id === null && $etudiant->departement_id === $ligne->departement_id
+            && ($ligne->filiere_id === null || $etudiant->filiere_id === $ligne->filiere_id);
+        if (! $precise) {
+            $etudiant->forceFill([
+                'departement_id' => $ligne->departement_id,
+                'filiere_id' => $ligne->filiere_id,
+                'classe_id' => $ligne->classe_id,
+            ])->save();
+        }
 
         return true;
     }

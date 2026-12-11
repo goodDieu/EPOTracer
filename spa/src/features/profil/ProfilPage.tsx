@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, ShieldCheck, UserRound } from 'lucide-react'
+import { useState } from 'react'
+import { GraduationCap, KeyRound, Save, ShieldCheck, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Input, PageHeader, PasswordInput, useToast } from '@/components/ui'
-import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
+import { ChampsRattachement, type Rattachement } from '@/features/admin/components/ChampsRattachement'
+import { appliquerErreursChamps, champsErreurs, messageErreur } from '@/features/auth/errors'
 import { ME_KEY, useChangePassword, useUtilisateur } from '@/features/auth/hooks'
 import { compteApi } from '@/features/compte/api'
 import { changeSchema, nouveauMotDePasseSchema, type ChangeValues } from '@/features/auth/schemas'
@@ -35,6 +37,7 @@ export function ProfilPage() {
           </div>
         </CardBody>
       </Card>
+      {utilisateur.rattachement ? <RattachementCard /> : null}
       <IdentiteForm />
       {utilisateur.type_profil.code === 'ADMINISTRATEUR' ? <MotDePasseParDefaut /> : null}
     </div>
@@ -247,6 +250,84 @@ function IdentiteForm() {
             </Button>
           </div>
         </form>
+      </CardBody>
+    </Card>
+  )
+}
+
+/**
+ * Étudiant : rattachement Département → Filière → Classe. Tant que la classe n'est pas fixée, l'étudiant le complète
+ * lui-même (étape par étape) ; ensuite seule l'administration peut le changer.
+ */
+function RattachementCard() {
+  const utilisateur = useUtilisateur()
+  const toast = useToast()
+  const client = useQueryClient()
+  const actuel = utilisateur.rattachement
+  const [valeur, setValeur] = useState<Rattachement>({
+    departement_id: actuel?.departement?.id ?? '',
+    filiere_id: actuel?.filiere?.id ?? '',
+    classe_id: actuel?.classe?.id ?? '',
+  })
+  const enregistrement = useMutation({
+    mutationFn: (v: Rattachement) => compteApi.modifierProfil({ departement_id: v.departement_id || null, filiere_id: v.filiere_id || null, classe_id: v.classe_id || null }),
+    onSuccess: (r) => {
+      toast.show(r.data.rattachement?.complet ? 'Rattachement enregistré : vous pouvez créer ou rejoindre une équipe.' : 'Rattachement enregistré. Complétez-le jusqu’à la classe.', 'success')
+      client.setQueryData(ME_KEY, r.data)
+      void client.invalidateQueries({ queryKey: ['equipes'] })
+    },
+  })
+  if (!actuel) return null
+  const erreurs = champsErreurs(enregistrement.error, ['departement_id', 'filiere_id', 'classe_id'])
+
+  return (
+    <Card>
+      <CardHeader
+        title="Mon rattachement"
+        description={actuel.complet ? 'Fixé : pour le changer, adressez-vous à la scolarité.' : 'Département, filière puis classe. Votre classe est nécessaire pour créer ou rejoindre une équipe.'}
+        icon={<GraduationCap aria-hidden className="size-4 text-forest" />}
+      />
+      <CardBody>
+        {actuel.complet ? (
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+            {(
+              [
+                ['Département', actuel.departement?.nom],
+                ['Filière', actuel.filiere?.nom],
+                ['Classe', actuel.classe?.nom],
+              ] as const
+            ).map(([terme, definition]) => (
+              <div key={terme}>
+                <dt className="text-fg-muted">{terme}</dt>
+                <dd className="font-medium text-fg">{definition}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <form
+            noValidate
+            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              enregistrement.mutate(valeur)
+            }}
+          >
+            <div className="sm:col-span-3">
+              <Alert tone="warning">Votre rattachement est incomplet : choisissez votre département, votre filière puis votre classe.</Alert>
+            </div>
+            {enregistrement.isError && Object.keys(erreurs).length === 0 ? (
+              <div className="sm:col-span-3">
+                <Alert tone="danger">{messageErreur(enregistrement.error)}</Alert>
+              </div>
+            ) : null}
+            <ChampsRattachement prefixe="profil-" facultatif={false} valeur={valeur} onChange={setValeur} erreurs={erreurs} />
+            <div className="flex justify-end sm:col-span-3">
+              <Button type="submit" loading={enregistrement.isPending} disabled={!valeur.departement_id} icon={<Save aria-hidden className="size-4" />}>
+                Enregistrer mon rattachement
+              </Button>
+            </div>
+          </form>
+        )}
       </CardBody>
     </Card>
   )

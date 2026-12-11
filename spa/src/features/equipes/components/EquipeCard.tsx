@@ -36,7 +36,7 @@ export function EquipeCard({ equipe, large = false, onAction, lectureSeule = fal
           <h2 className="truncate text-[1.1rem] font-extrabold tracking-[-0.02em] text-fg">{equipe.nom}</h2>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="primary">{equipe.type_projet.code}</Badge>
-            {equipe.classe ? <Badge tone="info">{equipe.classe.nom}</Badge> : null}
+            {equipe.classe ? <Badge tone="info">{`${equipe.classe.filiere} · ${equipe.classe.nom}`}</Badge> : null}
             <span className="text-xs text-fg-subtle">Année {equipe.annee}</span>
           </div>
         </div>

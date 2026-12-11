@@ -31,3 +31,14 @@ export function appliquerErreursChamps<T extends FieldValues>(erreur: unknown, s
   }
   return applique
 }
+
+/** Erreurs de validation 422 de l'API pour des champs non gérés par react-hook-form. */
+export function champsErreurs<K extends string>(erreur: unknown, champs: readonly K[]): Partial<Record<K, string>> {
+  if (!(erreur instanceof ApiError) || erreur.status !== 422) return {}
+  const resultat: Partial<Record<K, string>> = {}
+  for (const champ of champs) {
+    const message = erreur.errors[champ]?.[0]
+    if (message) resultat[champ] = message
+  }
+  return resultat
+}

@@ -144,10 +144,13 @@ La liste complète, avec ses contrôles, s'obtient par `php artisan route:list -
 
 ## Liste officielle : format des fichiers
 
-- **JSON** : `{"institut": {"nom": "…", "departements": [{"nom": "…", "classes": [{"nom": "…", "etudiants": [{"INE": "…", "email": "…"}]}]}]}}`
-- **CSV / Excel** : une ligne par étudiant, première ligne `institut, departement, classe, INE, email` (séparateur `;` ou `,`).
+- **JSON** : `{"institut": {"nom": "…", "departements": [{"nom": "…", "filieres": [{"nom": "…", "classes": [{"nom": "…", "etudiants": [{"INE": "…", "email": "…"}]}]}]}]}}` (l'ancien format, classes directement sous le département, reste lu)
+- **CSV / Excel** : une ligne par étudiant, première ligne `institut, departement, filiere, classe, INE, email` (séparateur `;` ou `,`).
+- **Classe** : une classe appartient à une filière (Département → Filière → Classe) et son nom n'est unique que dans
+  sa filière. Sans colonne filière, la classe n'est acceptée que si son nom désigne une seule classe du département ;
+  sinon la ligne est refusée avec un message clair (« ambiguë » ou « filière manquante »).
 
-Les départements, classes et instituts absents sont créés à la confirmation. Un étudiant déjà inscrit
+Les départements, filières, classes et instituts absents sont créés à la confirmation. Un étudiant déjà inscrit
 mais en attente d'activation est activé automatiquement si son couple INE + e-mail apparaît dans l'import.
 
 Les erreurs sont toujours en JSON : `{ "message": "…", "code": "…" }`. Codes principaux :

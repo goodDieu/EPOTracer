@@ -127,7 +127,7 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
       {!analyse ? (
         <div className="flex flex-col gap-5">
           <p className="text-sm text-fg-muted">
-            Déposez le fichier transmis par la scolarité. Chaque ligne doit contenir l'institut, le département, la classe, l'INE et l'adresse e-mail de l'étudiant. Vous verrez un aperçu avant tout
+            Déposez le fichier transmis par la scolarité. Chaque ligne doit contenir l'institut, le département, la filière, la classe, l'INE et l'adresse e-mail de l'étudiant. Un même nom de classe peut exister dans plusieurs filières : la filière permet de la retrouver. Vous verrez un aperçu avant tout
             enregistrement.
           </p>
           <FileDropzone
@@ -175,12 +175,13 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
             <Compteur valeur={r.invalides} libelle="Invalides" icone={<CircleX aria-hidden className="size-4" />} ton="text-red-700 dark:text-red-300" />
           </div>
 
-          {r.departements_a_creer.length + r.classes_a_creer.length + r.instituts_a_creer.length > 0 ? (
+          {r.departements_a_creer.length + r.filieres_a_creer.length + r.classes_a_creer.length + r.instituts_a_creer.length > 0 ? (
             <Alert tone="info" title="Seront créés automatiquement">
               <ul className="mt-1 flex flex-col gap-0.5">
                 {r.instituts_a_creer.length ? <li>Institut(s) : {r.instituts_a_creer.join(', ')}</li> : null}
                 {r.departements_a_creer.length ? <li>Département(s) : {r.departements_a_creer.join(', ')}</li> : null}
-                {r.classes_a_creer.length ? <li>Classe(s) : {r.classes_a_creer.map((c) => `${c.classe} (${c.departement})`).join(', ')}</li> : null}
+                {r.filieres_a_creer.length ? <li>Filière(s) : {r.filieres_a_creer.map((f) => `${f.filiere} (${f.departement})`).join(', ')}</li> : null}
+                {r.classes_a_creer.length ? <li>Classe(s) : {r.classes_a_creer.map((c) => `${c.classe} (${c.filiere}, ${c.departement})`).join(', ')}</li> : null}
               </ul>
             </Alert>
           ) : null}
@@ -223,7 +224,7 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
                       E-mail
                     </th>
                     <th scope="col" className="px-3 py-2">
-                      <Building2 aria-hidden className="inline size-3.5" /> Département · classe
+                      <Building2 aria-hidden className="inline size-3.5" /> Département · filière · classe
                     </th>
                     <th scope="col" className="px-3 py-2">
                       Résultat
@@ -236,7 +237,7 @@ export function ImportListeModal({ open, onClose }: ImportListeModalProps) {
                       <td className="px-3 py-2 text-fg-muted">{l.ligne}</td>
                       <td className="px-3 py-2 font-mono text-xs">{l.ine || NON_RENSEIGNE}</td>
                       <td className="px-3 py-2">{l.email || NON_RENSEIGNE}</td>
-                      <td className="px-3 py-2">{[l.departement, l.classe].filter(Boolean).join(' · ') || NON_RENSEIGNE}</td>
+                      <td className="px-3 py-2">{[l.departement, l.filiere, l.classe].filter(Boolean).join(' · ') || NON_RENSEIGNE}</td>
                       <td className="px-3 py-2">
                         <div className="flex flex-col items-start gap-0.5">
                           <Badge tone={STATUTS[l.statut].ton}>{STATUTS[l.statut].libelle}</Badge>

@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\TypeProfil;
-use App\Models\Classe;
 use App\Models\Utilisateur;
+use App\Support\Hierarchie;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -44,7 +44,10 @@ class CompteRequest extends FormRequest
             // Mot de passe provisoire facultatif : à défaut, celui défini dans le profil de l'admin.
             'password' => $creation ? ['nullable', 'string', 'max:255', Password::defaults()] : ['prohibited'],
 
-            'departement_id' => [Rule::requiredIf(in_array($profil, [TypeProfil::Enseignant, TypeProfil::Etudiant], true) && $creation), 'nullable', 'uuid', 'exists:departements,id'],
+            // Enseignant : département obligatoire. Étudiant : département, filière et classe facultatifs
+            // (complétés plus tard dans le profil), mais cohérents entre eux.
+            'departement_id' => [Rule::requiredIf($profil === TypeProfil::Enseignant && $creation), 'nullable', 'uuid', 'exists:departements,id'],
+            'filiere_id' => ['nullable', 'uuid', 'exists:filieres,id'],
             'grade' => ['nullable', 'string', 'max:60'],
             'specialite' => ['nullable', 'string', 'max:120'],
             'ine' => [Rule::requiredIf($profil === TypeProfil::Etudiant && $creation), 'nullable', 'string', 'max:30',
@@ -60,12 +63,7 @@ class CompteRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            $classeId = $this->input('classe_id');
-            $departementId = $this->input('departement_id');
-            if (is_string($classeId) && is_string($departementId)
-                && Classe::whereKey($classeId)->where('departement_id', '!=', $departementId)->exists()) {
-                $validator->errors()->add('classe_id', 'Cette classe appartient à un autre département.');
-            }
+            Hierarchie::verifier($validator, $this->input('departement_id'), $this->input('filiere_id'), $this->input('classe_id'));
         }];
     }
 

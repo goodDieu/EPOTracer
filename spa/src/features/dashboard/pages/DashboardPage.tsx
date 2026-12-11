@@ -11,6 +11,7 @@ import {
   CalendarClock,
   ClipboardList,
   FolderKanban,
+  GraduationCap,
   PackageOpen,
   Presentation,
   PiggyBank,
@@ -23,7 +24,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Badge, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard, ChargementPage, ErreurRequete } from '@/components/ui'
+import { Badge, Bandeau, Card, CardBody, CardHeader, EmptyState, Spinner, StatCard, ChargementPage, ErreurRequete } from '@/components/ui'
 import { useUtilisateur } from '@/features/auth/hooks'
 import type { TypeProfil, Utilisateur } from '@/features/auth/types'
 import { equipesApi } from '@/features/equipes/api'
@@ -229,6 +230,12 @@ export function DashboardPage() {
           {new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}
         </span>
       </div>
+
+      {utilisateur.rattachement && !utilisateur.rattachement.complet ? (
+        <Bandeau ton="warning" to="/profil" icone={<GraduationCap aria-hidden className="size-5" />}>
+          Complétez votre rattachement (département, filière puis classe) dans votre profil : il est nécessaire pour créer ou rejoindre une équipe.
+        </Bandeau>
+      ) : null}
 
       {estAdmin ? (
         <Suspense fallback={<Spinner label="Chargement du tableau de bord…" />}>

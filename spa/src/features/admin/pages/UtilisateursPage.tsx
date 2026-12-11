@@ -86,7 +86,19 @@ export function UtilisateursPage() {
     {
       cle: 'rattachement',
       titre: 'Rattachement',
-      rendu: (c) => c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span>,
+      rendu: (c) =>
+        c.etudiant ? (
+          c.departement ? (
+            <div className="flex flex-col">
+              <span>{c.departement.nom}</span>
+              <span className="text-xs text-fg-muted">{[c.etudiant.filiere?.nom, c.etudiant.classe?.nom].filter(Boolean).join(' · ') || 'Filière et classe à compléter'}</span>
+            </div>
+          ) : (
+            <span className="text-fg-muted">À compléter</span>
+          )
+        ) : (
+          (c.departement?.nom ?? c.laboratoires?.map((l) => l.nom).join(', ') ?? c.entreprise?.raison_sociale ?? <span className="text-fg-muted">{NON_RENSEIGNE}</span>)
+        ),
     },
     {
       cle: 'statut',

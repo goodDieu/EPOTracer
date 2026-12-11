@@ -15,5 +15,5 @@ export const compteApi = {
   sessions: async () => (await api.get<{ data: SessionOuverte[] }>('/me/sessions')).data,
   fermerSession: (id: string) => api.delete<{ message: string }>(`/me/sessions/${id}`),
   fermerAutres: () => api.delete<{ message: string }>('/me/sessions'),
-  modifierProfil: (v: { nom?: string; prenom?: string; telephone?: string | null }) => api.patch<{ data: Utilisateur }>('/me', v),
+  modifierProfil: (v: { nom?: string; prenom?: string; telephone?: string | null; departement_id?: string | null; filiere_id?: string | null; classe_id?: string | null }) => api.patch<{ data: Utilisateur }>('/me', v),
 }

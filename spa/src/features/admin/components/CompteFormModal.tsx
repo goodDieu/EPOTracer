@@ -9,9 +9,10 @@ import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
 import type { TypeProfil } from '@/features/auth/types'
 import { ApiError } from '@/lib/api'
 import { adminApi } from '../api'
-import { enOptions, useClassesOptions, useDepartementsOptions, useLaboratoiresOptions } from '../hooks'
+import { enOptions, useDepartementsOptions, useLaboratoiresOptions } from '../hooks'
 import { PROFILS } from '../libelles'
 import type { Compte } from '../types'
+import { ChampsRattachement } from './ChampsRattachement'
 
 const schema = z
   .object({
@@ -21,6 +22,7 @@ const schema = z
     email: z.string().trim().min(1, "Saisissez l'adresse e-mail.").pipe(z.email('Adresse e-mail invalide.')),
     telephone: z.string().trim().max(30),
     departement_id: z.string(),
+    filiere_id: z.string(),
     classe_id: z.string(),
     ine: z.string().trim().toUpperCase(),
     grade: z.string().trim().max(60),
@@ -30,7 +32,8 @@ const schema = z
     password: z.string(),
   })
   .superRefine((v, ctx) => {
-    if ((v.type_profil === 'ENSEIGNANT' || v.type_profil === 'ETUDIANT') && !v.departement_id) {
+    // Enseignant : département obligatoire. Étudiant : rattachement facultatif (complété plus tard dans son profil).
+    if (v.type_profil === 'ENSEIGNANT' && !v.departement_id) {
       ctx.addIssue({ code: 'custom', path: ['departement_id'], message: 'Choisissez le département.' })
     }
     if (v.type_profil === 'ETUDIANT' && !/^[A-Z0-9]{6,30}$/.test(v.ine)) {
@@ -53,6 +56,7 @@ const vide: Valeurs = {
   email: '',
   telephone: '',
   departement_id: '',
+  filiere_id: '',
   classe_id: '',
   ine: '',
   grade: '',
@@ -71,6 +75,7 @@ function valeursDe(compte: Compte): Valeurs {
     email: compte.email,
     telephone: compte.telephone ?? '',
     departement_id: compte.departement?.id ?? '',
+    filiere_id: compte.etudiant?.filiere?.id ?? '',
     classe_id: compte.etudiant?.classe?.id ?? '',
     ine: compte.etudiant?.ine ?? '',
     grade: compte.enseignant?.grade ?? '',
@@ -99,10 +104,9 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
   }, [open, compte, reset])
 
   const profil: TypeProfil = useWatch({ control, name: 'type_profil' })
-  const departementId = useWatch({ control, name: 'departement_id' })
+  const [departementId, filiereId, classeId] = useWatch({ control, name: ['departement_id', 'filiere_id', 'classe_id'] })
   const laboratoiresChoisis = useWatch({ control, name: 'laboratoire_ids' })
   const departements = useDepartementsOptions()
-  const classes = useClassesOptions(profil === 'ETUDIANT' ? departementId : undefined)
   const laboratoires = useLaboratoiresOptions()
 
   const enregistrement = useMutation({
@@ -114,7 +118,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
         telephone: v.telephone || null,
       }
       if (v.type_profil === 'ENSEIGNANT') Object.assign(donnees, { departement_id: v.departement_id, grade: v.grade || null, specialite: v.specialite || null })
-      if (v.type_profil === 'ETUDIANT') Object.assign(donnees, { departement_id: v.departement_id, classe_id: v.classe_id || null, ine: v.ine })
+      if (v.type_profil === 'ETUDIANT') Object.assign(donnees, { departement_id: v.departement_id || null, filiere_id: v.filiere_id || null, classe_id: v.classe_id || null, ine: v.ine })
       if (v.type_profil === 'RESPONSABLE_LABORATOIRE') donnees.laboratoire_ids = v.laboratoire_ids
       if (v.type_profil === 'ADMINISTRATEUR') donnees.fonction = v.fonction || null
 
@@ -132,7 +136,7 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
       onClose()
     },
     onError: (e) => {
-      appliquerErreursChamps(e, setError, ['prenom', 'nom', 'email', 'telephone', 'departement_id', 'classe_id', 'ine', 'password', 'laboratoire_ids'])
+      appliquerErreursChamps(e, setError, ['prenom', 'nom', 'email', 'telephone', 'departement_id', 'filiere_id', 'classe_id', 'ine', 'password', 'laboratoire_ids'])
     },
   })
 
@@ -188,18 +192,14 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
           {...register('telephone')}
         />
 
-        {profil === 'ENSEIGNANT' || profil === 'ETUDIANT' ? (
+        {profil === 'ENSEIGNANT' ? (
           <Select
             id="departement_id"
             label="Département"
             placeholder="Choisir un département"
             options={enOptions(departements.data)}
             error={errors.departement_id?.message}
-            {...register('departement_id', {
-              onChange: () => {
-                setValue('classe_id', '')
-              },
-            })}
+            {...register('departement_id')}
           />
         ) : null}
 
@@ -212,16 +212,21 @@ export function CompteFormModal({ open, compte, onClose }: CompteFormModalProps)
 
         {profil === 'ETUDIANT' ? (
           <>
-            <Select
-              id="classe_id"
-              label="Classe (facultatif)"
-              placeholder={departementId ? 'Choisir une classe' : "Choisissez d'abord le département"}
-              options={enOptions(classes.data)}
-              disabled={!departementId}
-              error={errors.classe_id?.message}
-              {...register('classe_id')}
-            />
             <Input id="ine" label="INE" placeholder="N01234520231" hint="Identifiant national de l'étudiant." error={errors.ine?.message} {...register('ine')} />
+            <div className="sm:col-span-2">
+              <Alert tone="info">
+                Département, filière puis classe : facultatifs ici, l'étudiant pourra les compléter dans son profil. Tant que sa classe n'est pas fixée, il ne peut pas créer d'équipe.
+              </Alert>
+            </div>
+            <ChampsRattachement
+              valeur={{ departement_id: departementId, filiere_id: filiereId, classe_id: classeId }}
+              erreurs={{ departement_id: errors.departement_id?.message, filiere_id: errors.filiere_id?.message, classe_id: errors.classe_id?.message }}
+              onChange={(r) => {
+                setValue('departement_id', r.departement_id)
+                setValue('filiere_id', r.filiere_id)
+                setValue('classe_id', r.classe_id)
+              }}
+            />
           </>
         ) : null}
 

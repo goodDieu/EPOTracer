@@ -8,19 +8,20 @@ import { useFiltresUrl } from '@/lib/useFiltresUrl'
 import { adminApi } from '../api'
 import { EtudiantAutoriseModal } from '../components/EtudiantAutoriseModal'
 import { ImportListeModal } from '../components/ImportListeModal'
-import { enOptions, useClassesOptions, useDepartementsOptions } from '../hooks'
+import { enOptions, useClassesOptions, useDepartementsOptions, useFilieresOptions } from '../hooks'
 import type { EtudiantAutorise } from '../types'
 
 /** Liste officielle : sert à activer automatiquement les étudiants de l'établissement. */
 export function ListeOfficiellePage() {
   const toast = useToast()
   const client = useQueryClient()
-  const { filtres, page, changer } = useFiltresUrl(['q', 'statut', 'departement_id', 'classe_id'] as const)
+  const { filtres, page, changer, changerPlusieurs } = useFiltresUrl(['q', 'statut', 'departement_id', 'filiere_id', 'classe_id'] as const)
   const [importOuvert, setImportOuvert] = useState(false)
   const [edition, setEdition] = useState<{ ouvert: boolean; ligne: EtudiantAutorise | null }>({ ouvert: false, ligne: null })
   const [aSupprimer, setASupprimer] = useState<EtudiantAutorise | null>(null)
   const departements = useDepartementsOptions()
-  const classes = useClassesOptions(filtres.departement_id || undefined)
+  const filieres = useFilieresOptions(filtres.departement_id || undefined)
+  const classes = useClassesOptions(undefined, filtres.filiere_id || undefined)
 
   const liste = useQuery({
     queryKey: ['admin', 'liste-officielle', filtres, page],
@@ -46,11 +47,13 @@ export function ListeOfficiellePage() {
     { cle: 'email', titre: 'E-mail', rendu: (l) => l.email },
     {
       cle: 'rattachement',
-      titre: 'Département · classe',
+      titre: 'Département · filière · classe',
       rendu: (l) => (
         <div className="flex flex-col">
           <span>{l.departement.nom}</span>
-          <span className="text-xs text-fg-muted">{l.classe?.nom ?? 'Classe non précisée'}</span>
+          <span className="text-xs text-fg-muted">
+            {l.filiere?.nom ?? 'Filière non précisée'} · {l.classe?.nom ?? 'Classe non précisée'}
+          </span>
         </div>
       ),
     },
@@ -133,7 +136,7 @@ export function ListeOfficiellePage() {
       </div>
 
       <Card>
-        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-4 md:items-end">
+        <div className="grid grid-cols-1 gap-3 border-b border-border p-4 md:grid-cols-5 md:items-end">
           <SearchInput
             value={filtres.q}
             onChange={(v) => {
@@ -149,14 +152,25 @@ export function ListeOfficiellePage() {
             options={enOptions(departements.data)}
             value={filtres.departement_id}
             onChange={(e) => {
-              changer('departement_id', e.target.value)
+              changerPlusieurs({ departement_id: e.target.value, filiere_id: '', classe_id: '' })
+            }}
+          />
+          <Select
+            id="filtre-filiere"
+            label="Filière"
+            placeholder="Toutes les filières"
+            disabled={!filtres.departement_id}
+            options={enOptions(filieres.data)}
+            value={filtres.filiere_id}
+            onChange={(e) => {
+              changerPlusieurs({ filiere_id: e.target.value, classe_id: '' })
             }}
           />
           <Select
             id="filtre-classe"
             label="Classe"
             placeholder="Toutes les classes"
-            disabled={!filtres.departement_id}
+            disabled={!filtres.filiere_id}
             options={enOptions(classes.data)}
             value={filtres.classe_id}
             onChange={(e) => {

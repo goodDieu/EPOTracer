@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $departement_id
- * @property string|null $filiere_id
+ * @property string $filiere_id
  * @property string|null $classe
  * @property string $annee
  * @property TypeProjet|null $type_projet
@@ -44,7 +44,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Departement $departement
- * @property-read Filiere|null $filiere
+ * @property-read Filiere $filiere
  * @property-read Collection<int, RessourceProjet> $ressources
  * @property-read Collection<int, Utilisateur> $encadrantsComptes
  */

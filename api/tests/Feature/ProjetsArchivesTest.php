@@ -13,6 +13,7 @@ use App\Models\Enseignant;
 use App\Models\Entreprise;
 use App\Models\Equipe;
 use App\Models\Etudiant;
+use App\Models\Filiere;
 use App\Models\Projet;
 use App\Models\ProjetArchive;
 use App\Models\RepresentantEntreprise;
@@ -28,6 +29,10 @@ class ProjetsArchivesTest extends TestCase
 
     private Departement $ge;
 
+    private Filiere $filiereGi;
+
+    private Filiere $filiereGe;
+
     private Utilisateur $chef;
 
     private Utilisateur $enseignant;
@@ -38,6 +43,8 @@ class ProjetsArchivesTest extends TestCase
         Storage::fake('local');
         $this->gi = Departement::create(['nom' => 'Génie Informatique', 'code' => 'GI']);
         $this->ge = Departement::create(['nom' => 'Génie Électrique', 'code' => 'GE']);
+        $this->filiereGi = Filiere::create(['departement_id' => $this->gi->id, 'nom' => 'Génie Logiciel']);
+        $this->filiereGe = Filiere::create(['departement_id' => $this->ge->id, 'nom' => 'Électrotechnique']);
         $this->chef = $this->enseignant('Issouf', 'Kaboré', $this->gi);
         ChefDepartement::create(['departement_id' => $this->gi->id, 'enseignant_id' => $this->chef->id, 'date_debut' => now()]);
         $this->enseignant = $this->enseignant('Salif', 'Ouattara', $this->gi);
@@ -73,7 +80,7 @@ class ProjetsArchivesTest extends TestCase
     private function fiche(array $surcharges = []): array
     {
         return [
-            'departement_id' => $this->gi->id, 'annee' => '2022-2023', 'titre' => 'Station météo connectée', 'type_projet' => 'PFA',
+            'departement_id' => $this->gi->id, 'filiere_id' => $this->filiereGi->id, 'annee' => '2022-2023', 'titre' => 'Station météo connectée', 'type_projet' => 'PFA',
             'resume' => 'Mesure de la température et de l’humidité, envoi par LoRa.', 'mots_cles' => ['météo', 'IoT'],
             'etudiants' => ['Awa Ouédraogo', 'Issa Zongo'], 'encadrants' => ['Salif Ouattara'], 'encadrants_comptes' => [$this->enseignant->id],
             ...$surcharges,
@@ -83,8 +90,10 @@ class ProjetsArchivesTest extends TestCase
     public function test_cycle_de_vie_droits_et_visibilite_de_toute_l_ecole(): void
     {
         $this->connecter($this->chef);
-        $this->postJson('/api/v1/projets-archives', ['titre' => 'X'])->assertStatus(422)->assertJsonValidationErrors(['departement_id', 'annee', 'resume', 'titre']);
-        $this->postJson('/api/v1/projets-archives', $this->fiche(['departement_id' => $this->ge->id]))->assertForbidden();
+        $this->postJson('/api/v1/projets-archives', ['titre' => 'X'])->assertStatus(422)->assertJsonValidationErrors(['departement_id', 'filiere_id', 'annee', 'resume', 'titre']);
+        $this->postJson('/api/v1/projets-archives', $this->fiche(['departement_id' => $this->ge->id, 'filiere_id' => $this->filiereGe->id]))->assertForbidden();
+        // Département → Filière : une filière d'un autre département est refusée.
+        $this->postJson('/api/v1/projets-archives', $this->fiche(['filiere_id' => $this->filiereGe->id]))->assertStatus(422)->assertJsonValidationErrors('filiere_id');
         $this->postJson('/api/v1/projets-archives', $this->fiche(['annee' => '2023']))->assertStatus(422)->assertJsonValidationErrors('annee');
 
         $id = $this->postJson('/api/v1/projets-archives', $this->fiche())->assertCreated()
@@ -178,21 +187,23 @@ class ProjetsArchivesTest extends TestCase
         $this->postJson('/api/v1/projets-archives', $this->fiche(['titre' => 'Irrigation automatique']))->assertCreated();
 
         $csv = implode("\n", [
-            'reference;annee;departement;type;titre;resume;mots_cles;etat_prototype;etudiants;encadrants;liens',
-            'PFA-23-01;2022-2023;GI;PFA;Robot suiveur de ligne;Robot autonome suivant une ligne noire.;"robotique; arduino";fonctionnel;Awa O.;Salif Ouattara;Code | https://github.com/exemple/robot',
-            'PFA-23-02;2022/2023;Génie Informatique;PFE;Gestion de bibliothèque;Application de prêt de livres.;web;partiel;Issa Z.;;',
-            ';2022-2023;GI;PFA;;Sans titre.;;;;;',
-            ';2022-2023;GI;PFA;IRRIGATION automatique;Doublon d\'une fiche existante.;;;;;',
-            ';2022-2023;Génie Électrique;PFA;Hors périmètre;Département d\'un autre chef.;;;;;',
-            ';22-23;GI;XYZ;Année fausse;Résumé.;;cassé;;;pas-une-url',
+            'reference;annee;departement;filiere;type;titre;resume;mots_cles;etat_prototype;etudiants;encadrants;liens',
+            'PFA-23-01;2022-2023;GI;Génie Logiciel;PFA;Robot suiveur de ligne;Robot autonome suivant une ligne noire.;"robotique; arduino";fonctionnel;Awa O.;Salif Ouattara;Code | https://github.com/exemple/robot',
+            'PFA-23-02;2022/2023;Génie Informatique;genie logiciel;PFE;Gestion de bibliothèque;Application de prêt de livres.;web;partiel;Issa Z.;;',
+            ';2022-2023;GI;Génie Logiciel;PFA;;Sans titre.;;;;;',
+            ';2022-2023;GI;Génie Logiciel;PFA;IRRIGATION automatique;Doublon d\'une fiche existante.;;;;;',
+            ';2022-2023;Génie Électrique;Électrotechnique;PFA;Hors périmètre;Département d\'un autre chef.;;;;;',
+            ';22-23;GI;Génie Logiciel;XYZ;Année fausse;Résumé.;;cassé;;;pas-une-url',
+            ';2022-2023;GI;Réseaux;PFA;Filière inconnue;Filière absente du département.;;;;;',
         ]);
         $fichier = UploadedFile::fake()->createWithContent('projets.csv', $csv);
         $analyse = $this->post('/api/v1/projets-archives/imports', ['fichier' => $fichier], ['Accept' => 'application/json'])->assertCreated()
-            ->assertJsonPath('data.resume', ['total' => 6, 'valides' => 2, 'erreurs' => 3, 'doublons' => 1]);
+            ->assertJsonPath('data.resume', ['total' => 7, 'valides' => 2, 'erreurs' => 4, 'doublons' => 1]);
         $lignes = collect((array) $analyse->json('data.lignes'));
         $this->assertSame('DOUBLON', $lignes->firstWhere('titre', 'IRRIGATION automatique')['statut']);
         $this->assertContains('vous ne gérez pas le département « Génie Électrique »', $lignes->firstWhere('titre', 'Hors périmètre')['erreurs']);
         $this->assertCount(4, $lignes->firstWhere('titre', 'Année fausse')['erreurs']);
+        $this->assertContains('filière « Réseaux » inconnue dans le département « Génie Informatique »', $lignes->firstWhere('titre', 'Filière inconnue')['erreurs']);
         $this->assertArrayNotHasKey('donnees', $lignes->first());
 
         $jeton = (string) $analyse->json('data.id');
@@ -201,6 +212,7 @@ class ProjetsArchivesTest extends TestCase
 
         $robot = ProjetArchive::where('titre', 'Robot suiveur de ligne')->firstOrFail();
         $this->assertFalse($robot->publie);
+        $this->assertSame($this->filiereGi->id, $robot->filiere_id);
         $this->assertSame(['robotique', 'arduino'], $robot->mots_cles);
         $this->assertSame('FONCTIONNEL', $robot->etat_prototype?->value);
         $this->assertSame([$this->enseignant->id], $robot->encadrantsComptes()->pluck('id')->all(), 'Encadrant reconnu sans ambiguïté');

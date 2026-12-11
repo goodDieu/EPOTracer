@@ -72,6 +72,7 @@ final class ImportArchives
     public function analyser(array $lignes, Utilisateur $auteur): array
     {
         $departements = Departement::all();
+        $filieres = Filiere::all();
         $vus = [];
         $resultat = [];
         foreach ($lignes as $ligne) {
@@ -95,6 +96,17 @@ final class ImportArchives
             } elseif (! ($auteur->estAdministrateur() || $auteur->departementDirigeId() === $departement->id)) {
                 $erreurs[] = 'vous ne gérez pas le département « '.$departement->nom.' »';
             }
+            // Département → Filière : la filière est obligatoire et doit exister dans le département.
+            $nomFiliere = $this->texte($ligne['filiere'] ?? '');
+            $filiere = null;
+            if ($nomFiliere === '') {
+                $erreurs[] = 'filière manquante';
+            } elseif ($departement !== null) {
+                $filiere = $filieres->first(fn (Filiere $f): bool => $f->departement_id === $departement->id && $this->normaliser($f->nom) === $this->normaliser($nomFiliere));
+                if ($filiere === null) {
+                    $erreurs[] = 'filière « '.$nomFiliere.' » inconnue dans le département « '.$departement->nom.' »';
+                }
+            }
             $type = $this->type($this->texte($ligne['type'] ?? ''));
             if ($type === false) {
                 $erreurs[] = 'type inconnu (PFA ou PFE)';
@@ -110,7 +122,7 @@ final class ImportArchives
 
             $donnees = null;
             $statut = $erreurs === [] ? 'VALIDE' : 'ERREUR';
-            if ($erreurs === [] && $departement !== null && $annee !== null) {
+            if ($erreurs === [] && $annee !== null) {
                 $cle = $departement->id.'|'.$annee.'|'.$this->normaliser($titre);
                 $existe = ProjetArchive::where('departement_id', $departement->id)->where('annee', $annee)
                     ->whereRaw('public.epo_normaliser(titre) = public.epo_normaliser(?)', [$titre])->exists();
@@ -119,10 +131,9 @@ final class ImportArchives
                     $erreurs[] = $existe ? 'déjà présent (même titre, même année, même département)' : 'répété dans le fichier';
                 }
                 $vus[$cle] = true;
-                $filiere = $this->texte($ligne['filiere'] ?? '');
                 $donnees = [
                     'departement_id' => $departement->id,
-                    'filiere_id' => $filiere !== '' ? Filiere::where('departement_id', $departement->id)->whereRaw('public.epo_normaliser(nom) = public.epo_normaliser(?)', [$filiere])->value('id') : null,
+                    'filiere_id' => $filiere->id,
                     'classe' => $this->texte($ligne['classe'] ?? '') ?: null,
                     'annee' => $annee,
                     'type_projet' => $type ?: null,
@@ -148,6 +159,7 @@ final class ImportArchives
                 'titre' => $titre,
                 'annee' => $annee ?? $this->texte($ligne['annee'] ?? ''),
                 'departement' => $departement->nom ?? $this->texte($ligne['departement'] ?? ''),
+                'filiere' => $filiere->nom ?? $nomFiliere,
                 'statut' => $statut,
                 'erreurs' => $erreurs,
                 'donnees' => $donnees,

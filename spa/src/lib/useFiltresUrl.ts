@@ -27,5 +27,24 @@ export function useFiltresUrl<K extends string>(cles: readonly K[]) {
     [setParams],
   )
 
-  return { filtres, page, changer }
+  /** Change plusieurs filtres d'un coup (ex. un département vide sa filière et sa classe). */
+  const changerPlusieurs = useCallback(
+    (valeurs: Partial<Record<K, string>>) => {
+      setParams(
+        (actuels) => {
+          const suivants = new URLSearchParams(actuels)
+          for (const [cle, valeur] of Object.entries(valeurs) as [K, string | undefined][]) {
+            if (!valeur) suivants.delete(cle)
+            else suivants.set(cle, valeur)
+          }
+          suivants.delete('page')
+          return suivants
+        },
+        { replace: true },
+      )
+    },
+    [setParams],
+  )
+
+  return { filtres, page, changer, changerPlusieurs }
 }

@@ -37,7 +37,7 @@ export function ImportArchivesModal({ onClose }: { onClose: () => void }) {
         {!analyse ? (
           <>
             <p className="text-[0.88rem] text-fg-muted">
-              Une ligne par projet. Obligatoire : titre, année (2022-2023), département et résumé. Plusieurs étudiants, encadrants, mots clés ou liens se séparent par « ; ». Les fiches sont
+              Une ligne par projet. Obligatoire : titre, année (2022-2023), département, filière (déjà créée dans ce département) et résumé. Plusieurs étudiants, encadrants, mots clés ou liens se séparent par « ; ». Les fiches sont
               créées en brouillon : vous les complétez puis les publiez.
             </p>
             <div className="flex flex-wrap gap-2" aria-label="Modèles à télécharger">
@@ -106,7 +106,7 @@ export function ImportArchivesModal({ onClose }: { onClose: () => void }) {
                       <td className="px-3 py-2 font-mono text-xs">{l.ligne}</td>
                       <td className="px-3 py-2">
                         <span className="block font-semibold text-fg">{l.titre || 'Sans titre'}</span>
-                        <span className="text-xs text-fg-muted">{[l.annee, l.departement].filter(Boolean).join(' · ')}</span>
+                        <span className="text-xs text-fg-muted">{[l.annee, l.departement, l.filiere].filter(Boolean).join(' · ')}</span>
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={TONS[l.statut]}>{LIBELLES[l.statut]}</Badge>

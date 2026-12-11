@@ -11,10 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property string $id
  * @property string $departement_id
- * @property string|null $filiere_id
+ * @property string $filiere_id
  * @property string $nom
  * @property-read Departement $departement
- * @property-read Filiere|null $filiere
+ * @property-read Filiere $filiere
  */
 class Classe extends Model implements Libellable
 {

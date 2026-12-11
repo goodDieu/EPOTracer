@@ -69,7 +69,7 @@ export const adminApi = {
       return (await api.post<Donnee<AnalyseImport>>('/admin/etudiants-autorises/imports', formulaire)).data
     },
     confirmer: (id: string) =>
-      api.post<AvecMessage<{ ajoutes: number; ignores: number; comptes_actives: number; departements_crees: number; classes_creees: number }>>(`/admin/etudiants-autorises/imports/${id}/confirmer`),
+      api.post<AvecMessage<{ ajoutes: number; ignores: number; comptes_actives: number; departements_crees: number; filieres_creees: number; classes_creees: number }>>(`/admin/etudiants-autorises/imports/${id}/confirmer`),
     annuler: (id: string) => api.delete<null>(`/admin/etudiants-autorises/imports/${id}`),
   },
 
@@ -85,6 +85,7 @@ export const referencesApi = {
   departements: async () => (await api.get<Donnee<Option[]>>('/references/departements')).data,
   instituts: async () => (await api.get<Donnee<Option[]>>('/references/instituts')).data,
   filieres: async (departement_id?: string) => (await api.get<Donnee<Option[]>>(`/references/filieres${requete({ departement_id })}`)).data,
-  classes: async (departement_id?: string) => (await api.get<Donnee<Option[]>>(`/references/classes${requete({ departement_id })}`)).data,
+  classes: async (filtre: { departement_id?: string | undefined; filiere_id?: string | undefined }) =>
+    (await api.get<Donnee<Option[]>>(`/references/classes${requete(filtre)}`)).data,
   laboratoires: async () => (await api.get<Donnee<Option[]>>('/references/laboratoires')).data,
 }

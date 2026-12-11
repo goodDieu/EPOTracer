@@ -4,7 +4,6 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\TypeProfil;
 use App\Models\AnneeAcademique;
-use App\Models\Classe;
 use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\EtudiantAutorise;
@@ -100,12 +99,17 @@ class OrganisationTest extends TestCase
         $this->postJson('/api/v1/admin/classes', ['departement_id' => $gl->id, 'filiere_id' => $filiere, 'nom' => 'L3 GL'])
             ->assertCreated()->assertJsonPath('data.filiere.nom', 'Informatique');
 
+        // Filière obligatoire ; nom unique dans la filière seulement.
         $this->postJson('/api/v1/admin/classes', ['departement_id' => $gl->id, 'nom' => 'L3 GL'])
+            ->assertStatus(422)->assertJsonValidationErrors('filiere_id');
+        $this->postJson('/api/v1/admin/classes', ['filiere_id' => $filiere, 'nom' => 'L3 GL'])
             ->assertStatus(422)->assertJsonValidationErrors('nom');
-        // Même nom autorisé dans un autre département.
-        $this->postJson('/api/v1/admin/classes', ['departement_id' => $el->id, 'nom' => 'L3 GL'])->assertCreated();
+        $reseaux = $this->postJson('/api/v1/admin/filieres', ['departement_id' => $gl->id, 'nom' => 'Réseaux'])->json('data.id');
+        $this->postJson('/api/v1/admin/classes', ['filiere_id' => $reseaux, 'nom' => 'L3 GL'])->assertCreated()
+            ->assertJsonPath('data.departement.nom', 'Génie Logiciel');
 
-        $this->getJson("/api/v1/admin/classes?departement_id={$gl->id}")->assertOk()->assertJsonPath('meta.total', 1);
+        $this->getJson("/api/v1/admin/classes?departement_id={$gl->id}")->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson("/api/v1/admin/classes?filiere_id={$filiere}")->assertOk()->assertJsonPath('meta.total', 1);
     }
 
     public function test_designer_un_chef_de_departement_cloture_le_precedent(): void
@@ -227,7 +231,7 @@ class OrganisationTest extends TestCase
     {
         $this->connecterAdmin();
         $departement = $this->departement();
-        $classe = Classe::create(['departement_id' => $departement->id, 'nom' => 'L3 GL']);
+        $classe = $this->classe($departement->id, 'L3 GL');
         EtudiantAutorise::create(['ine' => 'N0123456789', 'email' => 'a@exemple.bf', 'departement_id' => $departement->id, 'classe_id' => $classe->id]);
 
         $this->deleteJson("/api/v1/admin/classes/{$classe->id}")->assertStatus(409);

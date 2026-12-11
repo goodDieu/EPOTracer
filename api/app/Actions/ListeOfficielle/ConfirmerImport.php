@@ -11,6 +11,7 @@ use App\Models\Classe;
 use App\Models\Departement;
 use App\Models\Etudiant;
 use App\Models\EtudiantAutorise;
+use App\Models\Filiere;
 use App\Models\ImportEtudiants;
 use App\Models\Institut;
 use App\Models\Utilisateur;
@@ -35,7 +36,7 @@ class ConfirmerImport
     ) {}
 
     /**
-     * @return array{ajoutes: int, ignores: int, comptes_actives: int, departements_crees: int, classes_creees: int}
+     * @return array{ajoutes: int, ignores: int, comptes_actives: int, departements_crees: int, filieres_creees: int, classes_creees: int}
      */
     public function __invoke(ImportEtudiants $import, Utilisateur $admin): array
     {
@@ -44,7 +45,7 @@ class ConfirmerImport
         }
 
         $bilan = DB::transaction(function () use ($import): array {
-            $bilan = ['ajoutes' => 0, 'ignores' => 0, 'comptes_actives' => 0, 'departements_crees' => 0, 'classes_creees' => 0];
+            $bilan = ['ajoutes' => 0, 'ignores' => 0, 'comptes_actives' => 0, 'departements_crees' => 0, 'filieres_creees' => 0, 'classes_creees' => 0];
             $comptes = [];
 
             foreach ($import->lignes as $ligne) {
@@ -57,13 +58,15 @@ class ConfirmerImport
 
                 $institut = $ligne['institut'] !== '' ? $this->institut((string) $ligne['institut']) : null;
                 $departement = $this->departement((string) $ligne['departement'], $institut, $bilan);
-                $classe = $ligne['classe'] !== '' ? $this->classe((string) $ligne['classe'], $departement, $bilan) : null;
+                $filiere = ($ligne['filiere'] ?? '') !== '' ? $this->filiere((string) $ligne['filiere'], $departement, $bilan) : null;
+                $classe = $filiere !== null && $ligne['classe'] !== '' ? $this->classe((string) $ligne['classe'], $filiere, $bilan) : null;
 
                 $autorise = EtudiantAutorise::create([
                     'ine' => $ligne['ine'],
                     'email' => $ligne['email'],
                     'institut_id' => $institut?->id,
                     'departement_id' => $departement->id,
+                    'filiere_id' => $filiere?->id,
                     'classe_id' => $classe?->id,
                 ]);
                 $bilan['ajoutes']++;
@@ -87,6 +90,7 @@ class ConfirmerImport
             'ignores' => (int) $bilan['ignores'],
             'comptes_actives' => (int) $bilan['comptes_actives'],
             'departements_crees' => (int) $bilan['departements_crees'],
+            'filieres_creees' => (int) $bilan['filieres_creees'],
             'classes_creees' => (int) $bilan['classes_creees'],
         ];
 
@@ -127,18 +131,33 @@ class ConfirmerImport
     /**
      * @param  array<string, int>  $bilan
      */
-    private function classe(string $nom, Departement $departement, array &$bilan): Classe
+    private function filiere(string $nom, Departement $departement, array &$bilan): Filiere
     {
         $cle = $this->analyseur->cle($nom);
-        $existante = Classe::where('departement_id', $departement->id)->get()
-            ->first(fn (Classe $c): bool => $this->analyseur->cle($c->nom) === $cle);
+        $existante = Filiere::where('departement_id', $departement->id)->get()->first(fn (Filiere $f): bool => $this->analyseur->cle($f->nom) === $cle);
         if ($existante !== null) {
             return $existante;
         }
+        $bilan['filieres_creees']++;
 
+        return Filiere::create(['nom' => $nom, 'departement_id' => $departement->id]);
+    }
+
+    /**
+     * Classe recherchée dans sa filière (le nom n'est unique que dans la filière).
+     *
+     * @param  array<string, int>  $bilan
+     */
+    private function classe(string $nom, Filiere $filiere, array &$bilan): Classe
+    {
+        $cle = $this->analyseur->cle($nom);
+        $existante = Classe::where('filiere_id', $filiere->id)->get()->first(fn (Classe $c): bool => $this->analyseur->cle($c->nom) === $cle);
+        if ($existante !== null) {
+            return $existante;
+        }
         $bilan['classes_creees']++;
 
-        return Classe::create(['nom' => $nom, 'departement_id' => $departement->id]);
+        return Classe::create(['nom' => $nom, 'departement_id' => $filiere->departement_id, 'filiere_id' => $filiere->id]);
     }
 
     /** Code court unique tiré des initiales (« Génie Logiciel » → « GL », « GL2 »…). */
@@ -170,7 +189,7 @@ class ConfirmerImport
         $etudiant->forceFill([
             'departement_id' => $autorise->departement_id,
             'classe_id' => $autorise->classe_id,
-            'filiere_id' => $autorise->classe?->filiere_id,
+            'filiere_id' => $autorise->filiere_id,
         ])->save();
 
         if ($compte->statut !== StatutCompte::EnAttenteActivation) {

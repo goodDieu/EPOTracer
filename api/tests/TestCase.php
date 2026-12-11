@@ -3,6 +3,9 @@
 namespace Tests;
 
 use App\Enums\TypeProfil;
+use App\Models\Classe;
+use App\Models\Departement;
+use App\Models\Filiere;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -35,6 +38,15 @@ abstract class TestCase extends BaseTestCase
         $this->connecter($admin);
 
         return $admin;
+    }
+
+    /** Crée une classe dans une filière du département (filière « Tronc commun » par défaut). */
+    protected function classe(Departement|string $departement, string $nom, string $filiere = 'Tronc commun'): Classe
+    {
+        $departementId = $departement instanceof Departement ? $departement->id : $departement;
+        $f = Filiere::firstOrCreate(['departement_id' => $departementId, 'nom' => $filiere]);
+
+        return Classe::create(['departement_id' => $departementId, 'filiere_id' => $f->id, 'nom' => $nom]);
     }
 
     protected function connecter(Utilisateur $utilisateur): static

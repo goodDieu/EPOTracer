@@ -18,7 +18,7 @@ class InscrireEtudiant
     public function __construct(private readonly JournalAuditService $journal) {}
 
     /**
-     * @param  array{ine: string, email: string, nom: string, prenom: string, password: string, telephone?: string|null}  $donnees
+     * @param  array{ine: string, email: string, nom: string, prenom: string, password: string, telephone?: string|null, departement_id?: string|null, filiere_id?: string|null, classe_id?: string|null}  $donnees
      */
     public function __invoke(array $donnees): Utilisateur
     {
@@ -34,7 +34,13 @@ class InscrireEtudiant
                 'statut' => StatutCompte::EnAttenteConfirmation,
             ])->save();
 
-            Etudiant::create(['utilisateur_id' => $utilisateur->id, 'ine' => mb_strtoupper(trim($donnees['ine']))]);
+            Etudiant::create([
+                'utilisateur_id' => $utilisateur->id,
+                'ine' => mb_strtoupper(trim($donnees['ine'])),
+                'departement_id' => $donnees['departement_id'] ?? null,
+                'filiere_id' => $donnees['filiere_id'] ?? null,
+                'classe_id' => $donnees['classe_id'] ?? null,
+            ]);
 
             $this->journal->enregistrer(ActionAudit::InscriptionEtudiant, $utilisateur, $utilisateur);
 

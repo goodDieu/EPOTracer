@@ -26,6 +26,25 @@ class Etudiant extends Model
     /** @var list<string> */
     protected $fillable = ['utilisateur_id', 'ine', 'departement_id', 'filiere_id', 'classe_id'];
 
+    /** Département → Filière → Classe : la classe fixe la filière, la filière fixe le département. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $ligne): void {
+            if ($ligne->classe_id !== null && $ligne->isDirty('classe_id')) {
+                $classe = Classe::query()->find($ligne->classe_id, ['filiere_id', 'departement_id']);
+                if ($classe instanceof Classe) {
+                    $ligne->filiere_id = $classe->filiere_id;
+                    $ligne->departement_id = $classe->departement_id;
+                }
+            } elseif ($ligne->filiere_id !== null && $ligne->isDirty('filiere_id')) {
+                $departement = Filiere::query()->whereKey($ligne->filiere_id)->value('departement_id');
+                if (is_string($departement)) {
+                    $ligne->departement_id = $departement;
+                }
+            }
+        });
+    }
+
     /** @return BelongsTo<Departement, $this> */
     public function departement(): BelongsTo
     {

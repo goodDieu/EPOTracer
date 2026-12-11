@@ -18,13 +18,14 @@ const analyse = {
     invalides: 1,
     instituts_a_creer: [],
     departements_a_creer: ['Génie Logiciel'],
-    classes_a_creer: [{ departement: 'Génie Logiciel', classe: 'L3 GL' }],
+    filieres_a_creer: [{ departement: 'Génie Logiciel', filiere: 'Développement' }],
+    classes_a_creer: [{ departement: 'Génie Logiciel', filiere: 'Développement', classe: 'L3 GL' }],
   },
   lignes: [
-    { ligne: 2, institut: 'ISI', departement: 'Génie Logiciel', classe: 'L3 GL', ine: 'N01234520231', email: 'a@exemple.bf', statut: 'NOUVEAU', message: null },
-    { ligne: 3, institut: 'ISI', departement: 'Génie Logiciel', classe: 'L3 GL', ine: 'N06789020232', email: 'b@exemple.bf', statut: 'NOUVEAU', message: null },
-    { ligne: 4, institut: 'ISI', departement: 'Génie Logiciel', classe: 'L3 GL', ine: 'N05555555555', email: 'c@exemple.bf', statut: 'DEJA_PRESENT', message: 'Déjà dans la liste officielle.' },
-    { ligne: 5, institut: 'ISI', departement: 'Génie Logiciel', classe: 'L3 GL', ine: '??', email: 'x@exemple.bf', statut: 'INVALIDE', message: 'INE invalide' },
+    { ligne: 2, institut: 'ISI', departement: 'Génie Logiciel', filiere: 'Développement', classe: 'L3 GL', ine: 'N01234520231', email: 'a@exemple.bf', statut: 'NOUVEAU', message: null },
+    { ligne: 3, institut: 'ISI', departement: 'Génie Logiciel', filiere: 'Développement', classe: 'L3 GL', ine: 'N06789020232', email: 'b@exemple.bf', statut: 'NOUVEAU', message: null },
+    { ligne: 4, institut: 'ISI', departement: 'Génie Logiciel', filiere: 'Développement', classe: 'L3 GL', ine: 'N05555555555', email: 'c@exemple.bf', statut: 'DEJA_PRESENT', message: 'Déjà dans la liste officielle.' },
+    { ligne: 5, institut: 'ISI', departement: 'Génie Logiciel', filiere: 'Développement', classe: 'L3 GL', ine: '??', email: 'x@exemple.bf', statut: 'INVALIDE', message: 'INE invalide' },
   ],
 }
 
@@ -52,6 +53,8 @@ describe('Import de la liste officielle', () => {
     expect(await screen.findByRole('heading', { name: 'Vérifier avant d’importer' })).toBeInTheDocument()
     expect(screen.getByText('Seront créés automatiquement')).toBeInTheDocument()
     expect(screen.getByText(/Département\(s\) : Génie Logiciel/)).toBeInTheDocument()
+    expect(screen.getByText(/Filière\(s\) : Développement \(Génie Logiciel\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Classe\(s\) : L3 GL \(Développement, Génie Logiciel\)/)).toBeInTheDocument()
     const tableau = screen.getByRole('table', { name: 'Aperçu des lignes du fichier' })
     expect(within(tableau).getByText('INE invalide')).toBeInTheDocument()
     expect(within(tableau).queryByText('a@exemple.bf')).not.toBeInTheDocument()

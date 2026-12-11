@@ -16,7 +16,7 @@ function equipe(surcharges: Partial<Equipe> = {}): Equipe {
     statut: { code: 'ACTIVE', libelle: 'Active' },
     annee: '2025-2026',
     departement: { id: 'gi', nom: 'Génie Informatique' },
-    classe: { id: 'ci1', nom: 'CI1 GI' },
+    classe: { id: 'ci1', nom: 'CI1 GI', filiere: 'Génie Logiciel' },
     chef: { id: 'u-amadou', nom_complet: 'Amadou Ouedraogo' },
     membres: [
       {

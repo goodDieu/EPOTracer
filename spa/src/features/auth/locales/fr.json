@@ -78,6 +78,8 @@
     "sousTitre": "Utilisez l'adresse e-mail et l'INE communiqués à la scolarité : votre compte sera activé automatiquement.",
     "ine": "INE",
     "ineAide": "Identifiant national de l'étudiant, par exemple N01234520231.",
+    "rattachement": "Département, filière et classe (facultatif)",
+    "rattachementAide": "Vous pourrez les compléter plus tard dans votre profil. Si vous figurez dans la liste officielle, votre rattachement est repris automatiquement. Votre classe est nécessaire pour créer une équipe.",
     "prenom": "Prénom",
     "nom": "Nom",
     "telephone": "Téléphone (facultatif)",

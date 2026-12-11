@@ -33,7 +33,7 @@ export interface Classe {
   id: string
   nom: string
   departement: Reference
-  filiere: Reference | null
+  filiere: Reference
 }
 
 export interface AnneeAcademique {
@@ -84,7 +84,7 @@ export interface Compte {
   departement: Reference | null
   est_chef_departement: boolean
   enseignant: { grade: string | null; specialite: string | null } | null
-  etudiant: { ine: string | null; classe: Reference | null } | null
+  etudiant: { ine: string | null; filiere: Reference | null; classe: Reference | null } | null
   laboratoires: Reference[] | null
   entreprise: { raison_sociale: string; poste: string | null } | null
   derniere_connexion: string | null
@@ -97,6 +97,7 @@ export interface EtudiantAutorise {
   email: string
   institut: Reference | null
   departement: Reference
+  filiere: Reference | null
   classe: Reference | null
   inscrit: boolean
   inscrit_le: string | null
@@ -109,6 +110,7 @@ export interface LigneImport {
   ligne: number
   institut: string
   departement: string
+  filiere: string
   classe: string
   ine: string
   email: string
@@ -129,7 +131,8 @@ export interface AnalyseImport {
     invalides: number
     instituts_a_creer: string[]
     departements_a_creer: string[]
-    classes_a_creer: { departement: string; classe: string }[]
+    filieres_a_creer: { departement: string; filiere: string }[]
+    classes_a_creer: { departement: string; filiere: string; classe: string }[]
   }
   lignes: LigneImport[]
 }
