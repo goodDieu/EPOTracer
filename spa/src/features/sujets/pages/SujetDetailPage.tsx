@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNomFilAriane } from '@/components/layout/useNomFilAriane'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpenText, FileStack, CheckCircle2, ClipboardCheck, FileDown, FileText, GraduationCap, Hand, History, MessageSquareText, Pencil, Send, Trash2, UserMinus, XCircle } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -19,6 +20,7 @@ import { ProjetsSimilairesDuSujet } from '../components/ProjetsSimilaires'
 export function SujetDetailPage() {
   const { id = '' } = useParams()
   const sujet = useQuery({ queryKey: ['sujets', id], queryFn: () => sujetsApi.lire(id) })
+  useNomFilAriane(sujet.data?.titre ?? undefined)
 
   if (sujet.isPending) return <ChargementPage label="Chargement du sujet…" />
   if (sujet.isError) return <ErreurRequete erreur={sujet.error} onRessayer={() => void sujet.refetch()} />

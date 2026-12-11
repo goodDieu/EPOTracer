@@ -49,5 +49,9 @@
     "titre": "Page introuvable",
     "description": "La page demandée n'existe pas ou a été déplacée.",
     "action": "Revenir au tableau de bord"
+  },
+  "filAriane": {
+    "etiquette": "Fil d'Ariane",
+    "accueil": "Accueil"
   }
 }

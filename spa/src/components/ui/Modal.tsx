@@ -12,9 +12,9 @@ interface ModalProps {
 }
 
 const largeurs = {
-  md: 'w-[min(32rem,calc(100%-2rem))]',
-  lg: 'w-[min(44rem,calc(100%-2rem))]',
-  xl: 'w-[min(64rem,calc(100%-2rem))]',
+  md: 'sm:w-[min(32rem,calc(100%-2rem))]',
+  lg: 'sm:w-[min(44rem,calc(100%-2rem))]',
+  xl: 'sm:w-[min(64rem,calc(100%-2rem))]',
 }
 
 /**
@@ -50,18 +50,19 @@ export function Modal({ open, title, onClose, children, footer, size = 'md' }: M
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
-      className={`m-auto ${largeurs[size]} max-h-[calc(100dvh-2rem)] rounded-2xl border border-border bg-surface p-0 text-fg shadow-float backdrop:bg-[rgb(16_25_35/45%)] backdrop:backdrop-blur-[2px]`}
+      // Plein écran sur mobile (en dessous de 640 px), fenêtre centrée au-delà.
+      className={`m-0 h-dvh max-h-none w-full max-w-none flex-col border-border bg-surface p-0 text-fg backdrop:bg-[rgb(16_25_35/45%)] backdrop:backdrop-blur-[2px] open:flex sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:shadow-float ${largeurs[size]}`}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 id={titreId} className="text-[1.1rem] font-extrabold tracking-[-0.02em]">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 id={titreId} className="min-w-0 text-[1.1rem] font-extrabold tracking-[-0.02em]">
           {title}
         </h2>
         <button type="button" onClick={onClose} aria-label={t('fermer')} className="rounded-md p-1 text-fg-muted hover:bg-surface-muted hover:text-fg">
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <div className="max-h-[calc(100dvh-10rem)] overflow-y-auto px-5 py-4">{children}</div>
-      {footer ? <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div> : null}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:max-h-[calc(100dvh-10rem)]">{children}</div>
+      {footer ? <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-3">{footer}</div> : null}
     </dialog>
   )
 }

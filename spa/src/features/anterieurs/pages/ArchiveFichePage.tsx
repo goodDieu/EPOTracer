@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useNomFilAriane } from '@/components/layout/useNomFilAriane'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Eye, EyeOff, GraduationCap, Lightbulb, ListChecks, Paperclip, Pencil, Trash2, Users, Wrench } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -25,6 +26,7 @@ export function ArchiveFichePage() {
   const navigate = useNavigate()
   const client = useQueryClient()
   const archive = useQuery({ queryKey: ['projets-archives', id], queryFn: () => anterieursApi.lire(id) })
+  useNomFilAriane(archive.data?.titre)
   const rafraichir = () => {
     void client.invalidateQueries({ queryKey: ['projets-archives'] })
     void client.invalidateQueries({ queryKey: ['base-connaissances'] })

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNomFilAriane } from '@/components/layout/useNomFilAriane'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Save } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
@@ -62,6 +63,7 @@ function depuisArchive(a: FicheArchive): ValeursArchive {
 export function ArchiveFormPage() {
   const { id } = useParams()
   const archive = useQuery({ queryKey: ['projets-archives', id], queryFn: () => anterieursApi.lire(id ?? ''), enabled: Boolean(id) })
+  useNomFilAriane(archive.data?.titre, id ? `/projets-anterieurs/archives/${id}` : undefined)
   if (id && archive.isPending) return <ChargementPage label="Chargement du projet…" />
   if (id && archive.isError) return <ErreurRequete erreur={archive.error} onRessayer={() => void archive.refetch()} />
 

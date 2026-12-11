@@ -37,7 +37,7 @@ export function ListeDynamique({ label, aide, placeholder, elements, onChange, m
   }
 
   return (
-    <fieldset className="flex flex-col gap-2" aria-describedby={`${id}-aide`}>
+    <fieldset className="flex min-w-0 flex-col gap-2" aria-describedby={`${id}-aide`}>
       <legend className="mb-1 text-[0.86rem] font-bold text-info">{label}</legend>
       <p id={`${id}-aide`} className="text-xs text-fg-subtle">
         {aide}

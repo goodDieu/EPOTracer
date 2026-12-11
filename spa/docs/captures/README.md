@@ -71,3 +71,9 @@ Projets antérieurs :
 - `anterieurs-fiche-archive.png` : fiche d'un projet archivé (contenu, conseils pour l'équipe suivante, ressources).
 - `anterieurs-gestion.png` : gestion (brouillons, publication, complétude, corbeille).
 - `anterieurs-import-apercu.png` : aperçu d'un import avec erreurs ligne par ligne.
+
+## Mobile : débordements corrigés et fil d'Ariane
+
+- `mobile-editeur-sujet-avant.png` / `mobile-editeur-sujet-apres.png` : éditeur de sujet sur téléphone (360 px).
+  Avant, les listes dynamiques (objectifs, tâches, mots clés, bibliographie) élargissaient la page de 25 px et
+  décalaient tout l'écran ; après, tout tient dans la largeur.

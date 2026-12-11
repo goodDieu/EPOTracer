@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Save, Send, ShoppingCart, Trash2 } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { Alert, Badge, Button, ConfirmDialog, IconButton, Input, Modal, Textarea, useToast } from '@/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, IconButton, Input, Modal, Textarea, useToast, DefilementHorizontal } from '@/components/ui'
 import { appliquerErreursChamps, messageErreur } from '@/features/auth/errors'
 import { formatDateHeure, formatFcfa } from '@/lib/format'
 import { achatsApi } from '../api'
@@ -85,7 +85,7 @@ export function ListeAchatEditeur({ liste }: { liste: ListeAchat }) {
         </Alert>
       ) : null}
 
-      <div className="overflow-x-auto">
+      <DefilementHorizontal etiquette="Lignes de la liste d’achat">
         <table className="w-full min-w-[640px] text-left text-sm">
           <caption className="sr-only">Articles de la liste</caption>
           <thead className="text-xs text-fg-subtle uppercase">
@@ -169,7 +169,7 @@ export function ListeAchatEditeur({ liste }: { liste: ListeAchat }) {
             ) : null}
           </tfoot>
         </table>
-      </div>
+      </DefilementHorizontal>
 
       {modifiable ? (
         <div className="flex flex-wrap justify-end gap-2">

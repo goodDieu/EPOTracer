@@ -3,6 +3,7 @@ import { Inbox } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { EmptyState } from './EmptyState'
 import { Spinner } from './Spinner'
+import { DefilementHorizontal } from './DefilementHorizontal'
 
 export interface Colonne<T> {
   cle: string
@@ -35,7 +36,7 @@ export function DataTable<T>({ colonnes, lignes, cleLigne, chargement, vide, leg
   }
 
   return (
-    <div className="overflow-x-auto">
+    <DefilementHorizontal etiquette={legende}>
       <table className="w-full min-w-[40rem] text-left text-[0.86rem]">
         <caption className="sr-only">{legende}</caption>
         <thead className="border-y border-border bg-surface-muted text-[0.7rem] font-extrabold tracking-[0.08em] text-fg-subtle uppercase">
@@ -59,6 +60,6 @@ export function DataTable<T>({ colonnes, lignes, cleLigne, chargement, vide, leg
           ))}
         </tbody>
       </table>
-    </div>
+    </DefilementHorizontal>
   )
 }

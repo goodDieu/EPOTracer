@@ -99,6 +99,7 @@ describe('Fiche de projet', () => {
       if (url.endsWith('/sujets/sujet-1')) return { status: 200, body: { data: soumis ? sujet({ statut: { code: 'SOUMIS', libelle: 'Soumis' } }) : sujet() } }
       if (url.includes('/references/')) return { status: 200, body: { data: [] } }
       if (url.endsWith('/historique')) return { status: 200, body: { data: [] } }
+      if (url.includes('/sujets/similaires')) return { status: 200, body: { data: { sujets: [], projets: [] } } }
       return { status: 404, body: {} }
     })
     rendreApplication('/sujets/sujet-1/modifier')
@@ -126,6 +127,7 @@ describe('Fiche de projet', () => {
     simulerApi((url) => {
       if (url.endsWith('/me')) return { status: 200, body: { data: enseignant } }
       if (url.endsWith('/sujets/sujet-1')) return { status: 200, body: { data: sujet({ fiche: { ...sujet().fiche, bibliographies: ['Une seule référence.'] } }) } }
+      if (url.includes('/sujets/similaires')) return { status: 200, body: { data: { sujets: [], projets: [] } } }
       return { status: 200, body: { data: [] } }
     })
     rendreApplication('/sujets/sujet-1/modifier')

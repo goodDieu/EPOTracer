@@ -131,6 +131,16 @@
     min-height: 100%;
   }
 
+  /* Un fieldset ne rétrécit pas par défaut (min-width: min-content) : il débordait sur mobile. */
+  fieldset {
+    min-width: 0;
+  }
+
+  /* Mots très longs (adresses, liens, références) : retour à la ligne plutôt que débordement. */
+  main {
+    overflow-wrap: anywhere;
+  }
+
   body {
     @apply bg-paper text-sm text-fg antialiased;
     font-synthesis: none;

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNomFilAriane } from '@/components/layout/useNomFilAriane'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpenText, Boxes, CalendarClock, ClipboardList, FileStack, FolderKanban, GraduationCap, History, Presentation, ShoppingCart, UsersRound } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -28,6 +29,7 @@ export default function ProjetPage() {
     queryKey: ['projet', id],
     queryFn: () => projetApi.lire(id),
   })
+  useNomFilAriane(projet.data?.titre)
   const rencontres = useQuery({
     queryKey: ['rencontres', 'projet', id],
     queryFn: () => rencontresApi.lister({ projet_id: id, par_page: 100 }),

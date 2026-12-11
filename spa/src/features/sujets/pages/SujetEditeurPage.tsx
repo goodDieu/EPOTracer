@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNomFilAriane } from '@/components/layout/useNomFilAriane'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, CircleDashed, CloudCheck, Eye, FilePenLine, LoaderCircle, Save, Send } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -81,6 +82,7 @@ export function SujetEditeurPage() {
   const { id: idParam } = useParams()
   const [params] = useSearchParams()
   const sujet = useQuery({ queryKey: ['sujets', idParam], queryFn: () => sujetsApi.lire(idParam ?? ''), enabled: Boolean(idParam) })
+  useNomFilAriane(sujet.data?.titre ?? undefined, idParam ? `/sujets/${idParam}` : undefined)
 
   if (idParam && sujet.isPending) return <Spinner label="Chargement de la fiche…" />
   if (idParam && !sujet.data) return <Alert tone="danger">Cette fiche est introuvable.</Alert>

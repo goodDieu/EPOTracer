@@ -4,6 +4,7 @@ import { CalendarRange, ChevronLeft, ChevronRight, LogOut, Menu, Settings2, Shie
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ME_KEY, useLogout, useUtilisateur } from '@/features/auth/hooks'
+import { FilAriane, FilArianeProvider } from './FilAriane'
 import type { Utilisateur } from '@/features/auth/types'
 import { compteApi } from '@/features/compte/api'
 import { PREFERENCES_DEFAUT, useAppliquerPreferences } from '@/features/compte/preferences'
@@ -113,7 +114,8 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen bg-paper">
+    <FilArianeProvider>
+      <div className="flex min-h-screen bg-paper">
       {superpose ? (
         <button
           type="button"
@@ -240,19 +242,19 @@ export function AppShell() {
               <Menu aria-hidden className="size-5" />
             </button>
           ) : null}
-          <nav aria-label="Fil d'Ariane" className="min-w-0 truncate text-[0.82rem] font-semibold text-fg-subtle">
+          <p className="min-w-0 truncate text-[0.82rem] font-semibold text-fg-subtle">
             <span className="hidden sm:inline">{active?.groupe ?? `Espace ${espace.toLowerCase()}`}</span>
             {titre ? (
               <>
                 <span aria-hidden className="hidden px-2 sm:inline">
                   /
                 </span>
-                <strong aria-current="page" className="font-bold text-fg-muted">
+                <strong className="font-bold text-fg-muted">
                   {titre}
                 </strong>
               </>
             ) : null}
-          </nav>
+          </p>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <ThemeToggle
@@ -266,7 +268,8 @@ export function AppShell() {
           </div>
         </header>
 
-        <main id="contenu" className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:py-7">
+        <main id="contenu" className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:py-7">
+          <FilAriane utilisateur={utilisateur} />
           <Outlet />
         </main>
 
@@ -277,7 +280,8 @@ export function AppShell() {
           <span>EPOTracer · suivi des projets tutorés</span>
         </footer>
       </div>
-    </div>
+      </div>
+    </FilArianeProvider>
   )
 }
 

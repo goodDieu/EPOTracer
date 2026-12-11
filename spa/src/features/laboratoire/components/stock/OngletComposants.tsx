@@ -172,7 +172,7 @@ export function OngletComposants() {
           />
         </div>
         <form
-          className="flex items-end gap-2"
+          className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             // Saisie à la main ou douchette (qui tape le code puis Entrée) : identifiant brut ou adresse du QR code.
@@ -180,7 +180,7 @@ export function OngletComposants() {
             if (identifiant) setFiche({ identifiant })
           }}
         >
-          <div className="w-48">
+          <div className="w-full min-w-0 sm:w-48">
             <Input
               id="lecture-etiquette"
               label="Lire une étiquette"

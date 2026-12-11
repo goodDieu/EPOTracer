@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCheck, Pencil, Send, Undo2, XCircle } from 'lucide-react'
-import { Alert, Button, Input, Modal, Tabs, Textarea, useToast } from '@/components/ui'
+import { Alert, Button, Input, Modal, Tabs, Textarea, useToast, DefilementHorizontal } from '@/components/ui'
 import { messageErreur } from '@/features/auth/errors'
 import { formatFcfa } from '@/lib/format'
 import { achatsApi } from '../api'
@@ -135,7 +135,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
           ]}
         />
         {envoi.isError ? <Alert tone="danger">{messageErreur(envoi.error)}</Alert> : null}
-        <div className="overflow-x-auto">
+        <DefilementHorizontal etiquette="Lignes de la liste d’achat">
           <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">Articles demandés</caption>
             <thead className="text-xs text-fg-subtle uppercase">
@@ -216,7 +216,7 @@ export function DecisionCsafModal({ liste, onClose }: { liste: ListeAchat; onClo
               ))}
             </tbody>
           </table>
-        </div>
+        </DefilementHorizontal>
         <p className="text-right text-sm text-fg-muted">
           Total demandé : <strong className="text-fg">{formatFcfa(liste.total_estime)}</strong>
           {mode === 'decision' ? (
