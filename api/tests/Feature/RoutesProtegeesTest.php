@@ -25,7 +25,7 @@ class RoutesProtegeesTest extends TestCase
     /** Routes qu'un étudiant authentifié, même sans équipe, peut légitimement appeler avec succès. */
     private const ESPACE_ETUDIANT = [
         'me', 'me/password', 'me/mot-de-passe-par-defaut', 'me/preferences', 'me/sessions', 'me/sessions/{empreinte}', 'me/tableau-de-bord', 'auth/logout', 'notifications', 'notifications/compteur', 'notifications/tout-lire',
-        'equipes', 'invitations', 'sujets', 'sujets/similaires', 'projets', 'projets/anterieurs', 'echeances', 'soutenances', 'rencontres', 'reservations', 'remises',
+        'equipes', 'invitations', 'sujets', 'sujets/similaires', 'base-connaissances', 'projets', 'projets/anterieurs', 'echeances', 'soutenances', 'rencontres', 'reservations', 'remises',
         'stock/categories', 'stock/catalogue', 'rapports/types', 'exports', 'references/instituts', 'references/filieres', 'references/classes', 'references/laboratoires',
     ];
 

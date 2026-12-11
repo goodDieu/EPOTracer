@@ -21,6 +21,14 @@ class ProjetPolicy
             || $this->baseDeConnaissances($utilisateur, $projet);
     }
 
+    /** Compléter la base de connaissances (ressources, difficultés, pistes) d'un projet publié. */
+    public function completerRessources(Utilisateur $utilisateur, Projet $projet): bool
+    {
+        return $projet->estPublie() && ($utilisateur->estAdministrateur()
+            || $utilisateur->departementDirigeId() === $projet->departement_id
+            || $projet->estEncadrePar($utilisateur));
+    }
+
     /** Actions de l'équipe sur son projet (chef d'équipe). */
     public function piloter(Utilisateur $utilisateur, Projet $projet): bool
     {
@@ -51,9 +59,10 @@ class ProjetPolicy
     }
 
     /** Un projet clôturé et publié se consulte par tout le département (base de connaissances, comme la v1). */
+    /** Base de connaissances : tout projet publié se consulte dans toute l'école (pas par les entreprises). */
     public function baseDeConnaissances(Utilisateur $utilisateur, Projet $projet): bool
     {
-        return $projet->publie_base_connaissances && ($utilisateur->departementId() ?? $utilisateur->departementDirigeId()) === $projet->departement_id;
+        return $projet->estPublie() && $utilisateur->type_profil !== TypeProfil::Entreprise;
     }
 
     private function membre(Utilisateur $utilisateur, Projet $projet): bool

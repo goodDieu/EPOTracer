@@ -77,12 +77,10 @@ class ProjetController extends Controller
     public function anterieurs(Request $request): AnonymousResourceCollection
     {
         $moi = $this->utilisateur($request);
-        $departement = $moi->departementId() ?? $moi->departementDirigeId();
-        $requete = Projet::with(ProjetResource::relations())->where('statut', StatutProjet::Cloture)->where('publie_base_connaissances', true);
-        if (! $moi->estAdministrateur()) {
-            abort_if($departement === null, 403);
-            $requete->where('departement_id', $departement);
-        }
+        abort_if($moi->type_profil === TypeProfil::Entreprise, 403);
+        // Base de connaissances commune : projets publiés de tous les départements.
+        $requete = Projet::with(ProjetResource::relations())->where('statut', StatutProjet::Cloture)->where('publie_base_connaissances', true)
+            ->when($request->filled('departement_id'), fn (Builder $q) => $q->where('departement_id', $request->query('departement_id')));
         if ($request->filled('q')) {
             $motif = Listes::motif((string) $request->query('q'));
             $requete->where(fn (Builder $q) => $q->where('titre', 'ilike', $motif)->orWhereHas('sujet', fn (Builder $s) => $s->whereRaw('mots_cles::text ilike ?', [$motif])));

@@ -125,6 +125,16 @@ enum ActionAudit: string
     case ModificationPreferences = 'MODIFICATION_PREFERENCES';
     case TestCourriel = 'TEST_COURRIEL';
     case RelanceCourriels = 'RELANCE_COURRIELS';
+    case CreationArchive = 'CREATION_ARCHIVE';
+    case ModificationArchive = 'MODIFICATION_ARCHIVE';
+    case PublicationArchive = 'PUBLICATION_ARCHIVE';
+    case DepublicationArchive = 'DEPUBLICATION_ARCHIVE';
+    case SuppressionArchive = 'SUPPRESSION_ARCHIVE';
+    case RestaurationArchive = 'RESTAURATION_ARCHIVE';
+    case ImportArchives = 'IMPORT_ARCHIVES';
+    case AjoutRessource = 'AJOUT_RESSOURCE';
+    case SuppressionRessource = 'SUPPRESSION_RESSOURCE';
+    case ComplementProjet = 'COMPLEMENT_PROJET';
 
     /** Nom court de l'action (filtres, exports). */
     public function libelle(): string
@@ -251,6 +261,16 @@ enum ActionAudit: string
             self::ModificationPreferences => 'Préférences modifiées',
             self::TestCourriel => 'Test d\'envoi d\'e-mail',
             self::RelanceCourriels => 'Relance des e-mails en échec',
+            self::CreationArchive => 'Projet antérieur ajouté',
+            self::ModificationArchive => 'Projet antérieur modifié',
+            self::PublicationArchive => 'Projet antérieur publié',
+            self::DepublicationArchive => 'Projet antérieur retiré de la publication',
+            self::SuppressionArchive => 'Projet antérieur mis à la corbeille',
+            self::RestaurationArchive => 'Projet antérieur restauré',
+            self::ImportArchives => 'Import de projets antérieurs',
+            self::AjoutRessource => 'Ressource ajoutée',
+            self::SuppressionRessource => 'Ressource supprimée',
+            self::ComplementProjet => 'Projet complété pour la base de connaissances',
         };
     }
 
@@ -379,6 +399,16 @@ enum ActionAudit: string
             self::ModificationPreferences => 'a modifié les préférences de',
             self::TestCourriel => 'a testé l\'envoi d\'e-mail',
             self::RelanceCourriels => 'a relancé les e-mails en échec',
+            self::CreationArchive => 'a ajouté le projet antérieur',
+            self::ModificationArchive => 'a modifié le projet antérieur',
+            self::PublicationArchive => 'a publié le projet antérieur',
+            self::DepublicationArchive => 'a retiré de la publication le projet antérieur',
+            self::SuppressionArchive => 'a mis à la corbeille le projet antérieur',
+            self::RestaurationArchive => 'a restauré le projet antérieur',
+            self::ImportArchives => 'a importé des projets antérieurs',
+            self::AjoutRessource => 'a ajouté la ressource',
+            self::SuppressionRessource => 'a supprimé la ressource',
+            self::ComplementProjet => 'a complété le projet',
         };
     }
 

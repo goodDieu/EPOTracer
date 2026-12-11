@@ -16,6 +16,7 @@ use App\Models\Lot;
 use App\Models\MembreEquipe;
 use App\Models\MembreJury;
 use App\Models\Projet;
+use App\Models\ProjetArchive;
 use App\Models\Rencontre;
 use App\Models\Soutenance;
 use App\Models\Sujet;
@@ -31,6 +32,10 @@ use Illuminate\Support\Carbon;
  */
 class CatalogueRapports
 {
+    /** Libellés des rubriques d'une archive à compléter. */
+    private const RUBRIQUES = ['mots_cles' => 'mots clés', 'etudiants' => 'étudiants', 'etat_prototype' => 'état du prototype',
+        'difficultes' => 'difficultés', 'pistes_amelioration' => 'pistes d\'amélioration', 'ressources' => 'ressources'];
+
     /** @var array<string, array{libelle: string, description: string, profils: list<string>}> */
     public const RAPPORTS = [
         'projets' => ['libelle' => 'Projets', 'description' => 'Projets, équipes, encadrement, étape et avancement.', 'profils' => ['ADMINISTRATEUR', 'CHEF', 'ENSEIGNANT', 'CSAF', 'RESPONSABLE_LABORATOIRE', 'ENTREPRISE', 'ETUDIANT']],
@@ -45,6 +50,7 @@ class CatalogueRapports
         'consommables' => ['libelle' => 'Consommables', 'description' => 'Lots, quantités réservées et disponibles.', 'profils' => ['ADMINISTRATEUR', 'CSAF', 'RESPONSABLE_LABORATOIRE']],
         'reemploi' => ['libelle' => 'Réemploi du matériel', 'description' => 'Composants remis aux projets et réemplois.', 'profils' => ['ADMINISTRATEUR', 'CHEF', 'CSAF', 'RESPONSABLE_LABORATOIRE']],
         'evaluations' => ['libelle' => 'Évaluations des entreprises', 'description' => 'Évaluations publiées des projets parrainés.', 'profils' => ['ADMINISTRATEUR', 'CHEF', 'ENTREPRISE']],
+        'projets_anterieurs' => ['libelle' => 'Projets antérieurs (archives)', 'description' => 'Projets des années passées : équipe, encadrement, état du prototype, publication et rubriques à compléter.', 'profils' => ['ADMINISTRATEUR', 'CHEF']],
         'comptes' => ['libelle' => 'Comptes utilisateurs', 'description' => 'Comptes, profils, statuts et dernière connexion.', 'profils' => ['ADMINISTRATEUR']],
     ];
 
@@ -181,6 +187,13 @@ class CatalogueRapports
                 ['Projet', 'Équipe', 'Entreprise', 'Grille', 'Note /20', 'Publiée le', 'Commentaire'],
                 fn (Evaluation $e): array => [$e->projet->titre, $e->projet->equipe->nom, $e->entreprise->raison_sociale, $e->grille->intitule, $e->note_globale !== null ? (float) $e->note_globale : null,
                     $date($e->publiee_le), $e->commentaire],
+            ],
+            'projets_anterieurs' => [
+                ProjetArchive::with('departement', 'ressources')->when(! $admin, fn (Builder $q) => $q->where('departement_id', $chef))->orderByDesc('annee')->orderBy('titre'),
+                ['Projet', 'Année', 'Département', 'Type', 'État du prototype', 'Étudiants', 'Encadrants', 'Entreprise', 'Mots clés', 'Publication', 'Ressources', 'À compléter'],
+                fn (ProjetArchive $a): array => [$a->titre, $a->annee, $a->departement->nom, $a->type_projet?->value, $a->etat_prototype?->libelle(), implode(', ', $a->etudiants),
+                    implode(', ', $a->encadrants), $a->entreprise, implode(', ', $a->mots_cles), $a->publie ? 'Publié' : 'Brouillon', $a->ressources->count(),
+                    implode(', ', array_map(fn (string $r): string => self::RUBRIQUES[$r] ?? $r, $a->rubriquesManquantes()))],
             ],
             'comptes' => [
                 Utilisateur::query()->orderBy('nom')->orderBy('prenom'),

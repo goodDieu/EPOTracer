@@ -34,6 +34,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon $date_affectation
  * @property bool $publie_base_connaissances
  * @property Carbon|null $publie_le
+ * @property string|null $difficultes_complement
+ * @property string|null $pistes_complement
+ * @property-read Collection<int, RessourceProjet> $ressources
  * @property Carbon $created_at
  * @property-read Collection<int, ListeAchat> $listesAchat
  * @property-read Collection<int, Reservation> $reservations
@@ -195,5 +198,17 @@ class Projet extends Model implements Libellable
     public function libelleAudit(): string
     {
         return 'Projet · '.$this->titre;
+    }
+
+    /** @return HasMany<RessourceProjet, $this> */
+    public function ressources(): HasMany
+    {
+        return $this->hasMany(RessourceProjet::class);
+    }
+
+    /** Projet visible dans la base de connaissances (clôturé et publié). */
+    public function estPublie(): bool
+    {
+        return $this->statut === StatutProjet::Cloture && $this->publie_base_connaissances;
     }
 }

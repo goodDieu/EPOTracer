@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
  * Sujets et projets publiés proches d'un texte (titre, description, mots clés), pour éviter
  * de refaire un projet déjà traité. Recherche plein texte française sans accents et
  * similarité de titres par trigrammes (PostgreSQL : unaccent, pg_trgm), avec la raison du rapprochement.
- * Portée : le département de l'utilisateur (tous pour l'administration) ; une entreprise voit
- * les sujets ouverts aux équipes, pas les projets des départements.
+ * Portée : sujets du département de l'utilisateur (tous pour l'administration et les entreprises) ;
+ * projets réalisés et archives publiés de toute l'école (pas pour les entreprises).
  */
 class ProjetsSimilaires
 {
@@ -83,6 +83,9 @@ class ProjetsSimilaires
     }
 
     /**
+     * Projets déjà réalisés : projets publiés d'EPOTracer et projets antérieurs archivés publiés,
+     * de tous les départements (base de connaissances commune à l'école).
+     *
      * @param  list<string>  $motsCles
      * @return list<array<string, mixed>>
      */
@@ -91,38 +94,54 @@ class ProjetsSimilaires
         if ($moi->type_profil === TypeProfil::Entreprise) {
             return [];
         }
-        $requete = DB::table('projets')
+        $projets = DB::table('projets')
             ->join('sujets', 'sujets.id', '=', 'projets.sujet_id')
             ->leftJoin('annees_academiques', 'annees_academiques.id', '=', 'projets.annee_id')
+            ->leftJoin('departements', 'departements.id', '=', 'projets.departement_id')
             ->where('projets.statut', StatutProjet::Cloture->value)
             ->where('projets.publie_base_connaissances', true)
-            ->when($exclureSujet !== null, fn (Builder $q) => $q->where('projets.sujet_id', '!=', $exclureSujet));
-        if (! $moi->estAdministrateur()) {
-            $departement = $moi->departementId() ?? $moi->departementDirigeId();
-            if ($departement === null) {
-                return [];
-            }
-            $requete->where('projets.departement_id', $departement);
-        }
+            ->when($exclureSujet !== null, fn (Builder $q) => $q->where('projets.sujet_id', '!=', $exclureSujet))
+            ->select(['projets.id', 'projets.titre', 'sujets.mots_cles', 'annees_academiques.libelle as annee', 'departements.nom as departement'])
+            ->selectRaw("'PROJET' as nature");
+        $archives = DB::table('projets_archives')
+            ->leftJoin('departements', 'departements.id', '=', 'projets_archives.departement_id')
+            ->where('projets_archives.publie', true)
+            ->whereNull('projets_archives.deleted_at')
+            ->select(['projets_archives.id', 'projets_archives.titre', 'projets_archives.mots_cles', 'projets_archives.annee', 'departements.nom as departement'])
+            ->selectRaw("'ARCHIVE' as nature");
 
-        $requete->select(['projets.id', 'projets.titre', 'sujets.mots_cles', 'annees_academiques.libelle as annee']);
-        $lignes = $this->filtrer($requete, 'projets', $titre, $texte)->get();
+        $lignes = $this->filtrer($projets, 'projets', $titre, $texte)->get()
+            ->concat($this->filtrer($archives, 'archives', $titre, $texte)->get())
+            ->sortByDesc(fn (object $l): float => (float) ((array) $l)['score'])
+            ->take(self::LIMITE);
 
-        return array_values($lignes->map(fn (object $l): array => [
-            'id' => (string) $l->id,
-            'titre' => (string) $l->titre,
-            'annee' => $l->annee !== null ? (string) $l->annee : null,
-            'raisons' => $this->raisons($l, $motsCles),
-        ])->all());
+        return array_values($lignes->map(function (object $ligne) use ($motsCles): array {
+            $l = (array) $ligne;
+
+            return [
+                'id' => (string) $l['id'],
+                'nature' => (string) $l['nature'],
+                'titre' => (string) $l['titre'],
+                'annee' => $l['annee'] !== null ? (string) $l['annee'] : null,
+                'departement' => $l['departement'] !== null ? (string) $l['departement'] : null,
+                'raisons' => $this->raisons($ligne, $motsCles),
+            ];
+        })->all());
     }
 
     /** Similarité du titre (trigrammes, sans accents ni casse), selon la table interrogée. */
     private const SIMILARITE_TITRE = [
         'sujets' => 'similarity(public.epo_normaliser(sujets.titre), public.epo_normaliser(?))',
         'projets' => 'similarity(public.epo_normaliser(projets.titre), public.epo_normaliser(?))',
+        'archives' => 'similarity(public.epo_normaliser(projets_archives.titre), public.epo_normaliser(?))',
     ];
 
-    private const DOCUMENT = 'public.epo_document_sujet(sujets.titre, sujets.description, sujets.mots_cles)';
+    /** Document plein texte (titre, mots clés, description ou résumé), selon la table interrogée. */
+    private const DOCUMENT = [
+        'sujets' => 'public.epo_document_sujet(sujets.titre, sujets.description, sujets.mots_cles)',
+        'projets' => 'public.epo_document_sujet(sujets.titre, sujets.description, sujets.mots_cles)',
+        'archives' => 'public.epo_document_sujet(projets_archives.titre, projets_archives.resume, projets_archives.mots_cles)',
+    ];
 
     /** Requête plein texte : tous les termes significatifs du texte, reliés par « ou ». */
     private const REQUETE_TEXTE = "coalesce(nullif(replace(plainto_tsquery('french', public.epo_normaliser(?))::text, '&', '|'), '')::tsquery, ''::tsquery)";
@@ -130,18 +149,20 @@ class ProjetsSimilaires
     /**
      * Titre proche (trigrammes) ou document qui partage des termes (plein texte), classés par pertinence.
      *
-     * @param  'sujets'|'projets'  $table
+     * @param  'sujets'|'projets'|'archives'  $table
      */
     private function filtrer(Builder $requete, string $table, string $titre, string $texte): Builder
     {
         $similarite = self::SIMILARITE_TITRE[$table];
+        $document = self::DOCUMENT[$table];
 
         return $requete->selectRaw($similarite.' as similarite_titre', [$titre])
-            ->selectRaw('ts_rank('.self::DOCUMENT.', '.self::REQUETE_TEXTE.') as rang', [$texte])
+            ->selectRaw('ts_rank('.$document.', '.self::REQUETE_TEXTE.') as rang', [$texte])
+            ->selectRaw('('.$similarite.' + ts_rank('.$document.', '.self::REQUETE_TEXTE.')) as score', [$titre, $texte])
             ->where(fn (Builder $q) => $q
                 ->whereRaw($similarite.' >= 0.2', [$titre])
-                ->orWhereRaw(self::DOCUMENT.' @@ '.self::REQUETE_TEXTE, [$texte]))
-            ->orderByRaw('('.$similarite.' + ts_rank('.self::DOCUMENT.', '.self::REQUETE_TEXTE.')) desc', [$titre, $texte])
+                ->orWhereRaw($document.' @@ '.self::REQUETE_TEXTE, [$texte]))
+            ->orderByRaw('('.$similarite.' + ts_rank('.$document.', '.self::REQUETE_TEXTE.')) desc', [$titre, $texte])
             ->limit(self::LIMITE);
     }
 

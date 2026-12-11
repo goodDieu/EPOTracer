@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\MotDePasseController;
 use App\Http\Controllers\Api\V1\MotDePasseParDefautController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PreferencesController;
+use App\Http\Controllers\Api\V1\ProjetArchiveController;
 use App\Http\Controllers\Api\V1\ProjetController;
 use App\Http\Controllers\Api\V1\RapportController;
 use App\Http\Controllers\Api\V1\ReferenceController;
@@ -130,6 +131,21 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // Projets.
         Route::get('projets', [ProjetController::class, 'index'])->name('projets.index');
         Route::get('projets/anterieurs', [ProjetController::class, 'anterieurs'])->name('projets.anterieurs');
+
+        // Projets antérieurs : base de connaissances commune, archives, import et ressources.
+        Route::get('base-connaissances', [ProjetArchiveController::class, 'base'])->name('base-connaissances');
+        Route::get('projets-archives/modeles/{format}', [ProjetArchiveController::class, 'modele'])->name('projets-archives.modele');
+        Route::post('projets-archives/imports', [ProjetArchiveController::class, 'analyserImport'])->middleware('throttle:20,1')->name('projets-archives.imports.analyser');
+        Route::post('projets-archives/imports/{jeton}/confirmer', [ProjetArchiveController::class, 'confirmerImport'])->whereUuid('jeton')->name('projets-archives.imports.confirmer');
+        Route::post('projets-archives/{supprimee}/restaurer', [ProjetArchiveController::class, 'restaurer'])->whereUuid('supprimee')->name('projets-archives.restaurer');
+        Route::post('projets-archives/{archive}/publication', [ProjetArchiveController::class, 'publication'])->whereUuid('archive')->name('projets-archives.publication');
+        Route::post('projets-archives/{archive}/ressources', [ProjetArchiveController::class, 'ajouterRessource'])->whereUuid('archive')->name('projets-archives.ressources');
+        Route::apiResource('projets-archives', ProjetArchiveController::class)->parameters(['projets-archives' => 'archive'])->whereUuid('archive');
+        Route::get('projets/{projet}/ressources', [ProjetArchiveController::class, 'ressourcesProjet'])->whereUuid('projet')->name('projets.ressources');
+        Route::post('projets/{projet}/ressources', [ProjetArchiveController::class, 'ajouterRessourceProjet'])->whereUuid('projet')->name('projets.ressources.store');
+        Route::put('projets/{projet}/complement', [ProjetArchiveController::class, 'completerProjet'])->whereUuid('projet')->name('projets.complement');
+        Route::delete('ressources-projets/{ressource}', [ProjetArchiveController::class, 'supprimerRessource'])->whereUuid('ressource')->name('ressources-projets.destroy');
+        Route::get('ressources-projets/{ressource}/telechargement', [ProjetArchiveController::class, 'telechargerRessource'])->whereUuid('ressource')->name('ressources-projets.telechargement');
         Route::get('projets/{projet}', [ProjetController::class, 'show'])->whereUuid('projet')->name('projets.show');
 
         // Suivi de projet : échéances, soutenances, rencontres, documents, passation, base de connaissances.

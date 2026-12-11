@@ -181,7 +181,13 @@ class AjustementsTest extends TestCase
         $this->changer($lecteur);
         $this->getJson("/api/v1/projets/{$projet->id}")->assertOk()->assertJsonPath('data.permissions.piloter', false);
         $this->getJson("/api/v1/projets/{$projet->id}/documents")->assertOk();
+        // Base de connaissances commune : un étudiant d'un autre département lit aussi le projet publié.
         $this->changer($etranger);
+        $this->getJson("/api/v1/projets/{$projet->id}")->assertOk()->assertJsonPath('data.permissions.piloter', false);
+        // Une entreprise sans lien avec le projet, non.
+        $representant = Utilisateur::factory()->profil(TypeProfil::Entreprise)->create();
+        RepresentantEntreprise::create(['utilisateur_id' => $representant->id, 'entreprise_id' => Entreprise::create(['raison_sociale' => 'Sans lien'])->id]);
+        $this->changer($representant);
         $this->getJson("/api/v1/projets/{$projet->id}")->assertForbidden();
     }
 
