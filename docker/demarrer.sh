@@ -50,4 +50,9 @@ if ! su -m -s /bin/sh www-data -c 'HOME=/home/www-data USER=www-data php /var/ww
 fi
 echo "Base de données joignable par la file d'attente et le planificateur."
 
+# Mode démonstration (DEMO_AUTORISEE=true) : jeu de démo chargé une seule fois, jamais par-dessus de vraies données.
+if [ "${DEMO_AUTORISEE:-false}" = "true" ]; then
+    php artisan app:demo || echo "Jeu de démonstration non chargé : voir le message ci-dessus." >&2
+fi
+
 exec supervisord -c /etc/supervisord.conf

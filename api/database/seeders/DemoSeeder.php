@@ -58,16 +58,19 @@ use App\Models\Lot;
 use App\Models\MembreEquipe;
 use App\Models\ModeleComposant;
 use App\Models\Projet;
+use App\Models\ProjetArchive;
 use App\Models\RegleDepartement;
 use App\Models\RepresentantEntreprise;
+use App\Models\RessourceProjet;
 use App\Models\Sujet;
 use App\Models\Utilisateur;
 use App\Notifications\InscriptionEnAttente;
 use App\Notifications\InvitationEquipeRecue;
 use App\Services\JournalAuditService;
+use App\Support\Demo;
+use App\Support\Fichiers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -95,11 +98,16 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('Le DemoSeeder est réservé au développement.');
+        $production = app()->isProduction();
+        if ($production && ! Demo::autorisee()) {
+            throw new RuntimeException('Le jeu de démonstration n\'est autorisé en production qu\'avec DEMO_AUTORISEE=true.');
         }
-
-        $this->motDePasse = Hash::make((string) config('securite.demo_password'));
+        // Même variable DEMO_PASSWORD : obligatoire et personnelle en production, valeur de développement sinon.
+        $motDePasse = (string) ($production ? config('deploiement.demo.mot_de_passe') : config('securite.demo_password'));
+        if ($production && ($motDePasse === '' || $motDePasse === Demo::MOT_DE_PASSE_DEVELOPPEMENT)) {
+            throw new RuntimeException('En production, choisissez un mot de passe de démonstration (DEMO_PASSWORD), différent de celui du développement.');
+        }
+        $this->motDePasse = Hash::make($motDePasse);
 
         $this->etablissement();
         [$departements, $classes] = $this->organisation();
@@ -117,7 +125,108 @@ class DemoSeeder extends Seeder
         $this->sujets($departements);
         $this->suivi($departements);
         $this->achats($laboratoires);
+        $this->stockComplementaire($laboratoires);
         $this->evaluations();
+        $this->archives($departements);
+        $this->alias();
+    }
+
+    /**
+     * Projets antérieurs archivés (années passées, avant EPOTracer), publiés : ils nourrissent la base de
+     * connaissances et les « Projets similaires ».
+     *
+     * @param  array<string, Departement>  $departements
+     */
+    private function archives(array $departements): void
+    {
+        if (ProjetArchive::exists()) {
+            return;
+        }
+        $admin = Utilisateur::where('email', 'admin@epotracer.local')->firstOrFail();
+        $fiches = [
+            ['GE', '2022-2023', 'PFA', 'Station météorologique solaire pour parcelles agricoles', 'PFA-2023-004',
+                'Station autonome alimentée par un panneau solaire, qui mesure température, humidité, pluviométrie et vent, et envoie les relevés par LoRa à une passerelle.',
+                ['météo', 'agriculture', 'LoRa', 'énergie solaire'], 'PARTIEL',
+                'Portée LoRa limitée à 300 m en zone boisée ; pluviomètre à auget mal étalonné.', 'Antenne directionnelle, étalonnage du pluviomètre, tableau de bord web pour les agriculteurs.',
+                ['Rasmata Zongo', 'Lassané Tiendrébéogo', 'Haoua Diallo'], ['Clarisse Zoungrana'], ['ESP32 DevKit V1', 'Capteur DHT22', 'Module LoRa SX1276', 'Panneau solaire 10 W'],
+                [['Documentation LoRa (Semtech)', 'https://www.semtech.com/lora'], ['Guide ESP32 (Espressif)', 'https://docs.espressif.com/projects/esp-idf/']]],
+            ['GE', '2021-2022', 'PFA', 'Irrigation automatique goutte à goutte', 'PFA-2022-011',
+                'Arrosage piloté par l\'humidité du sol, avec électrovanne et réservoir surélevé ; consignes réglables par SMS.',
+                ['irrigation', 'agriculture', 'humidité du sol', 'GSM'], 'FONCTIONNEL',
+                'Corrosion rapide des sondes résistives ; coupures de réseau GSM.', 'Sondes capacitives, envoi groupé des SMS, alimentation solaire.',
+                ['Boureima Bonkoungou', 'Clémence Somé'], ['Clarisse Zoungrana'], ['Arduino Uno R3', 'Relais 5 V', 'Électrovanne 12 V', 'Module GSM SIM800L'],
+                [['Documentation Arduino', 'https://docs.arduino.cc/']]],
+            ['GI', '2022-2023', 'PFA', 'Pointeuse RFID pour le contrôle des présences', 'PFA-2023-017',
+                'Les étudiants badgent à l\'entrée de la salle ; les présences remontent dans une application web consultable par l\'enseignant.',
+                ['RFID', 'présences', 'application web', 'Arduino'], 'FONCTIONNEL',
+                'Doublons quand un badge reste près du lecteur ; synchronisation lente en cas de coupure Wi-Fi.', 'File d\'attente locale hors ligne, intégration à l\'emploi du temps.',
+                ['Yacouba Tapsoba', 'Bintou Kinda', 'Inoussa Kouanda'], ['Issouf Kaboré'], ['Arduino Uno R3', 'Lecteur RFID RC522', 'Écran OLED 0,96 pouce'],
+                [['Documentation Arduino', 'https://docs.arduino.cc/']]],
+            ['TEL', '2023-2024', 'PFE', 'Suivi de la consommation électrique d\'un bâtiment', 'PFE-2024-003',
+                'Mesure du courant par pinces ampèremétriques non invasives, envoi des mesures toutes les minutes et tableau de bord des consommations par étage.',
+                ['énergie', 'IoT', 'tableau de bord', 'MQTT'], 'NON_FONCTIONNEL',
+                'Pinces sous-dimensionnées pour le tableau principal ; perte de données MQTT lors des redémarrages.', 'Pinces 100 A, persistance des messages MQTT, alertes de surconsommation.',
+                ['Adama Bationo', 'Pauline Zoungrana'], ['Boukary Ouédraogo'], ['ESP32 DevKit V1', 'Capteur de courant INA219', 'Écran OLED 0,96 pouce'],
+                [['Protocole MQTT', 'https://mqtt.org/']]],
+        ];
+        foreach ($fiches as [$dep, $annee, $type, $titre, $reference, $resume, $mots, $etat, $difficultes, $pistes, $etudiants, $encadrants, $materiel, $liens]) {
+            $archive = new ProjetArchive([
+                'departement_id' => $departements[$dep]->id, 'annee' => $annee, 'type_projet' => $type, 'titre' => $titre, 'reference' => $reference,
+                'resume' => $resume, 'mots_cles' => $mots, 'etat_prototype' => $etat, 'difficultes' => $difficultes, 'pistes_amelioration' => $pistes,
+                'etudiants' => $etudiants, 'encadrants' => $encadrants, 'materiel' => array_map(fn (string $d): array => ['designation' => $d], $materiel),
+            ]);
+            $archive->forceFill(['cree_par_id' => $admin->id, 'publie' => true, 'publie_le' => now()->subMonths(2)])->save();
+            foreach ($liens as [$libelle, $url]) {
+                RessourceProjet::create(['archive_id' => $archive->id, 'type' => RessourceProjet::LIEN, 'libelle' => $libelle, 'url' => $url, 'ajoute_par_id' => $admin->id]);
+            }
+        }
+    }
+
+    /**
+     * Stock plus fourni pour la démonstration (capteurs, modules, panneaux), chacun avec son étiquette.
+     *
+     * @param  array<string, Laboratoire>  $laboratoires
+     */
+    private function stockComplementaire(array $laboratoires): void
+    {
+        $paul = Utilisateur::where('email', 'labo@epotracer.local')->first();
+        $armoire = Emplacement::where('laboratoire_id', $laboratoires['LEE']->id)->where('nom', 'Armoire A')->first();
+        if ($paul === null || $armoire === null || ModeleComposant::where('reference', 'BME280')->exists()) {
+            return;
+        }
+        $stock = app(GestionStock::class);
+        $capteurs = CategorieComposant::where('libelle', 'Capteurs')->firstOrFail();
+        $cartes = CategorieComposant::where('libelle', 'Cartes de développement')->firstOrFail();
+        foreach ([
+            [$capteurs, 'Capteur BME280', 'BME280', 5500, 3], [$capteurs, 'Module LoRa SX1276', 'SX1276', 7000, 2], [$capteurs, 'Lecteur RFID RC522', 'RC522', 3000, 2],
+            [$cartes, 'Écran OLED 0,96 pouce', 'OLED-096', 3500, 3], [$cartes, 'Relais 5 V', 'RELAIS-5V', 1500, 4], [$cartes, 'Panneau solaire 10 W', 'PV-10W', 15000, 2],
+        ] as [$categorie, $designation, $reference, $prix, $nombre]) {
+            $modele = $stock->enregistrerModele(null, ['categorie_id' => $categorie->id, 'designation' => $designation, 'reference' => $reference, 'prix_indicatif' => $prix, 'mode_suivi' => ModeSuivi::Unitaire], $paul);
+            for ($i = 0; $i < $nombre; $i++) {
+                $stock->enregistrerComposant(['modele_id' => $modele->id, 'emplacement_id' => $armoire->id, 'origine' => 'ACHAT_ECOLE', 'date_acquisition' => '2025-03-10'], $paul);
+            }
+        }
+    }
+
+    /** Mode démonstration : adresses fictives remplacées par des alias de la boîte DEMO_EMAIL. */
+    private function alias(): void
+    {
+        if (trim((string) config('deploiement.demo.email')) === '') {
+            return;
+        }
+        $domaines = implode('|', array_map('preg_quote', Demo::DOMAINES));
+        foreach (Utilisateur::all() as $compte) {
+            if (preg_match('/@('.$domaines.')$/i', $compte->email)) {
+                $compte->forceFill(['email' => Demo::adresse($compte->email)])->save();
+            }
+        }
+        foreach (EtudiantAutorise::all() as $ligne) {
+            if (preg_match('/@('.$domaines.')$/i', (string) $ligne->email)) {
+                $ligne->forceFill(['email' => Demo::adresse((string) $ligne->email)])->save();
+            }
+        }
+        // Pas d'adresse de réponse fictive dans les e-mails de démonstration.
+        Etablissement::query()->update(['email_expediteur' => null]);
     }
 
     /** Grille d'évaluation, et projet antérieur parrainé par Faso Tech avec son évaluation publiée. */
@@ -269,9 +378,9 @@ class DemoSeeder extends Seeder
 
             // Cahier des charges déposé par l'équipe.
             $chemin = 'projets/'.$projet->id.'/'.Str::random(32).'.pdf';
-            Storage::disk('local')->put($chemin, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+            Fichiers::disque()->put($chemin, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
             Document::create(['projet_id' => $projet->id, 'depose_par_id' => $aicha->id, 'type' => TypeDocument::CahierDesCharges, 'nom' => 'Cahier des charges - Solaire Connect.pdf',
-                'chemin' => $chemin, 'format_mime' => 'application/pdf', 'taille_octets' => Storage::disk('local')->size($chemin)]);
+                'chemin' => $chemin, 'format_mime' => 'application/pdf', 'taille_octets' => Fichiers::disque()->size($chemin)]);
 
             $suivi->planifierSoutenance($projet, now()->addDays(160)->setTime(9, 0)->toIso8601String(), 'Amphithéâtre A', [
                 ['enseignant_id' => $issouf->id, 'role' => 'PRESIDENT'],

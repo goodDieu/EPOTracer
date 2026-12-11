@@ -121,6 +121,43 @@ d'e-mails comme les tâches planifiées sont à l'arrêt pendant le sommeil.
 
 Les 750 heures gratuites par mois de Render suffisent pour un service allumé en continu.
 
+## Mode démonstration (jury, présentations)
+
+Le jeu de démonstration (organisation de l'EPO, enseignants, étudiants, équipes, sujets, projet en cours avec sa
+liste d'achat en attente du CSAF, stock étiqueté, projets antérieurs, entreprise partenaire…) peut être chargé
+sur le site en ligne. Tous les comptes reçoivent une **adresse alias d'une seule vraie boîte** : les e-mails de
+la démonstration (invitations, confirmations, notifications) arrivent tous au même endroit.
+
+1. Dans Render, onglet **Environment**, renseignez :
+   - `DEMO_AUTORISEE` = `true` ;
+   - `DEMO_EMAIL` = votre boîte Gmail, par exemple `ma.boite@gmail.com`. Les comptes deviennent
+     `ma.boite+admin@gmail.com`, `ma.boite+etudiant@gmail.com`, `ma.boite+enseignant@gmail.com`,
+     `ma.boite+csaf@gmail.com`, `ma.boite+labo@gmail.com`, `ma.boite+entreprise@gmail.com`, et
+     `ma.boite+prenom.nom@gmail.com` pour les autres ;
+   - `DEMO_PASSWORD` = le mot de passe commun des comptes de démonstration (12 caractères au moins, jamais affiché).
+2. Enregistrez : le service redémarre et charge la démonstration **une seule fois**. Les journaux indiquent
+   « Jeu de démonstration chargé ». Aucun e-mail n'est envoyé pendant le chargement.
+3. La page de connexion affiche alors **« Comptes de démonstration »** : un clic remplit l'adresse, il ne reste
+   qu'à taper le mot de passe.
+
+Sécurités :
+- rien n'est chargé si la base contient déjà de vraies données (sujets, équipes, stock, projets antérieurs) ;
+- en production, le mot de passe de développement est refusé ;
+- pour désactiver le mode démonstration, remettez `DEMO_AUTORISEE` à `false` (la liste des comptes disparaît
+  de la page de connexion).
+
+**Repartir d'une démonstration propre avant une présentation** : depuis votre PC, dans `api/`, créez un fichier
+`.env.render` (jamais versionné) en recopiant depuis Render : `DATABASE_URL`, `FICHIERS_DISK=s3` et les `AWS_*`,
+`DEMO_AUTORISEE`, `DEMO_EMAIL`, `DEMO_PASSWORD`, `INITIAL_ADMIN_*`, plus `APP_ENV=production` et `MAIL_MAILER=log`.
+Puis lancez :
+
+```bash
+php artisan app:demo --reinitialiser --env=render
+```
+
+**Attention : `--reinitialiser` efface toute la base** (comptes compris) avant de recharger la démonstration et
+le premier administrateur (`INITIAL_ADMIN_*`).
+
 ## Mises à jour
 
 Chaque `git push` sur `main` redéploie automatiquement :

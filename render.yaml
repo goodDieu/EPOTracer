@@ -59,3 +59,11 @@ services:
         sync: false
       - key: INITIAL_ADMIN_PRENOM
         sync: false
+      # Mode démonstration (jury) : facultatif. DEMO_AUTORISEE=true charge le jeu de démo au démarrage,
+      # une seule fois et jamais par-dessus de vraies données. Voir docs/DEPLOIEMENT_RENDER.md.
+      - key: DEMO_AUTORISEE
+        value: "false"
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false

@@ -11,6 +11,7 @@ import { authApi } from '../api'
 import { appliquerErreursChamps, messageErreur } from '../errors'
 import { useLogin } from '../hooks'
 import { loginSchema, type LoginValues } from '../schemas'
+import { ComptesDemo } from '../components/ComptesDemo'
 
 const TONS_INFORMATIFS = new Set(['COMPTE_EN_ATTENTE_ACTIVATION', 'COMPTE_NON_CONFIRME'])
 
@@ -26,6 +27,8 @@ export function LoginPage() {
     register,
     handleSubmit,
     getValues,
+    setValue,
+    setFocus,
     setError,
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } })
@@ -94,6 +97,12 @@ export function LoginPage() {
           {t('connexion.action')}
         </Button>
       </form>
+      <ComptesDemo
+        onChoisir={(email) => {
+          setValue('email', email, { shouldValidate: true })
+          setFocus('password')
+        }}
+      />
       <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 text-sm">
         <p className="text-center text-fg-muted">{t('connexion.pasDeCompte')}</p>
         <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">

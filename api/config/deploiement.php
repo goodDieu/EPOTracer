@@ -12,4 +12,16 @@ return [
         'nom' => env('INITIAL_ADMIN_NOM', 'Administrateur'),
         'prenom' => env('INITIAL_ADMIN_PRENOM', 'EPOTracer'),
     ],
+
+    /*
+    | Mode démonstration (jury, présentations) : jeu de démo chargé par app:demo, y compris en
+    | production, uniquement si DEMO_AUTORISEE=true. Les comptes reçoivent des alias d'une seule
+    | vraie boîte (DEMO_EMAIL : ma.boite@gmail.com donne ma.boite+admin@gmail.com, ma.boite+etudiant@…).
+    | Le mot de passe commun (DEMO_PASSWORD) est obligatoire en production et jamais affiché.
+    */
+    'demo' => [
+        'autorisee' => (bool) env('DEMO_AUTORISEE', false),
+        'email' => env('DEMO_EMAIL'),
+        'mot_de_passe' => env('DEMO_PASSWORD'),
+    ],
 ];
