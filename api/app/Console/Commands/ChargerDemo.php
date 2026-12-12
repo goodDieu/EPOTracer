@@ -63,8 +63,19 @@ class ChargerDemo extends Command
             $this->components->warn($jeton !== ''
                 ? 'Réinitialisation de la démo demandée (valeur « '.$jeton.' ») : base effacée puis démo chargée.'
                 : 'Réinitialisation : toutes les données sont effacées.');
-            Artisan::call('migrate:fresh', ['--force' => true]);
-            Artisan::call('app:initialiser');
+            // Chaque étape est vérifiée : en cas d'échec, la raison s'affiche dans les journaux.
+            foreach ([['migrate:fresh', ['--force' => true]], ['app:initialiser', []]] as [$commande, $options]) {
+                $code = Artisan::call($commande, $options);
+                $sortie = trim(Artisan::output());
+                if ($code !== 0) {
+                    $this->components->error('Réinitialisation interrompue ('.$commande.') : '.Courriel::assainir($sortie));
+
+                    return self::FAILURE;
+                }
+                if ($commande === 'app:initialiser' && $sortie !== '') {
+                    $this->line($sortie);
+                }
+            }
         } elseif ($this->dejaCharge()) {
             $this->components->info('Le jeu de démonstration est déjà chargé.');
 
