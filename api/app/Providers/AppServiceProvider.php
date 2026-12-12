@@ -48,8 +48,11 @@ use App\Support\Courriels\EssaiEnvoi;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -75,11 +78,20 @@ class AppServiceProvider extends ServiceProvider
         // Brevo par API HTTPS (port 443) : seule option quand l'hébergeur bloque le SMTP (Render gratuit).
         // Battement de cœur de la file d'attente (au plus une écriture par minute) : l'écran
         // Établissement indique ainsi si les e-mails sont réellement traités.
-        Queue::looping(function (): void {
+        // Dans les journaux (Render) : une ligne au démarrage de la file, puis toutes les 10 minutes, avec le nombre
+        // d'e-mails en attente. Sans ces lignes, la file ne tourne pas ; avec des e-mails en attente qui ne baissent
+        // jamais, elle ne les voit pas (autre base, autre file).
+        Queue::looping(function (Looping $evenement): void {
             static $dernier = 0;
+            static $journal = 0;
             if (time() - $dernier >= 60) {
                 $dernier = time();
                 Cache::put(EssaiEnvoi::BATTEMENT, time(), 3600);
+            }
+            if (time() - $journal >= 600) {
+                $message = $journal === 0 ? 'File d\'attente démarrée' : 'File d\'attente active';
+                $journal = time();
+                Log::info($message.' : connexion '.$evenement->connectionName.', file '.$evenement->queue.', '.DB::table('jobs')->count().' e-mail(s) en attente.');
             }
         });
 
