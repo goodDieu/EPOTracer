@@ -53,7 +53,7 @@ class DemoTest extends TestCase
 
         // Connexion avec l'alias et le mot de passe choisi ; comptes listés sur la page de connexion.
         $this->postJson('/api/v1/auth/login', ['email' => 'ma.boite+enseignant@gmail.com', 'password' => 'Jury-HackEPO-2026!'])->assertOk();
-        $this->getJson('/api/v1/etablissement')->assertOk()->assertJsonPath('data.comptes_demo.0.email', 'ma.boite+admin@gmail.com')
+        $this->getJson('/api/v1/etablissement')->assertOk()->assertJsonCount(6, 'data.comptes_demo')->assertJsonPath('data.comptes_demo.0.email', 'ma.boite+admin@gmail.com')
             ->assertJsonMissing(['password' => 'Jury-HackEPO-2026!']);
 
         // Un second lancement ne recharge rien.
@@ -74,7 +74,8 @@ class DemoTest extends TestCase
         $this->app->detectEnvironment(fn (): string => 'production');
         config()->set('deploiement.demo.mot_de_passe', 'Demo-EPOTracer-2026!');
         $this->demo(1, 'DEMO_PASSWORD');
-        $this->getJson('/api/v1/etablissement')->assertOk()->assertJsonCount(6, 'data.comptes_demo');
+        // Démo non chargée : aucun compte proposé sur la page de connexion (il serait introuvable).
+        $this->getJson('/api/v1/etablissement')->assertOk()->assertJsonCount(0, 'data.comptes_demo');
     }
 
     private function vraieDonnee(string $titre): void
@@ -97,6 +98,14 @@ class DemoTest extends TestCase
         config()->set('deploiement.demo.mot_de_passe', 'Demo-EPOTracer-2026!');
         $this->demo(1, 'DEMO_PASSWORD', ['--jeton' => 'jury-1']);
         $this->assertTrue(Sujet::where('titre', 'Sujet à garder')->exists());
+    }
+
+    public function test_boite_de_demo_avec_majuscules_et_espaces(): void
+    {
+        config()->set('deploiement.demo', ['autorisee' => true, 'email' => ' Ma.Boite@gmail.com ', 'mot_de_passe' => 'Jury-HackEPO-2026!']);
+        config()->set('securite.demo_password', 'Jury-HackEPO-2026!');
+        $this->demo(0, 'Jeu de démonstration chargé');
+        $this->postJson('/api/v1/auth/login', ['email' => 'ma.boite+csaf@gmail.com', 'password' => 'Jury-HackEPO-2026!'])->assertOk();
     }
 
     public function test_reinitialisation_a_distance_une_seule_fois_par_valeur(): void

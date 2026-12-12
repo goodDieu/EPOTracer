@@ -13,6 +13,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -75,7 +76,8 @@ class ChargerDemo extends Command
         }
 
         try {
-            app(DemoSeeder::class)->run();
+            // Tout ou rien : un chargement interrompu ne laisse pas de comptes à moitié créés (sans leurs alias).
+            DB::transaction(fn () => app(DemoSeeder::class)->run());
         } catch (Throwable $e) {
             $this->components->error('Chargement interrompu : '.Courriel::assainir($e->getMessage()));
 
