@@ -23,5 +23,8 @@ return [
         'autorisee' => (bool) env('DEMO_AUTORISEE', false),
         'email' => env('DEMO_EMAIL'),
         'mot_de_passe' => env('DEMO_PASSWORD'),
+        // Réinitialisation à distance (sans console) : une valeur libre, par exemple « jury-16-12 ». Au démarrage,
+        // la base est effacée puis la démo rechargée UNE fois pour cette valeur ; changer la valeur pour recommencer.
+        'reinitialiser' => env('DEMO_REINITIALISER'),
     ],
 ];

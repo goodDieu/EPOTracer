@@ -12,6 +12,7 @@ use App\Support\Demo;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -19,11 +20,17 @@ use Throwable;
  * - uniquement si DEMO_AUTORISEE=true ;
  * - jamais par-dessus de vraies données (sujets, équipes, stock, archives) ;
  * - aucun e-mail n'est envoyé pendant le chargement ;
- * - --reinitialiser efface TOUTE la base puis recharge la démonstration (et le premier administrateur).
+ * - --reinitialiser efface TOUTE la base puis recharge la démonstration (et le premier administrateur) ;
+ * - --jeton (DEMO_REINITIALISER sur Render, sans console) : même effet, une seule fois par valeur.
  */
 class ChargerDemo extends Command
 {
-    protected $signature = 'app:demo {--reinitialiser : Efface toute la base puis recharge la démonstration}';
+    protected $signature = 'app:demo
+        {--reinitialiser : Efface toute la base puis recharge la démonstration}
+        {--jeton= : Réinitialisation à distance (DEMO_REINITIALISER) : effectuée une seule fois par valeur}';
+
+    /** Dernier jeton de réinitialisation appliqué (conservé en base, survit aux redémarrages). */
+    public const DERNIER_JETON = 'demo:reinitialisation';
 
     protected $description = 'Charge le jeu de démonstration EPOTracer (DEMO_AUTORISEE=true, alias DEMO_EMAIL, mot de passe DEMO_PASSWORD)';
 
@@ -35,8 +42,26 @@ class ChargerDemo extends Command
             return self::FAILURE;
         }
 
-        if ($this->option('reinitialiser')) {
-            $this->components->warn('Réinitialisation : toutes les données sont effacées.');
+        $jeton = trim((string) $this->option('jeton'));
+        if ($jeton !== '' && $this->jetonDejaApplique($jeton)) {
+            $this->components->info('Réinitialisation « '.$jeton.' » déjà effectuée : rien n\'est effacé. Changez DEMO_REINITIALISER pour recommencer.');
+
+            return self::SUCCESS;
+        }
+
+        if ($jeton !== '' && ($refus = $this->refusReinitialisationADistance()) !== null) {
+            $this->components->error('Réinitialisation « '.$jeton.' » refusée, rien n\'est effacé : '.$refus);
+
+            return self::FAILURE;
+        }
+
+        // Aucun e-mail pendant toute l'opération (réinitialisation, premier administrateur, chargement).
+        config(['queue.default' => 'sync', 'mail.default' => 'array']);
+
+        if ($this->option('reinitialiser') || $jeton !== '') {
+            $this->components->warn($jeton !== ''
+                ? 'Réinitialisation de la démo demandée (valeur « '.$jeton.' ») : base effacée puis démo chargée.'
+                : 'Réinitialisation : toutes les données sont effacées.');
             Artisan::call('migrate:fresh', ['--force' => true]);
             Artisan::call('app:initialiser');
         } elseif ($this->dejaCharge()) {
@@ -49,8 +74,6 @@ class ChargerDemo extends Command
             return self::FAILURE;
         }
 
-        // Aucun e-mail pendant le chargement : les notifications restent dans l'application.
-        config(['queue.default' => 'sync', 'mail.default' => 'array']);
         try {
             app(DemoSeeder::class)->run();
         } catch (Throwable $e) {
@@ -59,9 +82,35 @@ class ChargerDemo extends Command
             return self::FAILURE;
         }
 
+        if ($jeton !== '') {
+            Cache::forever(self::DERNIER_JETON, $jeton);
+        }
         $this->components->info('Jeu de démonstration chargé. Comptes : '.implode(', ', array_map(fn (string $e): string => Courriel::masquer(Demo::adresse($e)), array_keys(DemoSeeder::COMPTES))).'.');
 
         return self::SUCCESS;
+    }
+
+    /** Vérifications AVANT d'effacer quoi que ce soit (réinitialisation à distance, sans console). */
+    private function refusReinitialisationADistance(): ?string
+    {
+        $demo = (string) config('deploiement.demo.mot_de_passe');
+        $admin = config('deploiement.admin_initial');
+
+        return match (true) {
+            ! app()->environment('production', 'testing') => 'réservée au site en ligne (APP_ENV=production).',
+            $demo === '' || $demo === Demo::MOT_DE_PASSE_DEVELOPPEMENT => 'renseignez DEMO_PASSWORD (différent du mot de passe de développement).',
+            ! is_array($admin) || empty($admin['email']) || empty($admin['mot_de_passe']) => 'renseignez INITIAL_ADMIN_EMAIL et INITIAL_ADMIN_PASSWORD, sinon plus personne ne pourrait administrer le site.',
+            default => null,
+        };
+    }
+
+    private function jetonDejaApplique(string $jeton): bool
+    {
+        try {
+            return Cache::get(self::DERNIER_JETON) === $jeton;
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     private function dejaCharge(): bool

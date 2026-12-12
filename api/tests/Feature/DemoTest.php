@@ -76,4 +76,51 @@ class DemoTest extends TestCase
         $this->demo(1, 'DEMO_PASSWORD');
         $this->getJson('/api/v1/etablissement')->assertOk()->assertJsonCount(6, 'data.comptes_demo');
     }
+
+    private function vraieDonnee(string $titre): void
+    {
+        $chef = Utilisateur::factory()->create();
+        $departement = Departement::firstOrCreate(['code' => 'ZZ'], ['nom' => 'Département réel']);
+        Sujet::create(['departement_id' => $departement->id, 'origine' => 'ENSEIGNANT', 'proposant_id' => $chef->id, 'type_projet' => 'PFA', 'statut' => 'BROUILLON', 'titre' => $titre]);
+    }
+
+    public function test_reinitialisation_a_distance_refusee_avant_tout_effacement_sans_administrateur_initial(): void
+    {
+        $this->configurer();
+        config()->set('deploiement.admin_initial', ['email' => null, 'mot_de_passe' => null, 'nom' => 'A', 'prenom' => 'B']);
+        $this->vraieDonnee('Sujet à garder');
+
+        $this->demo(1, 'INITIAL_ADMIN_EMAIL', ['--jeton' => 'jury-1']);
+        $this->assertTrue(Sujet::where('titre', 'Sujet à garder')->exists(), 'Rien n\'est effacé');
+
+        config()->set('deploiement.admin_initial', ['email' => 'chef.scolarite@gmail.com', 'mot_de_passe' => 'Admin-Initial-2026!', 'nom' => 'A', 'prenom' => 'B']);
+        config()->set('deploiement.demo.mot_de_passe', 'Demo-EPOTracer-2026!');
+        $this->demo(1, 'DEMO_PASSWORD', ['--jeton' => 'jury-1']);
+        $this->assertTrue(Sujet::where('titre', 'Sujet à garder')->exists());
+    }
+
+    public function test_reinitialisation_a_distance_une_seule_fois_par_valeur(): void
+    {
+        $this->configurer();
+        config()->set('deploiement.admin_initial', ['email' => 'chef.scolarite@gmail.com', 'mot_de_passe' => 'Admin-Initial-2026!', 'nom' => 'Ouédraogo', 'prenom' => 'Awa']);
+        $this->vraieDonnee('Essai à effacer');
+
+        // Première fois : base effacée, démo et administrateur initial rechargés, aucun e-mail.
+        $this->demo(0, 'base effacée puis démo chargée', ['--jeton' => 'jury-1']);
+        $this->assertFalse(Sujet::where('titre', 'Essai à effacer')->exists());
+        $this->assertTrue(Utilisateur::where('email', 'ma.boite+admin@gmail.com')->exists());
+        $this->assertTrue(Utilisateur::where('email', 'chef.scolarite@gmail.com')->exists());
+        $transport = app('mailer')->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $this->assertCount(0, $transport->messages());
+
+        // Redémarrages suivants avec la même valeur : rien n'est effacé.
+        $this->vraieDonnee('Créé pendant la démo');
+        $this->demo(0, 'déjà effectuée', ['--jeton' => 'jury-1']);
+        $this->assertTrue(Sujet::where('titre', 'Créé pendant la démo')->exists());
+
+        // Nouvelle valeur : nouvelle réinitialisation.
+        $this->demo(0, 'base effacée puis démo chargée', ['--jeton' => 'jury-2']);
+        $this->assertFalse(Sujet::where('titre', 'Créé pendant la démo')->exists());
+    }
 }

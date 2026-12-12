@@ -146,7 +146,18 @@ Sécurités :
 - pour désactiver le mode démonstration, remettez `DEMO_AUTORISEE` à `false` (la liste des comptes disparaît
   de la page de connexion).
 
-**Repartir d'une démonstration propre avant une présentation** : depuis votre PC, dans `api/`, créez un fichier
+**Repartir d'une démonstration propre, sans console (recommandé)** : dans Render, onglet **Environment**,
+ajoutez `DEMO_REINITIALISER` avec une valeur libre, par exemple `jury-16-12`, puis **Save, rebuild and deploy**.
+Au démarrage, la base est **entièrement effacée** (comptes compris), le premier administrateur (`INITIAL_ADMIN_*`)
+recréé et la démonstration rechargée, sans aucun e-mail. Les journaux affichent :
+« Réinitialisation de la démo demandée (valeur « jury-16-12 ») : base effacée puis démo chargée ».
+
+- Une seule fois par valeur : les redémarrages suivants (fréquents sur le plan gratuit) affichent « déjà effectuée »
+  et n'effacent rien. Vous pouvez laisser la variable ou la supprimer ; pour recommencer, changez sa valeur.
+- Refusée, sans rien effacer, si `DEMO_AUTORISEE` n'est pas `true`, si `DEMO_PASSWORD` manque, ou si
+  `INITIAL_ADMIN_EMAIL` / `INITIAL_ADMIN_PASSWORD` manquent (sinon plus personne ne pourrait administrer le site).
+
+**Autre méthode, depuis votre PC**, dans `api/`, créez un fichier
 `.env.render` (jamais versionné) en recopiant depuis Render : `DATABASE_URL`, `FICHIERS_DISK=s3` et les `AWS_*`,
 `DEMO_AUTORISEE`, `DEMO_EMAIL`, `DEMO_PASSWORD`, `INITIAL_ADMIN_*`, plus `APP_ENV=production` et `MAIL_MAILER=log`.
 Puis lancez :

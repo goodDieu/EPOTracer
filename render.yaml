@@ -67,3 +67,7 @@ services:
         sync: false
       - key: DEMO_PASSWORD
         sync: false
+      # Facultatif, sans console : une valeur libre (ex. « jury-16-12 ») efface la base et recharge la démo
+      # au prochain démarrage, une seule fois par valeur. Vider ou garder la valeur ensuite : rien ne se refait.
+      - key: DEMO_REINITIALISER
+        sync: false

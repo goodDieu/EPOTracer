@@ -53,8 +53,13 @@ fi
 echo "Base de données joignable par la file d'attente et le planificateur."
 
 # Mode démonstration (DEMO_AUTORISEE=true) : jeu de démo chargé une seule fois, jamais par-dessus de vraies données.
+# DEMO_REINITIALISER=<valeur libre> : efface la base et recharge la démo, une seule fois par valeur.
 if [ "${DEMO_AUTORISEE:-false}" = "true" ]; then
-    php artisan app:demo || echo "Jeu de démonstration non chargé : voir le message ci-dessus." >&2
+    if [ -n "${DEMO_REINITIALISER:-}" ]; then
+        php artisan app:demo --jeton="$DEMO_REINITIALISER" || echo "Jeu de démonstration non chargé : voir le message ci-dessus." >&2
+    else
+        php artisan app:demo || echo "Jeu de démonstration non chargé : voir le message ci-dessus." >&2
+    fi
 fi
 
 exec supervisord -c /etc/supervisord.conf
