@@ -98,16 +98,11 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        $production = app()->isProduction();
-        if ($production && ! Demo::autorisee()) {
-            throw new RuntimeException('Le jeu de démonstration n\'est autorisé en production qu\'avec DEMO_AUTORISEE=true.');
+        // Développement et tests uniquement : jamais de comptes au mot de passe connu sur le site en ligne.
+        if (app()->isProduction()) {
+            throw new RuntimeException('Le jeu de démonstration ne se charge jamais sur le site en ligne.');
         }
-        // Même variable DEMO_PASSWORD : obligatoire et personnelle en production, valeur de développement sinon.
-        $motDePasse = (string) ($production ? config('deploiement.demo.mot_de_passe') : config('securite.demo_password'));
-        if ($production && ($motDePasse === '' || $motDePasse === Demo::MOT_DE_PASSE_DEVELOPPEMENT)) {
-            throw new RuntimeException('En production, choisissez un mot de passe de démonstration (DEMO_PASSWORD), différent de celui du développement.');
-        }
-        $this->motDePasse = Hash::make($motDePasse);
+        $this->motDePasse = Hash::make((string) config('securite.demo_password'));
 
         $this->etablissement();
         [$departements, $classes] = $this->organisation();

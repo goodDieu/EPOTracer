@@ -14,11 +14,6 @@ final class Demo
 
     public const MOT_DE_PASSE_DEVELOPPEMENT = 'Demo-EPOTracer-2026!';
 
-    public static function autorisee(): bool
-    {
-        return (bool) config('deploiement.demo.autorisee');
-    }
-
     /** Alias de démo d'une adresse du jeu (inchangée si aucune boîte n'est configurée ou si l'adresse n'est pas fictive). */
     public static function adresse(string $email): string
     {
