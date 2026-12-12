@@ -45,7 +45,7 @@ class BudgetEquipe extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'agent_id');
+        return $this->belongsTo(Utilisateur::class, 'agent_id')->withTrashed();
     }
 
     /** @return HasMany<ModificationBudget, $this> */

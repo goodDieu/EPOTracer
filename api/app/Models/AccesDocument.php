@@ -42,6 +42,6 @@ class AccesDocument extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function accordePar(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'accorde_par_id');
+        return $this->belongsTo(Utilisateur::class, 'accorde_par_id')->withTrashed();
     }
 }

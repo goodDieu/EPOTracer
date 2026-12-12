@@ -57,7 +57,7 @@ class RessourceProjet extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function ajoutePar(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'ajoute_par_id');
+        return $this->belongsTo(Utilisateur::class, 'ajoute_par_id')->withTrashed();
     }
 
     public function libelleAudit(): string

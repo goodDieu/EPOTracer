@@ -56,13 +56,13 @@ class DemandeParrainage extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function representant(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'representant_id');
+        return $this->belongsTo(Utilisateur::class, 'representant_id')->withTrashed();
     }
 
     /** @return BelongsTo<Utilisateur, $this> */
     public function decidePar(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'decide_par_id');
+        return $this->belongsTo(Utilisateur::class, 'decide_par_id')->withTrashed();
     }
 
     public function libelleAudit(): string

@@ -55,12 +55,12 @@ class PropositionAlternative extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'responsable_id');
+        return $this->belongsTo(Utilisateur::class, 'responsable_id')->withTrashed();
     }
 
     /** @return BelongsTo<Utilisateur, $this> */
     public function repondant(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'repondant_id');
+        return $this->belongsTo(Utilisateur::class, 'repondant_id')->withTrashed();
     }
 }

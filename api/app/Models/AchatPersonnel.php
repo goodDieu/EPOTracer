@@ -45,7 +45,7 @@ class AchatPersonnel extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function etudiant(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'etudiant_id');
+        return $this->belongsTo(Utilisateur::class, 'etudiant_id')->withTrashed();
     }
 
     /** @return BelongsTo<Composant, $this> */

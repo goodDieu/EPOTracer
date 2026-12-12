@@ -72,6 +72,6 @@ class JournalAudit extends Model
      */
     public function utilisateur(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class);
+        return $this->belongsTo(Utilisateur::class)->withTrashed();
     }
 }

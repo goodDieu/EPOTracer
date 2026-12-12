@@ -52,7 +52,7 @@ class Defaut extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function etudiant(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'etudiant_id');
+        return $this->belongsTo(Utilisateur::class, 'etudiant_id')->withTrashed();
     }
 
     /** @return BelongsTo<Affectation, $this> */
@@ -64,7 +64,7 @@ class Defaut extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'responsable_id');
+        return $this->belongsTo(Utilisateur::class, 'responsable_id')->withTrashed();
     }
 
     public function libelleAudit(): string

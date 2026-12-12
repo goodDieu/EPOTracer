@@ -56,7 +56,7 @@ class BonRemise extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'responsable_id');
+        return $this->belongsTo(Utilisateur::class, 'responsable_id')->withTrashed();
     }
 
     /** @return HasMany<LigneRemise, $this> */

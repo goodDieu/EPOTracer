@@ -53,6 +53,6 @@ class MouvementStock extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function utilisateur(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'utilisateur_id');
+        return $this->belongsTo(Utilisateur::class, 'utilisateur_id')->withTrashed();
     }
 }

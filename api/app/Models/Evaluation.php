@@ -65,7 +65,7 @@ class Evaluation extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function evaluateur(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'evaluateur_id');
+        return $this->belongsTo(Utilisateur::class, 'evaluateur_id')->withTrashed();
     }
 
     /** @return HasMany<NoteCritere, $this> */

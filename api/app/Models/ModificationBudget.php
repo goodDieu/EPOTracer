@@ -44,6 +44,6 @@ class ModificationBudget extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'agent_id');
+        return $this->belongsTo(Utilisateur::class, 'agent_id')->withTrashed();
     }
 }

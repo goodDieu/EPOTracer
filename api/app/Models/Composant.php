@@ -64,7 +64,7 @@ class Composant extends Model implements Libellable
     /** @return BelongsTo<Utilisateur, $this> */
     public function proprietaire(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'proprietaire_id');
+        return $this->belongsTo(Utilisateur::class, 'proprietaire_id')->withTrashed();
     }
 
     /** @return HasMany<Affectation, $this> */
