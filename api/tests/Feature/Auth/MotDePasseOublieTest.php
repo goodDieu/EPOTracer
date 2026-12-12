@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Enums\ActionAudit;
 use App\Models\Utilisateur;
 use App\Notifications\ReinitialisationMotDePasse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -39,6 +40,19 @@ class MotDePasseOublieTest extends TestCase
 
         $this->assertSame($connue, $inconnue);
         Notification::assertSentTimes(ReinitialisationMotDePasse::class, 1);
+    }
+
+    public function test_le_journal_du_serveur_dit_pourquoi_rien_n_est_parti_sans_reveler_l_adresse(): void
+    {
+        Notification::fake();
+        $journal = Log::spy();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'inconnu.total@exemple.bf'])->assertOk();
+        $journal->shouldHaveReceived('info')->withArgs(fn (string $m): bool => str_contains($m, 'aucun compte avec cette adresse') && ! str_contains($m, 'inconnu.total'))->once();
+
+        $utilisateur = Utilisateur::factory()->create();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $utilisateur->email])->assertOk();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $utilisateur->email])->assertOk();
+        $journal->shouldHaveReceived('info')->withArgs(fn (string $m): bool => str_contains($m, 'moins d\'une minute'))->once();
     }
 
     public function test_l_adresse_est_obligatoire(): void
