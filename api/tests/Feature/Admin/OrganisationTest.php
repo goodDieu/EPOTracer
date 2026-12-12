@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\TypeProfil;
 use App\Models\AnneeAcademique;
+use App\Models\ChefDepartement;
 use App\Models\Departement;
 use App\Models\Enseignant;
 use App\Models\EtudiantAutorise;
@@ -235,5 +236,24 @@ class OrganisationTest extends TestCase
         EtudiantAutorise::create(['ine' => 'N0123456789', 'email' => 'a@exemple.bf', 'departement_id' => $departement->id, 'classe_id' => $classe->id]);
 
         $this->deleteJson("/api/v1/admin/classes/{$classe->id}")->assertStatus(409);
+    }
+
+    public function test_supprimer_le_compte_du_chef_met_fin_a_sa_fonction_sans_casser_la_liste(): void
+    {
+        $this->connecterAdmin();
+        $departement = $this->departement();
+        $chef = Utilisateur::factory()->profil(TypeProfil::Enseignant)->create(['prenom' => 'Issouf', 'nom' => 'Kaboré']);
+        Enseignant::create(['utilisateur_id' => $chef->id, 'departement_id' => $departement->id]);
+        ChefDepartement::create(['departement_id' => $departement->id, 'enseignant_id' => $chef->id, 'date_debut' => now()->subYear()]);
+
+        // Données existantes en production : chef toujours en fonction alors que son compte a été supprimé.
+        $chef->delete();
+        $this->getJson('/api/v1/admin/departements')->assertOk()->assertJsonPath('data.0.chef.nom_complet', 'Issouf Kaboré');
+
+        // Désormais, supprimer le compte d'un chef clôt sa fonction.
+        $chef->restore();
+        $this->deleteJson("/api/v1/admin/comptes/{$chef->id}")->assertSuccessful();
+        $this->assertNotNull(ChefDepartement::where('enseignant_id', $chef->id)->value('date_fin'));
+        $this->getJson('/api/v1/admin/departements')->assertOk()->assertJsonPath('data.0.chef', null);
     }
 }

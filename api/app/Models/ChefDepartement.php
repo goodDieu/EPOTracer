@@ -42,6 +42,7 @@ class ChefDepartement extends Model
     /** @return BelongsTo<Utilisateur, $this> */
     public function enseignant(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'enseignant_id');
+        // Historique : le nom reste affiché même si le compte a été supprimé depuis.
+        return $this->belongsTo(Utilisateur::class, 'enseignant_id')->withTrashed();
     }
 }

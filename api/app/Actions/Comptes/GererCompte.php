@@ -6,6 +6,7 @@ use App\Enums\ActionAudit;
 use App\Enums\CodeErreur;
 use App\Enums\StatutCompte;
 use App\Exceptions\ApiException;
+use App\Models\ChefDepartement;
 use App\Models\Utilisateur;
 use App\Notifications\CompteActive;
 use App\Notifications\InvitationCompte;
@@ -87,6 +88,8 @@ class GererCompte
             $this->journal->enregistrer(ActionAudit::SuppressionCompte, $admin, $compte, avant: [
                 'email' => $compte->email, 'statut' => $compte->statut->value,
             ]);
+            // Un compte supprimé ne reste pas chef de département : la fonction prend fin aujourd'hui.
+            ChefDepartement::where('enseignant_id', $compte->id)->whereNull('date_fin')->update(['date_fin' => now()->toDateString()]);
             $compte->delete();
             DB::table('sessions')->where('user_id', $compte->id)->delete();
         });
